@@ -28,7 +28,7 @@ class ProductDetailScreen extends StatelessWidget {
         child: Column(
           children: [
             // ----1 Product Image Slider----
-            TProductImageSlider(),
+            TProductImageSlider(product: product),
 
             //----2 Product Dtails---
             Padding(
@@ -43,7 +43,7 @@ class ProductDetailScreen extends StatelessWidget {
                   TRatingAndShare(),
 
                   //---Price, Tittle Stocks, And Brand---
-                  TProductMetaData(),
+                  TProductMetaData(product: product,),
 
                   //--- Attributes---
                   TProductAttributes(),

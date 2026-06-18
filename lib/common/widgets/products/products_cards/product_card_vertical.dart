@@ -5,7 +5,7 @@ import 'package:cartify/common/widgets/rounded_container.dart';
 import 'package:cartify/common/widgets/images/t_rounded_image.dart';
 import 'package:cartify/common/widgets/texts/product_title_text.dart';
 import 'package:cartify/common/widgets/texts/t_brand_title_text_with_verified_icon.dart';
-import 'package:cartify/features/shop/controllers/product_controller.dart';
+import 'package:cartify/features/shop/controllers/product/product_controller.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/features/shop/screens/product%20_details/product_detail.dart';
 import 'package:cartify/utils/constants/colors.dart';

@@ -121,3 +121,17 @@ flutter:
           weight: 600
         - asset: assets/fonts/Poppins-Bold.ttf
           weight: 700
+
+flutter_native_splash:
+  color: "#FFFFFF"
+  color_dark: "#272727"
+  image: assets/logos/Untitled design.png
+  image_dark: assets/logos/logo_light.png
+
+  android_12:
+    color: "#FFFFFF"
+    color_dark: "#272727"
+    image: assets/logos/Untitled design.png
+    image_dark: assets/logos/logo_dark.png
+
+  web: false

@@ -4,7 +4,7 @@ import 'package:cartify/common/widgets/layouts/grid_layout.dart';
 import 'package:cartify/common/widgets/products/products_cards/product_card_vertical.dart';
 import 'package:cartify/common/widgets/shimmers/vertical_product_shimmmer.dart';
 import 'package:cartify/common/widgets/texts/section_heading.dart';
-import 'package:cartify/features/shop/controllers/product_controller.dart';
+import 'package:cartify/features/shop/controllers/product/product_controller.dart';
 import 'package:cartify/features/shop/screens/all_products/all_products.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_appbar.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_categories.dart';
