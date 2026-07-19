@@ -1,4 +1,4 @@
-import 'package:cartify/common/widgets/appbar/appbar.dart';
+import 'package:cartify/common_widget/widgets/appbar/appbar.dart';
 import 'package:cartify/features/personalization/controllers/update_name_controller.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/constants/text_string.dart';

@@ -1,15 +1,17 @@
 import 'dart:async';
 
-import 'package:cartify/common/widgets/login_singup/loaders/loader.dart';
-import 'package:cartify/common/widgets/succes_screen/success_screen.dart';
-import 'package:cartify/data/repositories.autentication/authentication.repo.dart';
+import 'package:cartify/common_widget/widgets/login_singup/loaders/loader.dart';
+import 'package:cartify/common_widget/widgets/succes_screen/success_screen.dart';
+import 'package:cartify/data/repositories/authentication.repo.dart';
+import 'package:cartify/data/services/auth_api.dart';
 import 'package:cartify/utils/constants/image_string.dart';
 import 'package:cartify/utils/constants/text_string.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 
 class VerifyEmailController extends GetxController {
   static VerifyEmailController get instance => Get.find();
+
+  final AuthApi _authApi = AuthApi.instance;
 
   Timer? _verificationTimer;
   Timer? _resendTimer;
@@ -21,9 +23,9 @@ class VerifyEmailController extends GetxController {
   void onInit() {
     super.onInit();
 
-    sendEmailVerification();
-
-    _startVerificationChecker();
+    // Registration already sends verification email.
+    // Only start checking verification status.
+    startVerificationChecker();
   }
 
   @override
@@ -33,32 +35,42 @@ class VerifyEmailController extends GetxController {
     super.onClose();
   }
 
+  /// Resend Verification Email
   Future<void> sendEmailVerification() async {
     if (!canResendEmail.value) return;
 
     try {
+      final email =
+          AuthenticationRepo.instance.currentUser?["email"];
+
+      if (email == null || email.isEmpty) {
+        throw Exception("Email not found");
+      }
+
       canResendEmail.value = false;
       resendCountdown.value = 60;
 
-      await AuthenticationRepo.instance.sendEmailVerification();
+      await AuthenticationRepo.instance
+          .resendVerificationEmail(email);
 
       TLoaders.successSnackBar(
-        title: 'Email Sent',
-        message: 'Verification link sent to your email.',
+        title: "Success",
+        message: "Verification email has been sent.",
       );
 
-      _startResendCountdown();
+      startCountdown();
     } catch (e) {
       canResendEmail.value = true;
 
       TLoaders.errorSnackBar(
-        title: 'Error',
+        title: "Error",
         message: e.toString(),
       );
     }
   }
 
-  void _startResendCountdown() {
+  /// Countdown for resend button
+  void startCountdown() {
     _resendTimer?.cancel();
 
     _resendTimer = Timer.periodic(
@@ -66,7 +78,6 @@ class VerifyEmailController extends GetxController {
       (timer) {
         if (resendCountdown.value <= 1) {
           timer.cancel();
-
           resendCountdown.value = 0;
           canResendEmail.value = true;
         } else {
@@ -76,62 +87,44 @@ class VerifyEmailController extends GetxController {
     );
   }
 
-  void _startVerificationChecker() {
+  /// Start checking verification status
+  void startVerificationChecker() {
     _verificationTimer?.cancel();
 
     _verificationTimer = Timer.periodic(
       const Duration(seconds: 3),
-      (timer) async {
-        try {
-          await FirebaseAuth.instance.currentUser?.reload();
-
-          final user = FirebaseAuth.instance.currentUser;
-
-          if (user != null && user.emailVerified) {
-            timer.cancel();
-
-            Get.offAll(
-              () => SuccessScreen(
-                image: TImage.successfulPaymentIcon,
-                title: TTexts.yourAccountCreatedTitle,
-                subTitle: TTexts.yourAccountCreatedSubTitle,
-                onPressed: () =>
-                    AuthenticationRepo.instance.screenRedirect(),
-              ),
-            );
-          }
-        } catch (_) {}
-      },
+      (_) => checkEmailVerificationStatus(),
     );
   }
 
+  /// Ask backend whether email is verified
   Future<void> checkEmailVerificationStatus() async {
     try {
-      await FirebaseAuth.instance.currentUser?.reload();
+      final response = await _authApi.verificationStatus();
 
-      final user = FirebaseAuth.instance.currentUser;
+      final bool verified =
+          response.data["verified"] == true;
 
-      if (user != null && user.emailVerified) {
-        Get.offAll(
-          () => SuccessScreen(
-            image: TImage.successfulPaymentIcon,
-            title: TTexts.yourAccountCreatedTitle,
-            subTitle: TTexts.yourAccountCreatedSubTitle,
-            onPressed: () =>
-                AuthenticationRepo.instance.screenRedirect(),
-          ),
-        );
-      } else {
-        TLoaders.warningSnackBar(
-          title: 'Not Verified',
-          message: 'Please verify your email first.',
-        );
-      }
-    } catch (e) {
-      TLoaders.errorSnackBar(
-        title: 'Error',
-        message: e.toString(),
+      if (!verified) return;
+
+      _verificationTimer?.cancel();
+
+      TLoaders.successSnackBar(
+        title: "Verified",
+        message: "Email verified successfully.",
       );
+
+      Get.offAll(
+        () => SuccessScreen(
+          image: TImage.successfulPaymentIcon,
+          title: TTexts.yourAccountCreatedTitle,
+          subTitle: TTexts.yourAccountCreatedSubTitle,
+          onPressed: () =>
+              AuthenticationRepo.instance.screenRedirect(),
+        ),
+      );
+    } catch (_) {
+      // Ignore while waiting for verification
     }
   }
 }

@@ -1,5 +1,5 @@
-import 'package:cartify/common/widgets/appbar/appbar.dart';
-import 'package:cartify/common/widgets/products/ratings/rating_indicator.dart';
+import 'package:cartify/common_widget/widgets/appbar/appbar.dart';
+import 'package:cartify/common_widget/widgets/products/ratings/rating_indicator.dart';
 import 'package:cartify/features/shop/screens/product_reviews/widgets/rating_progress_indicator.dart';
 import 'package:cartify/features/shop/screens/product_reviews/widgets/user_review_card.dart';
 import 'package:cartify/utils/constants/sizes.dart';

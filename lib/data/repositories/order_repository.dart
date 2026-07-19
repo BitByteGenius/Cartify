@@ -1,32 +1,42 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cartify/common/network/api_constants.dart';
+import 'package:cartify/common/network/network_service.dart';
 import 'package:cartify/features/shop/models/order_model.dart';
 import 'package:get/get.dart';
 
 class OrderRepository extends GetxController {
   static OrderRepository get instance => Get.find();
 
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final NetworkService _networkService = NetworkService();
 
   /// Fetch all orders placed by the current user
   Future<List<OrderModel>> fetchUserOrders(String userId) async {
     try {
-      final snapshot = await _db
-          .collection('orders')
-          .where('userId', isEqualTo: userId)
-          .orderBy('orderDate', descending: true)
-          .get();
-      return snapshot.docs.map((doc) => OrderModel.fromSnapshot(doc)).toList();
+      final response = await _networkService.get(ApiConstants.orders);
+      final dynamic responseData = response.data;
+
+      final List<dynamic> list;
+      if (responseData is List) {
+        list = responseData;
+      } else if (responseData is Map && responseData['data'] is List) {
+        list = responseData['data'];
+      } else if (responseData is Map && responseData['orders'] is List) {
+        list = responseData['orders'];
+      } else {
+        list = [];
+      }
+
+      return list.map((doc) => OrderModel.fromJson(Map<String, dynamic>.from(doc))).toList();
     } catch (e) {
-      throw 'Something went wrong while fetching order history. Please try again.';
+      throw 'Something went wrong while fetching order history: $e';
     }
   }
 
   /// Save a new order when checkout is completed
   Future<void> saveOrder(OrderModel order) async {
     try {
-      await _db.collection('orders').doc(order.id).set(order.toJson());
+      await _networkService.post(ApiConstants.orders, data: order.toJson());
     } catch (e) {
-      throw 'Something went wrong while saving your order details. Please try again.';
+      throw 'Something went wrong while saving your order details: $e';
     }
   }
 }

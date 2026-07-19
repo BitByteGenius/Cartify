@@ -1,9 +1,9 @@
-import 'package:cartify/common/widgets/appbar/appbar.dart';
-import 'package:cartify/common/widgets/custom_shapes/container/primary_header_container.dart';
-import 'package:cartify/common/widgets/list_tiles/settings_menu_tile.dart';
-import 'package:cartify/common/widgets/list_tiles/user_profile_tile.dart';
-import 'package:cartify/common/widgets/texts/section_heading.dart';
-import 'package:cartify/data/repositories.autentication/authentication.repo.dart';
+import 'package:cartify/common_widget/widgets/appbar/appbar.dart';
+import 'package:cartify/common_widget/widgets/custom_shapes/container/primary_header_container.dart';
+import 'package:cartify/common_widget/widgets/list_tiles/settings_menu_tile.dart';
+import 'package:cartify/common_widget/widgets/list_tiles/user_profile_tile.dart';
+import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
+import 'package:cartify/data/repositories/authentication.repo.dart';
 import 'package:cartify/features/authentication/screens/login/login.dart';
 import 'package:cartify/features/personalization/screens/address/widgets/address.dart';
 import 'package:cartify/features/personalization/screens/profile/widgets/profile.dart';

@@ -1,8 +1,8 @@
-import 'package:cartify/common/widgets/image_text_widgets/product_price_text.dart';
-import 'package:cartify/common/widgets/images/t_circular_image.dart';
-import 'package:cartify/common/widgets/rounded_container.dart';
-import 'package:cartify/common/widgets/texts/product_title_text.dart';
-import 'package:cartify/common/widgets/texts/t_brand_title_text_with_verified_icon.dart';
+import 'package:cartify/common_widget/widgets/image_text_widgets/product_price_text.dart';
+import 'package:cartify/common_widget/widgets/images/t_circular_image.dart';
+import 'package:cartify/common_widget/widgets/rounded_container.dart';
+import 'package:cartify/common_widget/widgets/texts/product_title_text.dart';
+import 'package:cartify/common_widget/widgets/texts/t_brand_title_text_with_verified_icon.dart';
 import 'package:cartify/features/shop/controllers/product/product_controller.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/utils/constants/colors.dart';
@@ -20,10 +20,10 @@ class TProductMetaData extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = ProductController.instance;
-    final salePercentage = controller.calculateSalePercentage(
-      product.price,
-      product.salePrice,
-    );
+    // final salePercentage = controller.calculateSalePercentage(
+    //   product.price,
+    //   product.salePrice,
+    // );
     final darkMode = THelperFunction.isDarkMode(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

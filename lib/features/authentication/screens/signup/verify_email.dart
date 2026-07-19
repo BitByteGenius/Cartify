@@ -59,13 +59,12 @@ class VerifyEmailScreen extends StatelessWidget {
   }
 }*/
 
-import 'package:cartify/data/repositories.autentication/authentication.repo.dart';
+import 'package:cartify/data/repositories/authentication.repo.dart';
 import 'package:cartify/features/authentication/controllers/signup/verify_email.controller.dart';
 import 'package:cartify/utils/constants/image_string.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/constants/text_string.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -79,7 +78,6 @@ class VerifyEmailScreen extends StatefulWidget {
 }
 
 class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
-  final user = FirebaseAuth.instance.currentUser;
 
  
  
@@ -124,7 +122,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
 
               // EMAIL DISPLAY (FIXED)
               Text(
-  widget.email ?? user?.email ?? '',
+  widget.email ?? '',
   style: Theme.of(context).textTheme.labelLarge,
   textAlign: TextAlign.center,
 ),

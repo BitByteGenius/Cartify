@@ -1,30 +1,32 @@
+import 'package:cartify/common/network/api_constants.dart';
+import 'package:cartify/common/network/network_service.dart';
 import 'package:cartify/features/shop/models/banner_model.dart';
-import 'package:cartify/utils/exceptions/firebase_exception.dart';
-import 'package:cartify/utils/exceptions/plateform.exception.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 class BannerRepository extends GetxController {
-  //variable
-  final _db = FirebaseFirestore.instance;
+  final NetworkService _networkService = NetworkService();
 
   Future<List<BannerModel>> fetchBanners() async {
     try {
-      final result = await _db
-          .collection('Banners')
-          .where('Active', isEqualTo: true)
-          .get();
+      final response = await _networkService.get(ApiConstants.banners);
+      final dynamic responseData = response.data;
+      
+      final List<dynamic> list;
+      if (responseData is List) {
+        list = responseData;
+      } else if (responseData is Map && responseData['data'] is List) {
+        list = responseData['data'];
+      } else if (responseData is Map && responseData['banners'] is List) {
+        list = responseData['banners'];
+      } else {
+        list = [];
+      }
 
-      return result.docs
-          .map((documentSnapshot) => BannerModel.fromSnapshot(documentSnapshot))
+      return list
+          .map((item) => BannerModel.fromJson(Map<String, dynamic>.from(item)))
           .toList();
-    } on FirebaseException catch (e) {
-      throw TFirebaseException(e.code).message;
-    } on PlatformException catch (e) {
-      throw TPlatformException(e.code).message;
     } catch (e) {
-      throw 'Something went wrong. Please try again.';
+      throw 'Something went wrong while fetching banners: $e';
     }
   }
 }

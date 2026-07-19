@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:cartify/common/widgets/appbar/appbar.dart';
-import 'package:cartify/common/widgets/custom_shapes/curved_edges/curved_edge_widget.dart';
-import 'package:cartify/common/widgets/icons/t_circular_icon.dart';
-import 'package:cartify/common/widgets/images/t_rounded_image.dart';
+import 'package:cartify/common_widget/widgets/appbar/appbar.dart';
+import 'package:cartify/common_widget/widgets/custom_shapes/curved_edges/curved_edge_widget.dart';
+import 'package:cartify/common_widget/widgets/icons/t_circular_icon.dart';
+import 'package:cartify/common_widget/widgets/images/t_rounded_image.dart';
 import 'package:cartify/features/shop/controllers/product/images_controller.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/utils/constants/colors.dart';

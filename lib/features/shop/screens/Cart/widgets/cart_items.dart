@@ -1,6 +1,6 @@
-import 'package:cartify/common/widgets/image_text_widgets/product_price_text.dart';
-import 'package:cartify/common/widgets/products/cart/add_remove_button.dart';
-import 'package:cartify/common/widgets/products/cart/cart_item.dart';
+import 'package:cartify/common_widget/widgets/image_text_widgets/product_price_text.dart';
+import 'package:cartify/common_widget/widgets/products/cart/add_remove_button.dart';
+import 'package:cartify/common_widget/widgets/products/cart/cart_item.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 

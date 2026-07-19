@@ -1,5 +1,5 @@
-import 'package:cartify/common/widgets/chips/choice_chip.dart';
-import 'package:cartify/common/widgets/texts/section_heading.dart';
+import 'package:cartify/common_widget/widgets/chips/choice_chip.dart';
+import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 class TColorsSizes extends StatelessWidget {

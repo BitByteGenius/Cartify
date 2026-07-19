@@ -1,7 +1,6 @@
 
 import 'package:cartify/features/personalization/models/address_model.dart';
 import 'package:cartify/utils/formatters/formatter.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 class UserModel {
   final String id;
@@ -30,6 +29,9 @@ class UserModel {
 
   /// Helper function to get full name
   String get fullName => '$firstName $lastName';
+
+  /// Display username with cwt_ prefix
+ String get displayUsername => "cwt_$username";
 
   /// Helper function to format phone number
   String get formattedPhoneNo =>
@@ -80,34 +82,31 @@ class UserModel {
     };
   }
 
-  /// Factory method from Firestore snapshot
-  factory UserModel.fromSnapshot(
-    DocumentSnapshot<Map<String, dynamic>> document,
-  ) {
-    final data = document.data();
-
-    if (data != null) {
-      return UserModel(
-        id: document.id,
-        firstName: data['FirstName'] ?? '',
-        lastName: data['LastName'] ?? '',
-        email: data['Email'] ?? '',
-        username: data['Username'] ?? '',
-        phoneNumber: data['PhoneNumber'] ?? '',
-        profilePicture: data['ProfilePicture'] ?? '',
-
-        /// NEW
-        addresses: (data['Addresses'] as List<dynamic>?)
-                ?.map(
-                  (e) => AddressModel.fromJson(
-                    Map<String, dynamic>.from(e),
-                  ),
-                )
-                .toList() ??
-            [],
-      );
-    }
-
-    return UserModel.empty();
+  /// Factory method from JSON
+  factory UserModel.fromJson(Map<String, dynamic> data) {
+    return UserModel(
+      id: data['id'] ?? data['_id'] ?? data['Id'] ?? '',
+      firstName: data['firstName'] ?? data['FirstName'] ?? '',
+      lastName: data['lastName'] ?? data['LastName'] ?? '',
+      email: data['email'] ?? data['Email'] ?? '',
+      username: data['username'] ?? data['Username'] ?? '',
+      phoneNumber: data['phoneNumber'] ?? data['PhoneNumber'] ?? '',
+      profilePicture: data['profilePicture'] ?? data['ProfilePicture'] ?? '',
+      addresses: (data['addresses'] as List<dynamic>?)
+              ?.map(
+                (e) => AddressModel.fromJson(
+                  Map<String, dynamic>.from(e),
+                ),
+              )
+              .toList() ??
+          (data['Addresses'] as List<dynamic>?)
+              ?.map(
+                (e) => AddressModel.fromJson(
+                  Map<String, dynamic>.from(e),
+                ),
+              )
+              .toList() ??
+          [],
+    );
   }
 }

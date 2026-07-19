@@ -1,5 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 class BannerModel {
   String imageUrl;
   final String targetScreen;
@@ -19,12 +17,11 @@ class BannerModel {
     };
   }
 
-  factory BannerModel.fromSnapshot(DocumentSnapshot Snapshot) {
-    final data = Snapshot.data() as Map<String, dynamic>;
+  factory BannerModel.fromJson(Map<String, dynamic> data) {
     return BannerModel(
-      imageUrl: data['ImageUrl'] ?? '',
-      targetScreen: data['TargetScreen'] ?? '',
-      active: data['Active'] ?? true,
+      imageUrl: data['imageUrl'] ?? data['ImageUrl'] ?? '',
+      targetScreen: data['targetScreen'] ?? data['TargetScreen'] ?? '',
+      active: data['active'] ?? data['Active'] ?? true,
     );
   }
 }

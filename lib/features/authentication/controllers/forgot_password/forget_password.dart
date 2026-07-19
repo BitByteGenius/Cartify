@@ -1,6 +1,6 @@
-import 'package:cartify/common/widgets/login_singup/loaders/loader.dart';
-import 'package:cartify/common/widgets/login_singup/loaders/network_manager.dart';
-import 'package:cartify/data/repositories.autentication/authentication.repo.dart';
+import 'package:cartify/common_widget/widgets/login_singup/loaders/loader.dart';
+import 'package:cartify/common_widget/widgets/login_singup/loaders/network_manager.dart';
+import 'package:cartify/data/repositories/authentication.repo.dart';
 import 'package:cartify/features/authentication/screens/password_configuration/reset_password.dart';
 import 'package:cartify/utils/popups/full_screen_loader.dart';
 import 'package:flutter/material.dart';
@@ -9,72 +9,91 @@ import 'package:get/get.dart';
 class ForgetPasswordController extends GetxController {
   static ForgetPasswordController get instance => Get.find();
 
-  //Variable
-
   final email = TextEditingController();
-  GlobalKey<FormState> forgetPasswordFormKey = GlobalKey<FormState>();
 
-  //Send Reset Password Email
+  final GlobalKey<FormState> forgetPasswordFormKey =
+      GlobalKey<FormState>();
+
+  /// Send Reset Password Email
   Future<void> sendPasswordResetEmail() async {
     try {
-      TFullScreenLoader.openLoadingDialog('Processing your request');
+      TFullScreenLoader.openLoadingDialog(
+        "Processing your request...",
+      );
 
-      // check internet connection
-      final isConnected = await NetworkManager.instance.isConnected();
+      final isConnected =
+          await NetworkManager.instance.isConnected();
+
       if (!isConnected) {
         TFullScreenLoader.stopLoading();
         return;
       }
 
-      // form validation
       if (!forgetPasswordFormKey.currentState!.validate()) {
         TFullScreenLoader.stopLoading();
         return;
       }
 
-      await AuthenticationRepo.instance.sendPaswordResetEmail(
+      await AuthenticationRepo.instance.forgotPassword(
         email.text.trim(),
       );
 
-      //Remove Loader
       TFullScreenLoader.stopLoading();
 
-      //Show Succes screen
       TLoaders.successSnackBar(
-        title: 'Email sent',
-        message: 'Email link sent to Reset your Password'.tr,
+        title: "Email Sent",
+        message: "Password reset link has been sent.",
       );
 
-      //Redirect
-      Get.to(() => ResetPasswordScreen(email: email.text.trim()));
-    } catch (e) {}
+      Get.to(
+        () => ResetPasswordScreen(
+          email: email.text.trim(),
+        ),
+      );
+    } catch (e) {
+      TFullScreenLoader.stopLoading();
+
+      TLoaders.errorSnackBar(
+        title: "Error",
+        message: e.toString(),
+      );
+    }
   }
 
-  Future<void> resendPasswordResetEmail(String email) async {
+  /// Resend Reset Password Email
+  Future<void> resendPasswordResetEmail(
+    String email,
+  ) async {
     try {
-      TFullScreenLoader.openLoadingDialog('Processing your request');
+      TFullScreenLoader.openLoadingDialog(
+        "Sending email...",
+      );
 
-      // check internet connection
-      final isConnected = await NetworkManager.instance.isConnected();
+      final isConnected =
+          await NetworkManager.instance.isConnected();
+
       if (!isConnected) {
         TFullScreenLoader.stopLoading();
         return;
       }
 
-      //send  Email to reset password
-      await AuthenticationRepo.instance.sendPaswordResetEmail(email);
+      await AuthenticationRepo.instance.forgotPassword(
+        email,
+      );
 
-      //Remove Loader
       TFullScreenLoader.stopLoading();
 
-      //Show Succes screen
       TLoaders.successSnackBar(
-        title: 'Email sent',
-        message: 'Email link sent to Reset your Password'.tr,
+        title: "Email Sent",
+        message: "Password reset email sent successfully.",
       );
     } catch (e) {
       TFullScreenLoader.stopLoading();
-      TLoaders.errorSnackBar(title: 'Oh Snap', message: e.toString());
+
+      TLoaders.errorSnackBar(
+        title: "Error",
+        message: e.toString(),
+      );
     }
   }
 }

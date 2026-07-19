@@ -1,15 +1,13 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 class CategoryModel {
   final String id;
   final String name;
   final String? parentId;
-   String image;
+  String image;
   final bool isActive;
   final bool isFeatured;
-  final Timestamp? updatedAt;
+  final DateTime? updatedAt;
 
-   CategoryModel({
+  CategoryModel({
     required this.id,
     required this.name,
     this.parentId,
@@ -20,7 +18,7 @@ class CategoryModel {
   });
 
   /// Empty Model
-  static CategoryModel empty() =>  CategoryModel(
+  static CategoryModel empty() => CategoryModel(
         id: '',
         name: '',
         image: '',
@@ -35,15 +33,23 @@ class CategoryModel {
       'image': image,
       'isActive': isActive,
       'isFeatured': isFeatured,
-      'updatedAt': updatedAt,
+      'updatedAt': updatedAt?.toIso8601String(),
     };
   }
 
-  /// Create CategoryModel from Firestore JSON
+  /// Create CategoryModel from JSON
   factory CategoryModel.fromJson(
     Map<String, dynamic> data,
     String documentId,
   ) {
+    DateTime? parseDate(dynamic val) {
+      if (val == null) return null;
+      if (val is String) {
+        return DateTime.tryParse(val);
+      }
+      return null;
+    }
+
     return CategoryModel(
       id: documentId,
       name: data['name'] ?? '',
@@ -51,28 +57,7 @@ class CategoryModel {
       image: data['image'] ?? '',
       isActive: data['isActive'] ?? true,
       isFeatured: data['isFeatured'] ?? false,
-      updatedAt: data['updatedAt'],
-    );
-  }
-
-  /// Create CategoryModel from Firestore Snapshot
-  factory CategoryModel.fromSnapshot(
-    DocumentSnapshot<Map<String, dynamic>> document,
-  ) {
-    final data = document.data();
-
-    if (data == null) {
-      return CategoryModel.empty();
-    }
-
-    return CategoryModel(
-      id: document.id,
-      name: data['name'] ?? '',
-      parentId: data['parentId'],
-      image: data['image'] ?? '',
-      isActive: data['isActive'] ?? true,
-      isFeatured: data['isFeatured'] ?? false,
-      updatedAt: data['updatedAt'],
+      updatedAt: parseDate(data['updatedAt']),
     );
   }
 }

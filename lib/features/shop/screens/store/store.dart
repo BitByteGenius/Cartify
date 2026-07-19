@@ -1,10 +1,10 @@
-import 'package:cartify/common/widgets/appbar/appbar.dart';
-import 'package:cartify/common/widgets/appbar/tabbar.dart';
-import 'package:cartify/common/widgets/brands/brand_card.dart';
-import 'package:cartify/common/widgets/custom_shapes/container/search_container.dart';
-import 'package:cartify/common/widgets/layouts/grid_layout.dart';
-import 'package:cartify/common/widgets/products/cart/cart_menu_icon.dart';
-import 'package:cartify/common/widgets/texts/section_heading.dart';
+import 'package:cartify/common_widget/widgets/appbar/appbar.dart';
+import 'package:cartify/common_widget/widgets/appbar/tabbar.dart';
+import 'package:cartify/common_widget/widgets/brands/brand_card.dart';
+import 'package:cartify/common_widget/widgets/custom_shapes/container/search_container.dart';
+import 'package:cartify/common_widget/widgets/layouts/grid_layout.dart';
+import 'package:cartify/common_widget/widgets/products/cart/cart_menu_icon.dart';
+import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
 import 'package:cartify/features/shop/controllers/category_controller.dart';
 import 'package:cartify/features/shop/screens/store/category_tab.dart';
 import 'package:cartify/utils/constants/colors.dart';

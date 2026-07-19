@@ -1,32 +1,36 @@
-import 'package:cartify/utils/exceptions/firebase_exception.dart';
-import 'package:cartify/utils/exceptions/plateform.exception.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cartify/common/network/api_constants.dart';
+import 'package:cartify/common/network/network_service.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 class ProductRepository extends GetxController {
   static ProductRepository get instance => Get.find();
 
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final NetworkService _networkService = NetworkService();
 
-  //Get limited featured products for home screen
+  // Get limited featured products for home screen
   Future<List<ProductModel>> getFeaturedProducts() async {
     try {
-      final snapshot = await _db
-          .collection('Products')
-          .where('IsFeatured', isEqualTo: true)
-          .limit(4)
-          .get();
-      return snapshot.docs.map((e) => ProductModel.fromSnapshot(e)).toList();
-    } on FirebaseException catch (e) {
-      throw TFirebaseException(e.code).message;
-    } on PlatformException catch (e) {
-      throw TPlatformException(e.code).message;
+      final response = await _networkService.get(
+        ApiConstants.products,
+        queryParameters: {'featured': true, 'limit': 4},
+      );
+      final dynamic responseData = response.data;
+
+      final List<dynamic> list;
+      if (responseData is List) {
+        list = responseData;
+      } else if (responseData is Map && responseData['data'] is List) {
+        list = responseData['data'];
+      } else if (responseData is Map && responseData['products'] is List) {
+        list = responseData['products'];
+      } else {
+        list = [];
+      }
+
+      return list.map((e) => ProductModel.fromJson(Map<String, dynamic>.from(e))).toList();
     } catch (e) {
-      throw 'Something went wrong. Please try again.';
+      throw 'Something went wrong while fetching featured products: $e';
     }
   }
-
-  //Upload dummyDAta to the cloud firestore
 }

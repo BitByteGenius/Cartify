@@ -1,4 +1,4 @@
-import 'package:cartify/common/widgets/texts/section_heading.dart';
+import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/attribute_widget.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/bottom_add_to_cart_widget.dart';

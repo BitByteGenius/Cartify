@@ -1,5 +1,5 @@
-import 'package:cartify/common/widgets/login_singup/loaders/loader.dart';
-import 'package:cartify/common/widgets/login_singup/loaders/network_manager.dart';
+import 'package:cartify/common_widget/widgets/login_singup/loaders/loader.dart';
+import 'package:cartify/common_widget/widgets/login_singup/loaders/network_manager.dart';
 import 'package:cartify/data/repositories/banner_repository.dart';
 import 'package:cartify/features/shop/models/banner_model.dart';
 import 'package:get/get.dart';

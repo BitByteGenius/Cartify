@@ -1,4 +1,4 @@
-import 'package:cartify/common/widgets/icons/t_circular_icon.dart';
+import 'package:cartify/common_widget/widgets/icons/t_circular_icon.dart';
 import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';

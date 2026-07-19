@@ -1,5 +1,5 @@
-import 'package:cartify/common/widgets/products/ratings/rating_indicator.dart';
-import 'package:cartify/common/widgets/rounded_container.dart';
+import 'package:cartify/common_widget/widgets/products/ratings/rating_indicator.dart';
+import 'package:cartify/common_widget/widgets/rounded_container.dart';
 import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/constants/image_string.dart';
 import 'package:cartify/utils/constants/sizes.dart';

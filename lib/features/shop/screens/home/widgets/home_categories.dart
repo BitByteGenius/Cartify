@@ -1,7 +1,7 @@
-import 'package:cartify/common/widgets/shimmers/category_shimers.dart';
+import 'package:cartify/common_widget/widgets/shimmers/category_shimers.dart';
 import 'package:cartify/features/shop/controllers/category_controller.dart';
 import 'package:cartify/features/shop/screens/sub_category/sub_categories.dart';
-import 'package:cartify/common/widgets/image_text_widgets/vertical_image_text.dart';
+import 'package:cartify/common_widget/widgets/image_text_widgets/vertical_image_text.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';

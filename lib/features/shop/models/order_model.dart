@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cartify/features/personalization/models/address_model.dart';
 import 'package:cartify/features/shop/models/cart_item_model.dart';
 
@@ -34,53 +33,48 @@ class OrderModel {
   /// Convert to JSON
   Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'userId': userId,
       'status': status,
       'totalAmount': totalAmount,
-      'orderDate': Timestamp.fromDate(orderDate),
+      'orderDate': orderDate.toIso8601String(),
       'paymentMethod': paymentMethod,
       'address': address?.toJson(),
       'items': items.toJson(),
-      'deliveryDate':
-          deliveryDate != null ? Timestamp.fromDate(deliveryDate!) : null,
+      'deliveryDate': deliveryDate?.toIso8601String(),
     };
   }
 
   /// Factory from JSON
   factory OrderModel.fromJson(
-      Map<String, dynamic> json,
-      String id,
-      ) {
+    Map<String, dynamic> json, [
+    String? id,
+  ]) {
+    DateTime parseDate(dynamic date) {
+      if (date == null) return DateTime.now();
+      if (date is String) return DateTime.tryParse(date) ?? DateTime.now();
+      if (date is int) return DateTime.fromMillisecondsSinceEpoch(date);
+      return DateTime.now();
+    }
+
     return OrderModel(
-      id: id,
+      id: id ?? json['id'] ?? json['_id'] ?? '',
       userId: json['userId'] ?? '',
       status: json['status'] ?? 'pending',
       totalAmount: (json['totalAmount'] ?? 0).toDouble(),
-      orderDate: (json['orderDate'] as Timestamp).toDate(),
+      orderDate: parseDate(json['orderDate']),
       paymentMethod: json['paymentMethod'] ?? 'Google Pay',
       address: json['address'] != null
           ? AddressModel.fromJson(
-              Map<String, dynamic>.from(json['address']))
+              Map<String, dynamic>.from(json['address']),
+            )
           : null,
       items: CartItemModel.fromJson(
         Map<String, dynamic>.from(json['items']),
       ),
       deliveryDate: json['deliveryDate'] != null
-          ? (json['deliveryDate'] as Timestamp).toDate()
+          ? parseDate(json['deliveryDate'])
           : null,
     );
-  }
-
-  /// Factory from Firestore
-  factory OrderModel.fromSnapshot(
-      DocumentSnapshot<Map<String, dynamic>> document,
-      ) {
-    final data = document.data();
-
-    if (data == null) {
-      throw Exception('Document snapshot is null');
-    }
-
-    return OrderModel.fromJson(data, document.id);
   }
 }

@@ -1,7 +1,7 @@
-import 'package:cartify/common/widgets/appbar/appbar.dart';
-import 'package:cartify/common/widgets/products/cart/coupon_widget.dart';
-import 'package:cartify/common/widgets/rounded_container.dart';
-import 'package:cartify/common/widgets/succes_screen/success_screen.dart';
+import 'package:cartify/common_widget/widgets/appbar/appbar.dart';
+import 'package:cartify/common_widget/widgets/products/cart/coupon_widget.dart';
+import 'package:cartify/common_widget/widgets/rounded_container.dart';
+import 'package:cartify/common_widget/widgets/succes_screen/success_screen.dart';
 import 'package:cartify/features/shop/screens/Cart/widgets/cart_items.dart';
 import 'package:cartify/features/shop/screens/checkout/widgets/billing_address_section.dart';
 import 'package:cartify/features/shop/screens/checkout/widgets/billing_amount_section.dart';

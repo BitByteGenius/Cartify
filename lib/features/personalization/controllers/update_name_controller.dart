@@ -50,9 +50,9 @@ class UpdateNameController extends GetxController {
   }
 }*/
 
-import 'package:cartify/common/widgets/login_singup/loaders/loader.dart';
-import 'package:cartify/common/widgets/login_singup/loaders/network_manager.dart';
-import 'package:cartify/data/repositories.autentication/user_repo.dart';
+import 'package:cartify/common_widget/widgets/login_singup/loaders/loader.dart';
+import 'package:cartify/common_widget/widgets/login_singup/loaders/network_manager.dart';
+import 'package:cartify/data/repositories/user_repo.dart';
 import 'package:cartify/features/personalization/controllers/user_controller.dart';
 import 'package:cartify/features/personalization/screens/profile/widgets/profile.dart';
 import 'package:cartify/utils/popups/full_screen_loader.dart';
@@ -106,9 +106,9 @@ class UpdateNameController extends GetxController {
       // Update user data in firestore
 
       Map<String, dynamic> name = {
-        'FirstName': firstName.text.trim(),
-        'LastName': lastName.text.trim(),
-      };
+  "firstName": firstName.text.trim(),
+  "lastName": lastName.text.trim(),
+};
 
       await userRepository.updateSingleField(name);
 

@@ -1,7 +1,7 @@
-import 'package:cartify/common/widgets/brands/brand_show_case.dart';
-import 'package:cartify/common/widgets/layouts/grid_layout.dart';
-import 'package:cartify/common/widgets/products/products_cards/product_card_vertical.dart';
-import 'package:cartify/common/widgets/texts/section_heading.dart';
+import 'package:cartify/common_widget/widgets/brands/brand_show_case.dart';
+import 'package:cartify/common_widget/widgets/layouts/grid_layout.dart';
+import 'package:cartify/common_widget/widgets/products/products_cards/product_card_vertical.dart';
+import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
 import 'package:cartify/features/shop/models/category_model.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/utils/constants/image_string.dart';

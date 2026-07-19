@@ -1,4 +1,4 @@
-import 'package:cartify/common/widgets/login_singup/loaders/animation_loader.dart';
+import 'package:cartify/common_widget/widgets/login_singup/loaders/animation_loader.dart';
 import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';

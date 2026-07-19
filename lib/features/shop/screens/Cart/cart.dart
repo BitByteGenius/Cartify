@@ -1,4 +1,4 @@
-import 'package:cartify/common/widgets/appbar/appbar.dart';
+import 'package:cartify/common_widget/widgets/appbar/appbar.dart';
 import 'package:cartify/features/shop/screens/Cart/widgets/cart_items.dart';
 import 'package:cartify/features/shop/screens/checkout/checkout.dart';
 import 'package:cartify/utils/constants/sizes.dart';

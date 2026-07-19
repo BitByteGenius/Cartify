@@ -1,7 +1,7 @@
-import 'package:cartify/common/widgets/appbar/appbar.dart';
-import 'package:cartify/common/widgets/icons/t_circular_icon.dart';
-import 'package:cartify/common/widgets/layouts/grid_layout.dart';
-import 'package:cartify/common/widgets/products/products_cards/product_card_vertical.dart';
+import 'package:cartify/common_widget/widgets/appbar/appbar.dart';
+import 'package:cartify/common_widget/widgets/icons/t_circular_icon.dart';
+import 'package:cartify/common_widget/widgets/layouts/grid_layout.dart';
+import 'package:cartify/common_widget/widgets/products/products_cards/product_card_vertical.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home.dart';
 import 'package:cartify/utils/constants/sizes.dart';

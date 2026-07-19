@@ -1,5 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 class CouponModel {
   final String id;
   final String code;
@@ -30,29 +28,31 @@ class CouponModel {
   // Convert model to JSON
   Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'code': code,
       'discountAmount': discountAmount,
       'minAmount': minAmount,
       'isActive': isActive,
-      'expiryDate': Timestamp.fromDate(expiryDate),
+      'expiryDate': expiryDate.toIso8601String(),
     };
   }
 
   // Factory from JSON
-  factory CouponModel.fromJson(Map<String, dynamic> json, String id) {
+  factory CouponModel.fromJson(Map<String, dynamic> json, [String? id]) {
+    DateTime parseDate(dynamic date) {
+      if (date == null) return DateTime.now();
+      if (date is String) return DateTime.tryParse(date) ?? DateTime.now();
+      if (date is int) return DateTime.fromMillisecondsSinceEpoch(date);
+      return DateTime.now();
+    }
+
     return CouponModel(
-      id: id,
+      id: id ?? json['id'] ?? json['_id'] ?? '',
       code: json['code'] ?? '',
       discountAmount: (json['discountAmount'] ?? 0.0).toDouble(),
       minAmount: (json['minAmount'] ?? 0.0).toDouble(),
       isActive: json['isActive'] ?? false,
-      expiryDate: (json['expiryDate'] as Timestamp).toDate(),
+      expiryDate: parseDate(json['expiryDate']),
     );
-  }
-
-  // Factory from DocumentSnapshot
-  factory CouponModel.fromSnapshot(DocumentSnapshot<Map<String, dynamic>> document) {
-    if (document.data() == null) return CouponModel.empty();
-    return CouponModel.fromJson(document.data()!, document.id);
   }
 }

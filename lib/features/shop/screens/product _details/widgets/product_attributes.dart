@@ -1,8 +1,8 @@
-import 'package:cartify/common/widgets/chips/choice_chip.dart';
-import 'package:cartify/common/widgets/image_text_widgets/product_price_text.dart';
-import 'package:cartify/common/widgets/rounded_container.dart';
-import 'package:cartify/common/widgets/texts/product_title_text.dart';
-import 'package:cartify/common/widgets/texts/section_heading.dart';
+import 'package:cartify/common_widget/widgets/chips/choice_chip.dart';
+import 'package:cartify/common_widget/widgets/image_text_widgets/product_price_text.dart';
+import 'package:cartify/common_widget/widgets/rounded_container.dart';
+import 'package:cartify/common_widget/widgets/texts/product_title_text.dart';
+import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
 import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
