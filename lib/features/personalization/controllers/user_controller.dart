@@ -1,5 +1,6 @@
 import 'package:cartify/common_widget/widgets/login_singup/loaders/loader.dart';
 import 'package:cartify/common_widget/widgets/login_singup/loaders/network_manager.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/data/repositories/authentication.repo.dart';
 import 'package:cartify/data/repositories/user_repo.dart';
 import 'package:cartify/features/authentication/models/usermodel.dart';
@@ -32,8 +33,14 @@ class UserController extends GetxController {
     fetchUserRecord();
   }
 
-  /// Fetch Logged-in User
+  /// Fetch Logged-in User (skipped in guest mode)
   Future<void> fetchUserRecord() async {
+    if (!AuthenticationRepo.instance.isLoggedIn) {
+      user(UserModel.empty());
+      profileLoading.value = false;
+      return;
+    }
+
     try {
       profileLoading.value = true;
 
@@ -60,7 +67,8 @@ class UserController extends GetxController {
       contentPadding: const EdgeInsets.all(TSizes.md),
       confirm: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.error,
+          foregroundColor: AppColors.onPrimary,
         ),
         onPressed: () => deleteUserAccount(),
         child: const Padding(

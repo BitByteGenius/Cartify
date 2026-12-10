@@ -1,12 +1,13 @@
 import 'package:cartify/common_widget/widgets/appbar/appbar.dart';
 import 'package:cartify/common_widget/widgets/images/t_circular_image.dart';
+import 'package:cartify/common_widget/widgets/shimmers/shimmer_effect.dart';
 import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/personalization/controllers/user_controller.dart';
 import 'package:cartify/features/personalization/screens/profile/widgets/change_name.dart';
 import 'package:cartify/features/personalization/screens/profile/widgets/profile_menu.dart';
 import 'package:cartify/utils/constants/image_string.dart';
 import 'package:cartify/utils/constants/sizes.dart';
-import 'package:cartify/common_widget/widgets/shimmers/shimmer_effect.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
@@ -118,7 +119,7 @@ class ProfileScreen extends StatelessWidget {
                   onPressed: () => controller.deleteAccountWarningPopup(),
                   child: const Text(
                     'Delete Account',
-                    style: TextStyle(color: Colors.red),
+                    style: TextStyle(color: AppColors.error),
                   ),
                 ),
               ),

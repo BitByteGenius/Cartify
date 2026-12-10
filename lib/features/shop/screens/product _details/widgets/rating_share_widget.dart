@@ -1,3 +1,4 @@
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
@@ -18,7 +19,7 @@ class TRatingAndShare extends StatelessWidget {
           children: [
             const Icon(
               Iconsax.star5,
-              color: Colors.amber,
+              color: AppColors.secondary,
               size: 24,
             ),
     

@@ -1,8 +1,10 @@
 import 'package:cartify/common_widget/widgets/images/t_circular_image.dart';
-import 'package:cartify/features/personalization/controllers/user_controller.dart';
-import 'package:cartify/utils/constants/colors.dart';
-import 'package:cartify/utils/constants/image_string.dart';
 import 'package:cartify/common_widget/widgets/shimmers/shimmer_effect.dart';
+import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/data/repositories/authentication.repo.dart';
+import 'package:cartify/features/authentication/screens/login/login.dart';
+import 'package:cartify/features/personalization/controllers/user_controller.dart';
+import 'package:cartify/utils/constants/image_string.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
@@ -15,39 +17,55 @@ class TUserProfileTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = UserController.instance;
+    final authRepo = AuthenticationRepo.instance;
     final theme = Theme.of(context);
 
-    return ListTile(
-      leading: 
-      Obx((){
-                      final networkImage = controller.user.value.profilePicture;
-                      final image = networkImage.isNotEmpty? networkImage : TImage.user;
-                      return controller.imageUploading.value
-                        ?const TShimmerEffect(width: 80, height: 80)
-                        : TCircularImage(
-                        image: image,
-                        width: 50,
-                        height: 50,
-                        padding: 0,
-                        isNetworkImage: networkImage.isNotEmpty,
-                      );
-                      }
-                    ),
+    return Obx(() {
+      final _ = authRepo.isGuest.value;
+      final isLoggedIn = authRepo.isLoggedIn;
+      final networkImage = controller.user.value.profilePicture;
+      final image = isLoggedIn && networkImage.isNotEmpty
+          ? networkImage
+          : TImage.user;
+      final name = isLoggedIn && controller.user.value.fullName.isNotEmpty
+          ? controller.user.value.fullName
+          : 'Guest Shopper';
+      final subtitle = isLoggedIn && controller.user.value.email.isNotEmpty
+          ? controller.user.value.email
+          : 'Sign in to manage orders & addresses';
 
-      title: Text(
-        controller.user.value.fullName,
-        style: theme.textTheme.headlineSmall?.copyWith(color: TColors.white),
-      ),
-
-      subtitle: Text(
-        controller.user.value.email,
-        style: theme.textTheme.bodyMedium?.copyWith(color: TColors.white),
-      ),
-
-      trailing: IconButton(
-        onPressed: onPressed,
-        icon: const Icon(Iconsax.edit, color: TColors.white),
-      ),
-    );
+      return ListTile(
+        onTap: isLoggedIn ? onPressed : () => Get.to(() => const LoginScreen()),
+        leading: controller.imageUploading.value
+            ? const TShimmerEffect(width: 50, height: 50)
+            : TCircularImage(
+                image: image,
+                width: 50,
+                height: 50,
+                padding: 0,
+                isNetworkImage: isLoggedIn && networkImage.isNotEmpty,
+              ),
+        title: Text(
+          name,
+          style: theme.textTheme.headlineSmall?.copyWith(
+            color: AppColors.onPrimary,
+          ),
+        ),
+        subtitle: Text(
+          subtitle,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: AppColors.onPrimary.withValues(alpha: 0.88),
+          ),
+        ),
+        trailing: IconButton(
+          onPressed:
+              isLoggedIn ? onPressed : () => Get.to(() => const LoginScreen()),
+          icon: Icon(
+            isLoggedIn ? Iconsax.edit : Iconsax.login,
+            color: AppColors.onPrimary,
+          ),
+        ),
+      );
+    });
   }
 }

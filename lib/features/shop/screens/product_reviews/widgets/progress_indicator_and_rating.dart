@@ -1,4 +1,4 @@
-import 'package:cartify/utils/constants/colors.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/utils/device/device_utility.dart';
 import 'package:flutter/material.dart';
 class TRatingProgressIndicator extends StatelessWidget {
@@ -24,9 +24,9 @@ class TRatingProgressIndicator extends StatelessWidget {
             child: LinearProgressIndicator(
               value: value,
               minHeight: 11,
-              backgroundColor: TColors.grey,
+              backgroundColor: AppColors.border,
               borderRadius: BorderRadius.circular(7),
-              valueColor: const AlwaysStoppedAnimation(TColors.primary),
+              valueColor: const AlwaysStoppedAnimation(AppColors.primary),
             ),
           ),
         ),

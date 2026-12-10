@@ -86,7 +86,6 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   Widget build(BuildContext context) {
     final controller = Get.put( VerifyEmailController());
     return Scaffold(
-      backgroundColor: Colors.teal,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         actions: [

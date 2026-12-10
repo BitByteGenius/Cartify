@@ -1,15 +1,13 @@
-import 'package:cartify/utils/constants/colors.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 class TLoaders {
-  /// Hide current snackbar
   static void hideSnackBar() {
     ScaffoldMessenger.of(Get.context!).hideCurrentSnackBar();
   }
 
-  /// Custom Toast (Modern UI)
   static void customToast({required String message}) {
     final size = MediaQuery.of(Get.context!).size;
 
@@ -29,22 +27,20 @@ class TLoaders {
             vertical: size.height * 0.015,
           ),
           decoration: BoxDecoration(
-            color: Colors.black87,
+            color: AppColors.primaryDark,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
             message,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: size.width * 0.035,
-            ),
+            style: Theme.of(Get.context!).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.onPrimary,
+                ),
           ),
         ),
       ),
     );
   }
 
-  /// Warning Snackbar
   static void warningSnackBar({
     required String title,
     String message = '',
@@ -53,16 +49,15 @@ class TLoaders {
       title,
       message,
       isDismissible: true,
-      colorText: TColors.white,
-      backgroundColor: Colors.orange,
+      colorText: AppColors.onPrimary,
+      backgroundColor: AppColors.warning,
       snackPosition: SnackPosition.BOTTOM,
       margin: const EdgeInsets.all(20),
       duration: const Duration(seconds: 3),
-      icon: const Icon(Iconsax.warning_2, color: TColors.white),
+      icon: const Icon(Iconsax.warning_2, color: AppColors.onPrimary),
     );
   }
 
-  /// Success Snackbar
   static void successSnackBar({
     required String title,
     String message = '',
@@ -72,16 +67,15 @@ class TLoaders {
       title,
       message,
       isDismissible: true,
-      colorText: TColors.white,
-      backgroundColor: TColors.primary,
+      colorText: AppColors.onPrimary,
+      backgroundColor: AppColors.success,
       snackPosition: SnackPosition.BOTTOM,
       margin: const EdgeInsets.all(20),
       duration: Duration(seconds: duration),
-      icon: const Icon(Iconsax.check, color: TColors.white),
+      icon: const Icon(Iconsax.check, color: AppColors.onPrimary),
     );
   }
 
-  /// Error Snackbar
   static void errorSnackBar({
     required String title,
     String message = '',
@@ -90,12 +84,12 @@ class TLoaders {
       title,
       message,
       isDismissible: true,
-      colorText: TColors.white,
-      backgroundColor: Colors.red.shade600,
+      colorText: AppColors.onPrimary,
+      backgroundColor: AppColors.error,
       snackPosition: SnackPosition.BOTTOM,
       margin: const EdgeInsets.all(20),
       duration: const Duration(seconds: 3),
-      icon: const Icon(Iconsax.warning_2, color: TColors.white),
+      icon: const Icon(Iconsax.warning_2, color: AppColors.onPrimary),
     );
   }
 }

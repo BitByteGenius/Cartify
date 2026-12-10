@@ -39,10 +39,10 @@
 
 
 import 'package:cartify/common_widget/widgets/appbar/appbar.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/personalization/controllers/address_controller.dart';
 import 'package:cartify/features/personalization/screens/address/widgets/add_new_address.dart';
 import 'package:cartify/features/personalization/screens/address/widgets/single_address.dart';
-import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -57,11 +57,11 @@ class UserAddressScreen extends StatelessWidget {
 
     return Scaffold(
       floatingActionButton: FloatingActionButton(
-        backgroundColor: TColors.primary,
+        backgroundColor: AppColors.primary,
         onPressed: () => Get.to(() => const AddNewAddressScreen()),
         child: const Icon(
           Iconsax.add,
-          color: TColors.white,
+          color: AppColors.onPrimary,
         ),
       ),
 
@@ -69,7 +69,7 @@ class UserAddressScreen extends StatelessWidget {
         showBackArrow: true,
         title: Text(
           'Addresses',
-          style: Theme.of(context).textTheme.displaySmall,
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
       ),
 

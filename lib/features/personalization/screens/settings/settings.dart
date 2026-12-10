@@ -3,12 +3,13 @@ import 'package:cartify/common_widget/widgets/custom_shapes/container/primary_he
 import 'package:cartify/common_widget/widgets/list_tiles/settings_menu_tile.dart';
 import 'package:cartify/common_widget/widgets/list_tiles/user_profile_tile.dart';
 import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/data/repositories/authentication.repo.dart';
 import 'package:cartify/features/authentication/screens/login/login.dart';
 import 'package:cartify/features/personalization/screens/address/widgets/address.dart';
 import 'package:cartify/features/personalization/screens/profile/widgets/profile.dart';
+import 'package:cartify/features/shop/screens/Cart/cart.dart';
 import 'package:cartify/features/shop/screens/order/order.dart';
-import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -30,10 +31,11 @@ class SettingsScreen extends StatelessWidget {
             children: [
               /// AppBar
               TAppBar(
+                backgroundColor: Colors.transparent,
                 title: Text(
                   'Account',
                   style: theme.textTheme.headlineMedium
-                      ?.copyWith(color: TColors.white),
+                      ?.copyWith(color: AppColors.onPrimary),
                 ),
               ),
 
@@ -69,10 +71,11 @@ class SettingsScreen extends StatelessWidget {
                onTap: () => Get.to(() => const UserAddressScreen()),
             ),
 
-            const TSettingsMenuTile(
+            TSettingsMenuTile(
               icon: Iconsax.shopping_cart,
               title: 'My Cart',
               subTittle: 'Add, remove product and move to checkout',
+              onTap: () => Get.to(() => const CartScreen()),
             ),
 
             TSettingsMenuTile(
@@ -144,63 +147,77 @@ class SettingsScreen extends StatelessWidget {
               trailing: Switch(value: false, onChanged: (_) {}),
             ),
 
-            //---- Logout ----
+            //---- Auth / Logout ----
             const SizedBox(height: TSizes.spaceBtwSections),
 
-           SizedBox(
-  width: double.infinity,
-  child: OutlinedButton(
-    onPressed: () async {
-      final confirm = await Get.dialog<bool>(
-        AlertDialog(
-          title: const Text("Confirm Logout"),
-          content: const Text("Are you sure you want to log out?"),
-          actions: [
-            TextButton(
-              onPressed: () => Get.back(result: false),
-              child: const Text("Cancel"),
-            ),
-            TextButton(
-              onPressed: () => Get.back(result: true),
-              child: const Text("Logout"),
-            ),
-          ],
-        ),
-      );
+            Obx(() {
+              final authRepo = AuthenticationRepo.instance;
+              final _ = authRepo.isGuest.value;
+              if (!authRepo.isLoggedIn) {
+                return SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => Get.to(() => const LoginScreen()),
+                    child: const Text('Sign In / Create Account'),
+                  ),
+                );
+              }
 
-      if (confirm != true) return;
+              return SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: () async {
+                    final confirm = await Get.dialog<bool>(
+                      AlertDialog(
+                        title: const Text("Confirm Logout"),
+                        content:
+                            const Text("Are you sure you want to log out?"),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Get.back(result: false),
+                            child: const Text("Cancel"),
+                          ),
+                          TextButton(
+                            onPressed: () => Get.back(result: true),
+                            child: const Text("Logout"),
+                          ),
+                        ],
+                      ),
+                    );
 
-      try {
-        // Optional: show loading
-        Get.dialog(
-          const Center(child: CircularProgressIndicator()),
-          barrierDismissible: false,
-        );
+                    if (confirm != true) return;
 
-        await AuthenticationRepo.instance.logout();
+                    try {
+                      Get.dialog(
+                        const Center(child: CircularProgressIndicator()),
+                        barrierDismissible: false,
+                      );
 
-        Get.back(); // remove loader
+                      await AuthenticationRepo.instance.logout();
 
-        Get.offAll(() => const LoginScreen());
+                      Get.back(); // remove loader
 
-        Get.snackbar(
-          "Logged out",
-          "You have been successfully logged out",
-          snackPosition: SnackPosition.BOTTOM,
-        );
-      } catch (e) {
-        if (Get.isDialogOpen ?? false) Get.back();
+                      Get.offAll(() => const LoginScreen());
 
-        Get.snackbar(
-          "Error",
-          "Logout failed. Try again",
-          snackPosition: SnackPosition.BOTTOM,
-        );
-      }
-    },
-    child: const Text('Log out'),
-  ),
-),
+                      Get.snackbar(
+                        "Logged out",
+                        "You have been successfully logged out",
+                        snackPosition: SnackPosition.BOTTOM,
+                      );
+                    } catch (e) {
+                      if (Get.isDialogOpen ?? false) Get.back();
+
+                      Get.snackbar(
+                        "Error",
+                        "Logout failed. Try again",
+                        snackPosition: SnackPosition.BOTTOM,
+                      );
+                    }
+                  },
+                  child: const Text('Log out'),
+                ),
+              );
+            }),
 
             const SizedBox(height: TSizes.spaceBtwSections * 2.5),
           ],

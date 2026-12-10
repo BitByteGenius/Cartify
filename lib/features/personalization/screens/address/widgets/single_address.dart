@@ -53,9 +53,9 @@
 
 
 import 'package:cartify/common_widget/widgets/rounded_container.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/personalization/controllers/address_controller.dart';
 import 'package:cartify/features/personalization/models/address_model.dart';
-import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
@@ -81,13 +81,13 @@ class TSingleAddress extends StatelessWidget {
         width: double.infinity,
         showBorder: true,
         backgroundColor: address.selectedAddress
-            ? TColors.primary.withValues(alpha: 0.5)
-            : Colors.transparent,
+            ? (dark
+                ? AppColors.primary.withValues(alpha: 0.35)
+                : AppColors.primaryLight)
+            : (dark ? AppColors.darkSurface : AppColors.surface),
         borderColor: address.selectedAddress
-            ? Colors.transparent
-            : dark
-                ? TColors.darkGrey
-                : TColors.grey,
+            ? AppColors.primary
+            : (dark ? AppColors.darkBorder : AppColors.border),
         margin: const EdgeInsets.only(bottom: TSizes.spaceBtwItems),
         child: Stack(
           children: [
@@ -97,7 +97,7 @@ class TSingleAddress extends StatelessWidget {
                 top: 0,
                 child: Icon(
                   Iconsax.tick_circle5,
-                  color: dark ? TColors.light : TColors.dark,
+                  color: dark ? AppColors.primaryLight : AppColors.primary,
                 ),
               ),
 

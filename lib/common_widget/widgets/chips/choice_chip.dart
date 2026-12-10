@@ -1,5 +1,5 @@
 import 'package:cartify/common_widget/widgets/custom_shapes/container/circular_container.dart';
-import 'package:cartify/utils/constants/colors.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
 
@@ -24,7 +24,7 @@ class TChoiceChip extends StatelessWidget {
         label: isColor ? const SizedBox() : Text(text),
         selected: selected,
         onSelected: onSelected,
-        labelStyle: TextStyle(color: selected ? TColors.white : null),
+        labelStyle: TextStyle(color: selected ? AppColors.onPrimary : null),
         avatar: isColor
             ? TCircularContainer(width: 50,height: 50,backgroundColor:THelperFunction.getColor(text)!) : null,
         labelPadding: isColor ? const EdgeInsets.all(0) : null,

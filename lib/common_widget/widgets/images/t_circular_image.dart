@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:cartify/utils/constants/colors.dart';
+import 'package:cartify/common_widget/widgets/shimmers/shimmer_effect.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
-import 'package:cartify/common_widget/widgets/shimmers/shimmer_effect.dart';
 import 'package:flutter/material.dart';
 
 class TCircularImage extends StatelessWidget {
@@ -34,7 +34,10 @@ class TCircularImage extends StatelessWidget {
         padding: EdgeInsets.all(padding),
         decoration: BoxDecoration(
           // If image background color is null then switch it to light and dark mode color design.
-          color: backgroundColor ?? (THelperFunction.isDarkMode(context) ? TColors.black : TColors.white),
+          color: backgroundColor ??
+              (THelperFunction.isDarkMode(context)
+                  ? AppColors.darkSurface
+                  : AppColors.surface),
           borderRadius: BorderRadius.circular(100),
         ),
         child: ClipRRect(

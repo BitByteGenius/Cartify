@@ -1,4 +1,4 @@
-import 'package:cartify/utils/constants/colors.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +8,7 @@ class TVerticaImageText extends StatelessWidget {
     super.key,
     required this.image,
     required this.title,
-    this.textColor = TColors.white,
+    this.textColor = AppColors.onPrimary,
     this.backgroundColor,
     this.onTap,
   });
@@ -27,36 +27,33 @@ class TVerticaImageText extends StatelessWidget {
         padding: const EdgeInsets.only(right: TSizes.spaceBtwItems),
         child: Column(
           children: [
-            // Circular Icon
             Container(
               width: 56,
               height: 56,
               padding: const EdgeInsets.all(TSizes.sm),
               decoration: BoxDecoration(
-                color:
-                    backgroundColor ??
-                    (dark ? TColors.black: TColors.white),
+                color: backgroundColor ??
+                    (dark ? AppColors.darkSurface : AppColors.surface),
                 borderRadius: BorderRadius.circular(100),
               ),
               child: Center(
                 child: Image(
                   image: AssetImage(image),
                   fit: BoxFit.cover,
-                  color: dark  ? TColors.light
-                      : TColors.dark,
+                  color: dark ? AppColors.primaryLight : AppColors.primary,
                 ),
               ),
             ),
-
-            // Text
             const SizedBox(height: TSizes.spaceBtwItems / 2),
             SizedBox(
               width: 55,
               child: Text(
                 title,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelMedium!.apply(color: textColor),
+                textAlign: TextAlign.center,
+                style: Theme.of(context)
+                    .textTheme
+                    .labelMedium!
+                    .apply(color: textColor),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

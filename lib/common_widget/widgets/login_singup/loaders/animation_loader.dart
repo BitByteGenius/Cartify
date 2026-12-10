@@ -1,4 +1,4 @@
-import 'package:cartify/utils/constants/colors.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -43,14 +43,16 @@ class TAnimationLoaderWidget extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: onActionPressed,
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: TColors.dark,
+                    backgroundColor: AppColors.primaryLight,
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.primary),
                   ),
                   child: Text(
                     actionText ?? 'Retry',
                     style: Theme.of(context)
                         .textTheme
                         .bodyMedium
-                        ?.copyWith(color: TColors.light),
+                        ?.copyWith(color: AppColors.primary),
                   ),
                 ),
               ),
@@ -172,7 +174,7 @@ class _CartifyLoaderState extends State<CartifyLoader>
             ),
             child: const Icon(
               Icons.shopping_bag_rounded,
-              color: Colors.white,
+              color: AppColors.onPrimary,
               size: 32,
             ),
           ),

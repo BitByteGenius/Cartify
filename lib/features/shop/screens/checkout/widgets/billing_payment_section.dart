@@ -1,6 +1,6 @@
 import 'package:cartify/common_widget/widgets/rounded_container.dart';
 import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
-import 'package:cartify/utils/constants/colors.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/utils/constants/image_string.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
@@ -25,7 +25,7 @@ class TBillingPaymentSection extends StatelessWidget {
             TRoundedContainer(
               width: 60,
               height: 35,
-              backgroundColor: dark ? TColors.light : TColors.white,
+              backgroundColor: dark ? AppColors.darkSurfaceVariant : AppColors.surfaceVariant,
               padding: const EdgeInsets.all(TSizes.sm),
               child: const Image(image: AssetImage(TImage.paypal), fit: BoxFit.contain),
             ),

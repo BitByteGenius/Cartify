@@ -1,8 +1,8 @@
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/personalization/screens/settings/settings.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home.dart';
 import 'package:cartify/features/shop/screens/store/store.dart';
 import 'package:cartify/features/shop/screens/wishlist/wishlist.dart';
-import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -13,24 +13,34 @@ class NavigationMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final darkmode = THelperFunction.isDarkMode(context);
+    final darkMode = THelperFunction.isDarkMode(context);
     final controller = Get.put(NavigationController());
     return Scaffold(
       bottomNavigationBar: Obx(
-        () => NavigationBar(
-          height: 80,
-          elevation: 0,
-          selectedIndex: controller.selectedIndex.value,
-          onDestinationSelected: (index) =>
-              controller.selectedIndex.value = index,
-              backgroundColor: darkmode ? TColors.black : Colors.white,
-              indicatorColor: darkmode? TColors.white.withValues(alpha: 0.1) : TColors.black.withValues(alpha: 0.1),
-          destinations: [
-            NavigationDestination(icon: Icon(Iconsax.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Iconsax.shop), label: 'Store'),
-            NavigationDestination(icon: Icon(Iconsax.heart), label: 'Wishlist'),
-            NavigationDestination(icon: Icon(Iconsax.user), label: 'Profile'),
-          ],
+        () => Container(
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                color: darkMode ? AppColors.darkBorder : AppColors.border,
+              ),
+            ),
+          ),
+          child: NavigationBar(
+            height: 76,
+            elevation: 0,
+            selectedIndex: controller.selectedIndex.value,
+            onDestinationSelected: (index) =>
+                controller.selectedIndex.value = index,
+            backgroundColor: darkMode ? AppColors.darkSurface : AppColors.surface,
+            indicatorColor:
+                darkMode ? AppColors.primary : AppColors.primaryLight,
+            destinations: const [
+              NavigationDestination(icon: Icon(Iconsax.home), label: 'Home'),
+              NavigationDestination(icon: Icon(Iconsax.shop), label: 'Store'),
+              NavigationDestination(icon: Icon(Iconsax.heart), label: 'Wishlist'),
+              NavigationDestination(icon: Icon(Iconsax.user), label: 'Profile'),
+            ],
+          ),
         ),
       ),
       body: Obx(() => controller.screens[controller.selectedIndex.value]),

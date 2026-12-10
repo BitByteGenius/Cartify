@@ -1,6 +1,6 @@
 import 'package:cartify/common_widget/widgets/products/ratings/rating_indicator.dart';
 import 'package:cartify/common_widget/widgets/rounded_container.dart';
-import 'package:cartify/utils/constants/colors.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/utils/constants/image_string.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
@@ -46,14 +46,16 @@ class UserReviewCard extends StatelessWidget {
         trimMode: TrimMode.Line,
         trimExpandedText: 'Show less',
         trimCollapsedText: 'Show more',
-        moreStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.bold,color: TColors.primary),
-        lessStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: TColors.primary),
+        moreStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primary),
+        lessStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primary),
         ),
         const SizedBox(height: TSizes.spaceBtwItems),
         
         //--Company Reviews-----
         TRoundedContainer(
-          backgroundColor: dark ? TColors.darkerGrey: TColors.light,
+          showBorder: true,
+          borderColor: dark ? AppColors.darkBorder : AppColors.border,
+          backgroundColor: dark ? AppColors.darkSurface : AppColors.surface,
           child: Padding(padding: const EdgeInsets.all(TSizes.md),
           child: Column(
             children: [
@@ -71,8 +73,8 @@ class UserReviewCard extends StatelessWidget {
         trimMode: TrimMode.Line,
         trimExpandedText: 'Show less',
         trimCollapsedText: 'Show more',
-        moreStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.bold,color: TColors.primary),
-        lessStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: TColors.primary),
+        moreStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primary),
+        lessStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primary),
         ),
             ],
           ),

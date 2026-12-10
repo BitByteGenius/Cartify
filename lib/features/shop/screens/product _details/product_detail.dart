@@ -1,5 +1,8 @@
 import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
+import 'package:cartify/data/repositories/authentication.repo.dart';
+import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
+import 'package:cartify/features/shop/screens/checkout/checkout.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/attribute_widget.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/bottom_add_to_cart_widget.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/product_attributes.dart';
@@ -25,7 +28,7 @@ class ProductDetailScreen extends StatelessWidget {
         product.productType == ProductType.variable.toString() ||
         product.productType == ProductType.variable.name;
     return Scaffold(
-      bottomNavigationBar: TBottonAddToCart(),
+      bottomNavigationBar: TBottonAddToCart(product: product),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -59,8 +62,18 @@ class ProductDetailScreen extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () {},
-                      child: Text('Chekout'),
+                      onPressed: () {
+                        final cartController = Get.isRegistered<CartController>()
+                            ? CartController.instance
+                            : Get.put(CartController());
+                        if (cartController.cartItems.isEmpty) {
+                          cartController.addToCart(product, quantity: 1);
+                        }
+                        AuthenticationRepo.instance.requireAuthForCheckout(
+                          () => Get.to(() => const CheckoutScreen()),
+                        );
+                      },
+                      child: const Text('Checkout'),
                     ),
                   ),
                   const SizedBox(height: TSizes.spaceBtwSections),

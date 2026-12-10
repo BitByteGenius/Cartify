@@ -1,19 +1,20 @@
-import 'package:cartify/utils/constants/colors.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 
 class TRoundedContainer extends StatelessWidget {
   const TRoundedContainer({
-    super.key, 
-    this.width, 
-    this.height, 
-    this.radius = TSizes.cardRadiusLg, 
-    this.child, 
-    this.showBorder =false, 
-    this.borderColor = TColors.borderPrimary, 
-    this.backgroundColor = TColors.white, 
-    this.padding, 
-    this.margin});
+    super.key,
+    this.width,
+    this.height,
+    this.radius = TSizes.cardRadiusLg,
+    this.child,
+    this.showBorder = false,
+    this.borderColor = AppColors.border,
+    this.backgroundColor = AppColors.surface,
+    this.padding,
+    this.margin,
+  });
 
   final double? width;
   final double? height;

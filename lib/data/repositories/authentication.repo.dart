@@ -2,7 +2,10 @@ import 'package:cartify/data/services/auth_api.dart';
 import 'package:cartify/features/authentication/screens/Onboarding/onboarding.dart';
 import 'package:cartify/features/authentication/screens/login/login.dart';
 import 'package:cartify/features/authentication/screens/signup/verify_email.dart';
+import 'package:cartify/features/personalization/controllers/address_controller.dart';
+import 'package:cartify/features/personalization/controllers/user_controller.dart';
 import 'package:cartify/navigation_menu.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -15,6 +18,10 @@ class AuthenticationRepo extends GetxController {
 
   /// API Service
   final AuthApi _authApi = AuthApi.instance;
+
+  /// Tracks guest browsing state and any deferred checkout action.
+  final RxBool isGuest = false.obs;
+  VoidCallback? _pendingCheckoutAction;
 
   /// Returns JWT Token
   String? get token => _storage.read("TOKEN");
@@ -41,14 +48,14 @@ class AuthenticationRepo extends GetxController {
   /// ============================================================
   /// SCREEN REDIRECT
   ///
-  /// Runs when app starts.
-  ///
-  /// 1. If JWT exists -> Home
-  /// 2. Otherwise check onboarding
-  /// 3. Show Login
+  /// Runs once when app starts:
+  /// 1. If JWT exists -> Home Dashboard
+  /// 2. First launch -> Onboarding -> Login (with Skip option)
+  /// 3. Returning guest/logged-out -> Login (with Skip option)
   /// ============================================================
   Future<void> screenRedirect() async {
     if (isLoggedIn) {
+      isGuest.value = false;
       Get.offAll(() => const NavigationMenu());
       return;
     }
@@ -65,38 +72,61 @@ class AuthenticationRepo extends GetxController {
     }
   }
 
+  /// Allows users to skip login and browse/add to cart as a guest.
+  void continueAsGuest() {
+    isGuest.value = true;
+    _pendingCheckoutAction = null;
+    Get.offAll(() => const NavigationMenu());
+  }
+
+  /// Requires authentication only when proceeding to checkout/payment.
+  void requireAuthForCheckout(VoidCallback onAuthenticated) {
+    if (isLoggedIn) {
+      onAuthenticated();
+      return;
+    }
+
+    _pendingCheckoutAction = onAuthenticated;
+    Get.to(() => const LoginScreen(isCheckoutGate: true));
+  }
+
   /// ============================================================
   /// LOGIN
-  ///
-  /// Calls backend:
-  ///
-  /// POST /auth/login
-  ///
-  /// Backend returns:
-  /// - JWT
-  /// - User
-  ///
-  /// AuthApi stores them automatically.
   /// ============================================================
   Future<Map<String, dynamic>> loginWithEmailAndPassword({
-  required String email,
-  required String password,
-}) async {
-  try {
-    final response = await _authApi.login(
-      email: email.trim(),
-      password: password.trim(),
-    );
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final response = await _authApi.login(
+        email: email.trim(),
+        password: password.trim(),
+      );
 
-    await fetchProfile();
+      await fetchProfile();
 
-    Get.offAll(() => const NavigationMenu());
+      isGuest.value = false;
 
-    return Map<String, dynamic>.from(response.data);
-  } catch (e) {
-    rethrow;
+      if (Get.isRegistered<UserController>()) {
+        await UserController.instance.fetchUserRecord();
+      }
+      if (Get.isRegistered<AddressController>()) {
+        await AddressController.instance.fetchAddresses();
+      }
+
+      final pendingAction = _pendingCheckoutAction;
+      _pendingCheckoutAction = null;
+
+      Get.offAll(() => const NavigationMenu());
+      if (pendingAction != null) {
+        pendingAction();
+      }
+
+      return Map<String, dynamic>.from(response.data);
+    } catch (e) {
+      rethrow;
+    }
   }
-}
 
   /// ============================================================
   /// REGISTER
@@ -268,7 +298,6 @@ class AuthenticationRepo extends GetxController {
   /// ============================================================
   Future<void> deleteAccount() async {
     try {
-      // TODO:
       // await UserApi.instance.deleteAccount();
 
       await logout();

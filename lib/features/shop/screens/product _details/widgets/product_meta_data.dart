@@ -3,9 +3,9 @@ import 'package:cartify/common_widget/widgets/images/t_circular_image.dart';
 import 'package:cartify/common_widget/widgets/rounded_container.dart';
 import 'package:cartify/common_widget/widgets/texts/product_title_text.dart';
 import 'package:cartify/common_widget/widgets/texts/t_brand_title_text_with_verified_icon.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/shop/controllers/product/product_controller.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
-import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/constants/enums.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
@@ -36,8 +36,8 @@ class TProductMetaData extends StatelessWidget {
             /// -- Sale Tag
             if (salePercentage != null)
               TRoundedContainer(
-                backgroundColor: TColors.secondary.withValues(alpha: 0.8),
-                radius: TSizes.sm,
+                backgroundColor: AppColors.discountBadgeBackground,
+                radius: 8,
                 padding: const EdgeInsets.symmetric(
                   horizontal: TSizes.sm,
                   vertical: TSizes.xs,
@@ -46,7 +46,9 @@ class TProductMetaData extends StatelessWidget {
                   '$salePercentage%',
                   style: Theme.of(
                     context,
-                  ).textTheme.labelLarge!.apply(color: TColors.black),
+                  ).textTheme.labelLarge!.apply(
+                        color: AppColors.discountBadgeText,
+                      ),
                 ),
               ),
             if (salePercentage != null)
@@ -86,7 +88,7 @@ class TProductMetaData extends StatelessWidget {
               image: product.brand != null ? product.brand!.image: '',
               width: 32,
               height: 32,
-              overlayColor: darkMode ? TColors.white : TColors.black,
+              overlayColor: darkMode ? AppColors.primaryLight : AppColors.primary,
             ),
             TBrandTitleWithVerifiedIcon(
               title: product.brand != null ? product.brand!.name : '',

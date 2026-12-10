@@ -1,3 +1,6 @@
+import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/core/theme/app_text_styles.dart';
+import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
 
 class TProductPriceText extends StatelessWidget {
@@ -17,25 +20,21 @@ class TProductPriceText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = THelperFunction.isDarkMode(context);
+    final priceColor = dark ? AppColors.primaryLight : AppColors.primary;
+
     return Text(
       currencySign + price,
       maxLines: maxLines,
       overflow: TextOverflow.ellipsis,
-      style: isLarge
-          ? Theme.of(context)
-              .textTheme
-              .headlineMedium!
-              .apply(
-                decoration:
-                    lineThrough ? TextDecoration.lineThrough : null,
-              )
-          : Theme.of(context)
-              .textTheme
-              .titleLarge!
-              .apply(
-                decoration:
-                    lineThrough ? TextDecoration.lineThrough : null,
-              ),
+      style: (isLarge
+              ? Theme.of(context).textTheme.headlineMedium!
+              : AppTextStyles.productPrice)
+          .copyWith(
+        color: priceColor,
+        fontWeight: FontWeight.w700,
+        decoration: lineThrough ? TextDecoration.lineThrough : null,
+      ),
     );
   }
 }

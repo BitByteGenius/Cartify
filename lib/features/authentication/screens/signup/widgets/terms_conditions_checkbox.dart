@@ -1,5 +1,5 @@
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/authentication/controllers/signup/signup_controller.dart';
-import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/constants/text_string.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
@@ -13,14 +13,19 @@ class TTermsAndConditionCheckbox extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = SignupController.instance;
     final dark = THelperFunction.isDarkMode(context);
+    final linkColor = dark ? AppColors.primaryLight : AppColors.primary;
     return Row(
       children: [
         SizedBox(
           width: 24,
           height: 24,
-          child: Obx(() => Checkbox(
-            value: controller.privacyPolicy.value,
-             onChanged: (value) => controller.privacyPolicy.value = !controller.privacyPolicy.value),),
+          child: Obx(
+            () => Checkbox(
+              value: controller.privacyPolicy.value,
+              onChanged: (value) => controller.privacyPolicy.value =
+                  !controller.privacyPolicy.value,
+            ),
+          ),
         ),
         const SizedBox(width: TSizes.spaceBtwItems),
         Flexible(
@@ -34,10 +39,10 @@ class TTermsAndConditionCheckbox extends StatelessWidget {
                 TextSpan(
                   text: '${TTexts.privacyPolicy} ',
                   style: Theme.of(context).textTheme.bodyMedium!.apply(
-                    color: dark ? TColors.white : TColors.primary,
-                    decoration: TextDecoration.underline,
-                    decorationColor: dark ? TColors.white : TColors.primary,
-                  ),
+                        color: linkColor,
+                        decoration: TextDecoration.underline,
+                        decorationColor: linkColor,
+                      ),
                 ),
                 TextSpan(
                   text: '${TTexts.and} ',
@@ -46,10 +51,10 @@ class TTermsAndConditionCheckbox extends StatelessWidget {
                 TextSpan(
                   text: TTexts.termsOfUse,
                   style: Theme.of(context).textTheme.bodyMedium!.apply(
-                    color: dark ? TColors.white : TColors.primary,
-                    decoration: TextDecoration.underline,
-                    decorationColor: dark ? TColors.white : TColors.primary,
-                  ),
+                        color: linkColor,
+                        decoration: TextDecoration.underline,
+                        decorationColor: linkColor,
+                      ),
                 ),
               ],
             ),

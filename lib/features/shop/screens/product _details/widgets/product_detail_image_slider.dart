@@ -3,9 +3,9 @@ import 'package:cartify/common_widget/widgets/appbar/appbar.dart';
 import 'package:cartify/common_widget/widgets/custom_shapes/curved_edges/curved_edge_widget.dart';
 import 'package:cartify/common_widget/widgets/icons/t_circular_icon.dart';
 import 'package:cartify/common_widget/widgets/images/t_rounded_image.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/shop/controllers/product/images_controller.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
-import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
@@ -26,7 +26,7 @@ class TProductImageSlider extends StatelessWidget {
 
     return TCurvedEdgeWidget(
       child: Container(
-        color: dark ? TColors.darkerGrey : TColors.light,
+        color: dark ? AppColors.darkSurfaceVariant : AppColors.surfaceVariant,
         child: Stack(
           children: [
             // -----Main Lagrge Image----
@@ -46,7 +46,7 @@ class TProductImageSlider extends StatelessWidget {
                                   (_, _, downloadProgress) =>
                                       CircularProgressIndicator(
                                         value: downloadProgress.progress,
-                                        color: TColors.primary,
+                                        color: AppColors.primary,
                                       ),
                             )
                           : image.isNotEmpty
@@ -76,8 +76,13 @@ class TProductImageSlider extends StatelessWidget {
                     return TRoundedImage(
                       width: 80,
                       isNetworkImage: images[index].startsWith('http'),
-                      backgroundColor: dark ? TColors.dark : TColors.white,
-                      border: Border.all(color: imageSelected ? TColors.primary : Colors.transparent),
+                      backgroundColor:
+                          dark ? AppColors.darkSurface : AppColors.surface,
+                      border: Border.all(
+                        color: imageSelected
+                            ? AppColors.primary
+                            : Colors.transparent,
+                      ),
                       padding: const EdgeInsets.all(TSizes.sm),
                       onPressed: () => controller.selectedProductImage.value = images[index],
                       imageUrl: images[index],
@@ -88,8 +93,9 @@ class TProductImageSlider extends StatelessWidget {
             ),
             //----AppBar Icons----
             const TAppBar(
+              backgroundColor: Colors.transparent,
               showBackArrow: true,
-              action: [TCircularIcon(icon: Iconsax.heart5, color: Colors.red)],
+              action: [TCircularIcon(icon: Iconsax.heart5, color: AppColors.error)],
             ),
           ],
         ),

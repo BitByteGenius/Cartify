@@ -5,9 +5,9 @@ import 'package:cartify/common_widget/widgets/custom_shapes/container/search_con
 import 'package:cartify/common_widget/widgets/layouts/grid_layout.dart';
 import 'package:cartify/common_widget/widgets/products/cart/cart_menu_icon.dart';
 import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/shop/controllers/category_controller.dart';
 import 'package:cartify/features/shop/screens/store/category_tab.dart';
-import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
@@ -71,8 +71,8 @@ class StoreScreen extends StatelessWidget {
                 floating: true,
                 expandedHeight: 440,
                 backgroundColor: THelperFunction.isDarkMode(context)
-                    ? TColors.black
-                    : TColors.white,
+                    ? AppColors.darkSurface
+                    : AppColors.surface,
 
                 flexibleSpace: Padding(
                   padding: const EdgeInsets.all(TSizes.defaultSpace),

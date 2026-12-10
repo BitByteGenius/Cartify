@@ -1,5 +1,5 @@
 import 'package:cartify/common_widget/widgets/texts/t_brand_title_text.dart';
-import 'package:cartify/utils/constants/colors.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/utils/constants/enums.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
@@ -8,13 +8,13 @@ import 'package:iconsax/iconsax.dart';
 class TBrandTitleWithVerifiedIcon extends StatelessWidget {
   const TBrandTitleWithVerifiedIcon({
     super.key,
-    this.textColor, 
-    required this.title, 
-     this.maxLines = 1, 
-    this.iconColor = TColors.primary, 
-    this.textAlign = TextAlign.center, 
+    this.textColor,
+    required this.title,
+    this.maxLines = 1,
+    this.iconColor = AppColors.premiumBadge,
+    this.textAlign = TextAlign.center,
     this.brandTextSize = TextSizes.small,
-    });
+  });
 
   final String title;
   final int maxLines;
@@ -29,12 +29,12 @@ class TBrandTitleWithVerifiedIcon extends StatelessWidget {
       children: [
         Flexible(
           child: TBrandTitleText(
-          title: title,
-          color: textColor,
-          maxLines: maxLines,
-          textAlign: textAlign,
-          brandTextSize: brandTextSize,
-        ),
+            title: title,
+            color: textColor,
+            maxLines: maxLines,
+            textAlign: textAlign,
+            brandTextSize: brandTextSize,
+          ),
         ),
         const SizedBox(width: TSizes.xs),
         Icon(Iconsax.verify5, color: iconColor, size: TSizes.iconXs),

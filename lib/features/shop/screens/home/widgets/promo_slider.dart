@@ -2,9 +2,10 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:cartify/common_widget/widgets/custom_shapes/container/circular_container.dart';
 import 'package:cartify/common_widget/widgets/images/t_rounded_image.dart';
 import 'package:cartify/common_widget/widgets/shimmers/shimmer_effect.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/shop/controllers/banner_controller.dart';
-import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
+import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -14,17 +15,16 @@ class TPromoSlider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(BannerController());
+    final dark = THelperFunction.isDarkMode(context);
+
     return Obx(() {
-      // Loader
       if (controller.isLoading.value) {
         return const TShimmerEffect(width: double.infinity, height: 190);
       }
 
-      // No Data Found
       if (controller.banners.isEmpty) {
         return const Center(child: Text('No Banners Found'));
       } else {
-        // Banners available
         return Column(
           children: [
             CarouselSlider(
@@ -37,7 +37,7 @@ class TPromoSlider extends StatelessWidget {
                   .map(
                     (banner) => TRoundedImage(
                       imageUrl: banner.imageUrl,
-                      isNetworkImage: true,
+                      isNetworkImage: banner.imageUrl.startsWith('http'),
                       onPressed: () => Get.toNamed(banner.targetScreen),
                     ),
                   )
@@ -53,11 +53,15 @@ class TPromoSlider extends StatelessWidget {
                       TCircularContainer(
                         width: 20,
                         height: 4,
-                        margin: EdgeInsets.only(right: 10),
+                        margin: const EdgeInsets.only(right: 10),
                         backgroundColor:
                             controller.carousalCurrentIndex.value == i
-                            ? TColors.primary
-                            : TColors.grey,
+                                ? (dark
+                                    ? AppColors.primaryLight
+                                    : AppColors.primary)
+                                : (dark
+                                    ? AppColors.darkBorder
+                                    : AppColors.border),
                       ),
                   ],
                 ),

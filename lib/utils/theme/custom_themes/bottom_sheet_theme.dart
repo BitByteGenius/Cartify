@@ -1,25 +1,11 @@
+import 'package:cartify/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
-class TBottomSheetTheme{
+class TBottomSheetTheme {
   TBottomSheetTheme._();
-  
-  static BottomSheetThemeData lightBottomSheetTheme = BottomSheetThemeData(
-    showDragHandle: true,
-    backgroundColor: Colors.white,
-    modalBackgroundColor: Colors.white,
-    constraints: const BoxConstraints(
-      maxWidth: double.infinity),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16),
-    ),
-  );
 
-  static BottomSheetThemeData darkBottomSheetTheme = BottomSheetThemeData(
-    showDragHandle: true,
-    backgroundColor: Colors.black,
-    modalBackgroundColor: Colors.black,
-    constraints: const BoxConstraints(
-      maxWidth: double.infinity),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16),
-    ),
-  );
-  }
+  static BottomSheetThemeData get lightBottomSheetTheme =>
+      AppTheme.lightTheme.bottomSheetTheme;
+  static BottomSheetThemeData get darkBottomSheetTheme =>
+      AppTheme.darkTheme.bottomSheetTheme;
+}

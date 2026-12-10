@@ -1,4 +1,4 @@
-import 'package:cartify/utils/constants/colors.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/device/device_utility.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
@@ -14,6 +14,8 @@ class TAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.leadingIcon,
     this.leadingOnPressed,
     this.showBackArrow = false,
+    this.backgroundColor,
+    this.iconColor,
   });
 
   final Widget? title;
@@ -21,30 +23,35 @@ class TAppBar extends StatelessWidget implements PreferredSizeWidget {
   final IconData? leadingIcon;
   final List<Widget>? action;
   final VoidCallback? leadingOnPressed;
+  final Color? backgroundColor;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
     final dark = THelperFunction.isDarkMode(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: TSizes.md),
-      child: AppBar(
-        automaticallyImplyLeading: false,
-        leading: showBackArrow
-            ? IconButton(
-                onPressed: () => Get.back(),
-                icon: Icon(Iconsax.arrow_left,
-                color: dark ? TColors.white: TColors.dark))
-            : leadingIcon != null
-            ? IconButton(onPressed: leadingOnPressed, icon: Icon(leadingIcon))
-            : null,
-        title: title,
-        actions: action,
-        //titleSpacing: TSizes.md,
-      ),
+    final resolvedIconColor =
+        iconColor ?? (dark ? AppColors.darkHeading : AppColors.heading);
+
+    return AppBar(
+      automaticallyImplyLeading: false,
+      backgroundColor: backgroundColor,
+      titleSpacing: TSizes.md,
+      leading: showBackArrow
+          ? IconButton(
+              onPressed: () => Get.back(),
+              icon: Icon(Iconsax.arrow_left, color: resolvedIconColor),
+            )
+          : leadingIcon != null
+              ? IconButton(
+                  onPressed: leadingOnPressed,
+                  icon: Icon(leadingIcon, color: resolvedIconColor),
+                )
+              : null,
+      title: title,
+      actions: action,
     );
   }
 
   @override
-  //Tod implement preferdsize
   Size get preferredSize => Size.fromHeight(TDeviceUtils.getAppBarHeight());
 }

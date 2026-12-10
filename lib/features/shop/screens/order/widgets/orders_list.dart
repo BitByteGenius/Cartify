@@ -1,5 +1,5 @@
 import 'package:cartify/common_widget/widgets/rounded_container.dart';
-import 'package:cartify/utils/constants/colors.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
@@ -15,10 +15,11 @@ class TOrderListItems extends StatelessWidget {
       shrinkWrap: true,
       itemCount: 10,
       separatorBuilder: (_, _) => const SizedBox(height: TSizes.spaceBtwItems,),
-      itemBuilder: (_, index) =>  TRoundedContainer(
+      itemBuilder: (_, index) => TRoundedContainer(
         showBorder: true,
+        borderColor: dark ? AppColors.darkBorder : AppColors.border,
         padding: const EdgeInsets.all(TSizes.md),
-        backgroundColor: dark ? TColors.dark : TColors.light,
+        backgroundColor: dark ? AppColors.darkSurface : AppColors.surface,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -40,7 +41,9 @@ class TOrderListItems extends StatelessWidget {
                             .textTheme
                             .bodyLarge!
                             .apply(
-                              color: TColors.primary,
+                              color: dark
+                                  ? AppColors.primaryLight
+                                  : AppColors.primary,
                               fontWeightDelta: 1,
                             ),
                       ),

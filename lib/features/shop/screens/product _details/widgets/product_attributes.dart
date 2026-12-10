@@ -3,9 +3,9 @@ import 'package:cartify/common_widget/widgets/image_text_widgets/product_price_t
 import 'package:cartify/common_widget/widgets/rounded_container.dart';
 import 'package:cartify/common_widget/widgets/texts/product_title_text.dart';
 import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/shop/controllers/product/variation_controller.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
-import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
@@ -27,8 +27,11 @@ class TProductAttributes extends StatelessWidget {
           //--Display variation price and stock when some variation is selected
           if (controller.selectedVariation.value.id.isNotEmpty)
             TRoundedContainer(
-              padding: EdgeInsets.all(TSizes.md),
-              backgroundColor: dark ? TColors.darkerGrey : TColors.grey,
+              padding: const EdgeInsets.all(TSizes.md),
+              showBorder: true,
+              borderColor: dark ? AppColors.darkBorder : AppColors.border,
+              backgroundColor:
+                  dark ? AppColors.darkSurfaceVariant : AppColors.surfaceVariant,
               child: Column(
                 children: [
                   // Tittle, Price, and Stock Status

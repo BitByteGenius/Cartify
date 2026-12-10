@@ -1,4 +1,4 @@
-import 'package:cartify/utils/constants/colors.dart';
+import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/device/device_utility.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
@@ -30,18 +30,25 @@ class TSearchContainer extends StatelessWidget {
         padding: const EdgeInsets.all(TSizes.md),
         decoration: BoxDecoration(
           color: showBackground
-              ? dark
-                    ? TColors.dark
-                    : TColors.light
+              ? (dark ? AppColors.darkSurfaceVariant : AppColors.searchField)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(TSizes.cardRadiusLg),
-          border: showBorder ? Border.all(color: TColors.grey) : null,
+          borderRadius: BorderRadius.circular(14),
+          border: showBorder
+              ? Border.all(
+                  color: dark ? AppColors.darkBorder : AppColors.border,
+                )
+              : null,
         ),
         child: Row(
           children: [
-            Icon(icon, color: TColors.darkGrey),
+            Icon(icon, color: dark ? AppColors.darkHint : AppColors.hint),
             const SizedBox(width: TSizes.spaceBtwItems),
-            Text(text, style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              text,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: dark ? AppColors.darkHint : AppColors.hint,
+                  ),
+            ),
           ],
         ),
       ),

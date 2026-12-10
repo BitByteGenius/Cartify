@@ -177,6 +177,7 @@
 import 'package:cartify/common_widget/widgets/login_singup/loaders/loader.dart';
 import 'package:cartify/common_widget/widgets/login_singup/loaders/network_manager.dart';
 import 'package:cartify/data/repositories/address_repository.dart';
+import 'package:cartify/data/repositories/authentication.repo.dart';
 import 'package:cartify/features/personalization/models/address_model.dart';
 import 'package:cartify/utils/popups/full_screen_loader.dart';
 import 'package:get/get.dart';
@@ -202,6 +203,11 @@ class AddressController extends GetxController {
   /// FETCH ALL ADDRESSES
   /// ========================================
   Future<void> fetchAddresses() async {
+    if (!AuthenticationRepo.instance.isLoggedIn) {
+      addresses.clear();
+      return;
+    }
+
     try {
       isLoading.value = true;
 
