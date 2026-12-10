@@ -1,5 +1,4 @@
 import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
-import 'package:cartify/features/shop/controllers/product/variation_controller.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/attribute_widget.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/bottom_add_to_cart_widget.dart';
@@ -8,9 +7,8 @@ import 'package:cartify/features/shop/screens/product%20_details/widgets/product
 import 'package:cartify/features/shop/screens/product%20_details/widgets/product_meta_data.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/rating_share_widget.dart';
 import 'package:cartify/features/shop/screens/product_reviews/product_reviews.dart';
+import 'package:cartify/utils/constants/enums.dart';
 import 'package:cartify/utils/constants/sizes.dart';
-import 'package:cartify/utils/helpers/helper_function.dart';
-//import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
@@ -23,7 +21,9 @@ class ProductDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = THelperFunction.isDarkMode(context);
+    final isVariableProduct =
+        product.productType == ProductType.variable.toString() ||
+        product.productType == ProductType.variable.name;
     return Scaffold(
       bottomNavigationBar: TBottonAddToCart(),
       body: SingleChildScrollView(
@@ -48,9 +48,8 @@ class ProductDetailScreen extends StatelessWidget {
                   TProductMetaData(product: product),
 
                   //--- Attributes---
-                  if (product.productType == ProductType.variable.toString())
-                    TProductAttributes(product: product),
-                  if (product.productType == ProductType.variable.toString())
+                  if (isVariableProduct) TProductAttributes(product: product),
+                  if (isVariableProduct)
                     const SizedBox(height: TSizes.spaceBtwSections),
 
                   //----Colors and sizes

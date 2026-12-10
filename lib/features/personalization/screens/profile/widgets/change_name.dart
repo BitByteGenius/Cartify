@@ -42,8 +42,6 @@ class ChangeName extends StatelessWidget {
                 ),
               ),
            const SizedBox(height: TSizes.spaceBtwSections),
-            Form(child: Column(
-            children: [
               TextFormField(
                 controller: controller.lastName,
                 validator: (value) => TValidator.validationEmptyText('LastName', value),
@@ -63,9 +61,7 @@ class ChangeName extends StatelessWidget {
 )
              )
             ],
-           ))
-        ],
-      ),
+           ),
       ),
         ]
       )

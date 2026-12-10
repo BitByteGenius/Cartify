@@ -17,7 +17,7 @@ class BannerController extends GetxController {
   }
 
   // Update page navigtion dots
-  void updatePageIndicator(index) {
+  void updatePageIndicator(int index) {
     carousalCurrentIndex.value = index;
   }
 

@@ -75,12 +75,15 @@ class ProductController extends GetxController {
 
     // If no variations exist, return the sale price if available,
     // otherwise return the regular price.
-    if (product.productType == ProductType.single.toString()) {
+    final variations = product.productVariations ?? [];
+    if (product.productType == ProductType.single.toString() ||
+        product.productType == ProductType.single.name ||
+        variations.isEmpty) {
       return ((product.salePrice ?? 0) > 0 ? product.salePrice! : product.price)
           .toString();
     } else {
       // Calculate the smallest and largest price from the product variations
-      for (var variation in product.productVariations!) {
+      for (var variation in variations) {
         // Determine which price to use (sale price or regular price)
         double priceToConsider = variation.salePrice > 0.0
             ? variation.salePrice
@@ -102,7 +105,7 @@ class ProductController extends GetxController {
         return largestprice.toString();
       } else {
         // Return the price range
-        return '₹smallestprice - ₹largestprice';
+        return '₹$smallestprice - ₹$largestprice';
       }
     }
   }

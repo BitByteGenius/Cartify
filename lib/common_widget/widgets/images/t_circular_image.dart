@@ -2,7 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
-import 'package:cartify/common_widget/widgets/shimmers/shimmer-effect.dart';
+import 'package:cartify/common_widget/widgets/shimmers/shimmer_effect.dart';
 import 'package:flutter/material.dart';
 
 class TCircularImage extends StatelessWidget {
@@ -45,13 +45,13 @@ class TCircularImage extends StatelessWidget {
             fit: fit,
             color: overlayColor,
             progressIndicatorBuilder: (context, url, downloadProgress) =>
-            const TShimmerEffect(width: 55, height: 500),
+            TShimmerEffect(width: width, height: height, radius: 100),
             errorWidget: (context, url, error) => const Icon (Icons.error),
             )
             
             :Image(
               fit: fit,
-              image: isNetworkImage ? NetworkImage(image) : AssetImage(image) as ImageProvider,
+              image: AssetImage(image),
               color: overlayColor,
             ),
           ),

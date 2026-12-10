@@ -25,7 +25,7 @@ class TProductAttributes extends StatelessWidget {
         children: [
           //--- Selected Attributes Pricing & Description
           //--Display variation price and stock when some variation is selected
-          if (Controller.selectedVariation.value.id.isNotEmpty)
+          if (controller.selectedVariation.value.id.isNotEmpty)
             TRoundedContainer(
               padding: EdgeInsets.all(TSizes.md),
               backgroundColor: dark ? TColors.darkerGrey : TColors.grey,
@@ -52,7 +52,7 @@ class TProductAttributes extends StatelessWidget {
                  // ----------------------Actual Price--------
                               if (controller.selectedVariation.value.salePrice > 0)
                               Text(
-                                '₹{controller.selectedVariation.value.price}',
+                                '₹${controller.selectedVariation.value.price}',
                                 style: Theme.of(context).textTheme.titleSmall
                                     ?.apply(
                                       decoration: TextDecoration.lineThrough,
@@ -61,7 +61,7 @@ class TProductAttributes extends StatelessWidget {
                               const SizedBox(width: TSizes.spaceBtwItems),
       
                               // Sale Price---
-                              const TProductPriceText(price: controller.getVariationPrice()),
+                              TProductPriceText(price: controller.getVariationPrice()),
                             ],
                           ),
       
@@ -87,7 +87,7 @@ class TProductAttributes extends StatelessWidget {
                     ],
                   ),
                   // Variation Description---
-                  const TProductTitleText(
+                  TProductTitleText(
                     title: controller.selectedVariation.value.description ?? '', 
                     smallSize: true,
                     maxLines: 4,
@@ -100,7 +100,7 @@ class TProductAttributes extends StatelessWidget {
           //-----Attributes----
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: product.productAttributes!
+            children: (product.productAttributes ?? [])
                 .map(
                   (attribute) => Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,39 +113,21 @@ class TProductAttributes extends StatelessWidget {
                       Obx(
                         ()=> Wrap(
                           spacing: 8,
-                        
-                          // children: [
-                          //   TChoiceChip(
-                          //     text: 'Red',
-                          //     selected: true,
-                          //     onSelected: (value) {},
-                          //   ),
-                          //   TChoiceChip(
-                          //     text: 'White',
-                          //     selected: false,
-                          //     onSelected: (value) {},
-                          //   ),
-                          //   TChoiceChip(
-                          //     text: 'Black',
-                          //     selected: false,
-                          //     onSelected: (value) {},
-                          //   ),
-                          // ],
-                          children: attribute.values!.map((attributevalue) {
+                          children: (attribute.values ?? []).map((attributeValue) {
                             final isSelected =
                                 controller.selectedAttributes[attribute.name] ==
                                 attributeValue;
-                            final avaliable = controller
+                            final available = controller
                                 .getAttributesAvailabilityInVariation(
-                                  product.productVariations!,
-                                  attributevalue!,
+                                  product.productVariations ?? [],
+                                  attribute.name ?? '',
                                 )
-                                .contains(attributevalue);
+                                .contains(attributeValue);
                             return TChoiceChip(
                               text: attributeValue,
                               selected: isSelected,
-                              onSelected: avaliable ? (selected){
-                                if (selected && avaliable){
+                              onSelected: available ? (selected){
+                                if (selected && available){
                                   controller.onAttributeSelected(product, attribute.name ?? '', attributeValue);
                                 }
                               }: null,

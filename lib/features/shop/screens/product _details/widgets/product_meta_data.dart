@@ -24,6 +24,9 @@ class TProductMetaData extends StatelessWidget {
        product.salePrice,
      );
     final darkMode = THelperFunction.isDarkMode(context);
+    final isSingleProduct =
+        product.productType == ProductType.single.name ||
+        product.productType == ProductType.single.toString();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -31,34 +34,34 @@ class TProductMetaData extends StatelessWidget {
         Row(
           children: [
             /// -- Sale Tag
-            TRoundedContainer(
-              backgroundColor: TColors.secondary.withValues(alpha: 0.8),
-              radius: TSizes.sm,
-              padding: const EdgeInsets.symmetric(
-                horizontal: TSizes.sm,
-                vertical: TSizes.xs,
+            if (salePercentage != null)
+              TRoundedContainer(
+                backgroundColor: TColors.secondary.withValues(alpha: 0.8),
+                radius: TSizes.sm,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: TSizes.sm,
+                  vertical: TSizes.xs,
+                ),
+                child: Text(
+                  '$salePercentage%',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelLarge!.apply(color: TColors.black),
+                ),
               ),
-              child: Text(
-                '₹salePercentage%',
-                style: Theme.of(
-                  context,
-                ).textTheme.labelLarge!.apply(color: TColors.black),
-              ),
-            ),
-            const SizedBox(width: TSizes.spaceBtwItems),
+            if (salePercentage != null)
+              const SizedBox(width: TSizes.spaceBtwItems),
 
             //---Price---
-            if (product.productType == ProductType.single.name &&
-            (product.salePrice ?? 0) > 0) 
-            Text(
-              '₹{product.price}',
-              style: Theme.of(context).textTheme.titleSmall!.apply(
-                decoration: TextDecoration.lineThrough,
+            if (isSingleProduct && (product.salePrice ?? 0) > 0)
+              Text(
+                '₹${product.price}',
+                style: Theme.of(context).textTheme.titleSmall!.apply(
+                  decoration: TextDecoration.lineThrough,
+                ),
               ),
-            ),
-            if (product.productType == ProductType.single.name &&
-            (product.salePrice ?? 0) > 0) 
-            const SizedBox(width: TSizes.spaceBtwItems),
+            if (isSingleProduct && (product.salePrice ?? 0) > 0)
+              const SizedBox(width: TSizes.spaceBtwItems),
             TProductPriceText(price: controller.getProductPrice(product), isLarge: true),
           ],
         ),

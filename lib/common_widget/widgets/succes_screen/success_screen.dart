@@ -45,7 +45,7 @@ class SuccessScreen extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () => Get.to(() => const LoginScreen()),
+                  onPressed: onPressed ?? () => Get.to(() => const LoginScreen()),
                   child: const Text(TTexts.tcontinue),
                 ),
               ),

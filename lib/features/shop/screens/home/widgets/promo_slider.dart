@@ -1,7 +1,7 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:cartify/common_widget/widgets/custom_shapes/container/circular_container.dart';
 import 'package:cartify/common_widget/widgets/images/t_rounded_image.dart';
-import 'package:cartify/common_widget/widgets/shimmers/shimmer-effect.dart';
+import 'package:cartify/common_widget/widgets/shimmers/shimmer_effect.dart';
 import 'package:cartify/features/shop/controllers/banner_controller.dart';
 import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';

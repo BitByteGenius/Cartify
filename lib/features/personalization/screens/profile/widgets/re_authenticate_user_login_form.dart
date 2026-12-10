@@ -3,7 +3,7 @@ import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/constants/text_string.dart';
 import 'package:cartify/utils/validators/validation.dart';
 import 'package:flutter/material.dart';
-import 'package:get/state_manager.dart';
+import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 class ReAuthenticateUserLoginForm extends StatelessWidget {
@@ -11,7 +11,9 @@ class ReAuthenticateUserLoginForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = UserController();
+    final controller = Get.isRegistered<UserController>()
+        ? UserController.instance
+        : Get.put(UserController());
     return Scaffold(
       appBar: AppBar(
         title: const Text("Re-Authenticate User"),
@@ -43,7 +45,7 @@ class ReAuthenticateUserLoginForm extends StatelessWidget {
     controller: controller.verifyPassword,
     obscureText: controller.hidePassword.value,
     validator: (value) =>
-        TValidator.validatePassword('Password',),
+        TValidator.validatePassword(value),
     decoration: InputDecoration(
       prefixIcon: const Icon(Iconsax.password_check),
       labelText: TTexts.password,

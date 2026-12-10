@@ -27,7 +27,7 @@ class VariationController extends GetxController {
     selectedAttributes[attributeName] = attributeValue;
     this.selectedAttributes[attributeName] = attributeValue;
 
-    final selectedVariation = product.productVariations.firstWhere(
+    final selectedVariation = (product.productVariations ?? []).firstWhere(
       (variation) =>
           _isSameAttributeValues(variation.attributeValues, selectedAttributes),
       orElse: () => ProductVariationModel.empty(),
@@ -83,7 +83,7 @@ class VariationController extends GetxController {
     return availableVariationAttributeValues;
   }
 
-  String getvariationPrice() {
+  String getVariationPrice() {
     return (selectedVariation.value.salePrice > 0
             ? selectedVariation.value.salePrice
             : selectedVariation.value.price)

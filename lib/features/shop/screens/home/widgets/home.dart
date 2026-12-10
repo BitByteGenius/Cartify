@@ -88,10 +88,10 @@ class HomeScreen extends StatelessWidget {
     );
   }
                     return TGridLayout(
-                      itemCount: 4,
+                      itemCount: controller.featuredProducts.length,
                       itemBuilder: (_, index) => TProductCardVertical(
-  product: controller.featuredProducts[index],
-),
+                        product: controller.featuredProducts[index],
+                      ),
                     );
                   }),
                 ],

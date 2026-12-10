@@ -10,6 +10,7 @@ import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/features/shop/screens/product%20_details/product_detail.dart';
 import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/constants/enums.dart';
+import 'package:cartify/utils/constants/image_string.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
@@ -23,12 +24,18 @@ class TProductCardVertical extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = ProductController.instance;
+    final controller = Get.isRegistered<ProductController>()
+        ? ProductController.instance
+        : Get.put(ProductController());
     final salePercentage = controller.calculateSalePercentage(
       product.price,
       product.salePrice,
     );
     final dark = THelperFunction.isDarkMode(context);
+    final thumbnail = product.thumbnail.isNotEmpty
+        ? product.thumbnail
+        : TImage.productImage1;
+    final isNetworkThumbnail = thumbnail.startsWith('http');
     // container with side padding, color, edge, radius and shadow
     return GestureDetector(
       onTap: () => Get.to(() => ProductDetailScreen(product: product)),
@@ -53,30 +60,32 @@ class TProductCardVertical extends StatelessWidget {
                   //---Thubnail Image----
                   Center(
                     child: TRoundedImage(
-                      imageUrl: product.thumbnail,
+                      imageUrl: thumbnail,
                       applyImageRadius: true,
-                      isNetworkImage: true,
+                      isNetworkImage: isNetworkThumbnail,
                     ),
                   ),
 
                   //---Sale Tag---
-                  Positioned(
-                    top: 12,
-                    child: TRoundedContainer(
-                      radius: TSizes.sm,
-                      backgroundColor: TColors.secondary.withValues(alpha: 0.8),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: TSizes.sm,
-                        vertical: TSizes.xs,
-                      ),
-                      child: Text(
-                        '$salePercentage%',
-                        style: Theme.of(
-                          context,
-                        ).textTheme.labelLarge!.apply(color: TColors.black),
+                  if (salePercentage != null)
+                    Positioned(
+                      top: 12,
+                      child: TRoundedContainer(
+                        radius: TSizes.sm,
+                        backgroundColor:
+                            TColors.secondary.withValues(alpha: 0.8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: TSizes.sm,
+                          vertical: TSizes.xs,
+                        ),
+                        child: Text(
+                          '$salePercentage%',
+                          style: Theme.of(
+                            context,
+                          ).textTheme.labelLarge!.apply(color: TColors.black),
+                        ),
                       ),
                     ),
-                  ),
 
                   //--- Favourite Icon Button---
                   const Positioned(
@@ -100,7 +109,7 @@ class TProductCardVertical extends StatelessWidget {
                 children: [
                   TProductTitleText(title: product.title, smallSize: true),
                   SizedBox(height: TSizes.spaceBtwItems / 2),
-                  TBrandTitleWithVerifiedIcon(title: product.brand!.name),
+                  TBrandTitleWithVerifiedIcon(title: product.brand?.name ?? ''),
                 ],
               ),
             ),

@@ -41,7 +41,7 @@ class TSearchContainer extends StatelessWidget {
           children: [
             Icon(icon, color: TColors.darkGrey),
             const SizedBox(width: TSizes.spaceBtwItems),
-            Text('text', style: Theme.of(context).textTheme.bodySmall),
+            Text(text, style: Theme.of(context).textTheme.bodySmall),
           ],
         ),
       ),

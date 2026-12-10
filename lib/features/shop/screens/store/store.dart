@@ -11,16 +11,42 @@ import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class StoreScreen extends StatelessWidget {
   const StoreScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final categories = CategoryController.instance.featuredCategories;
-    return DefaultTabController(
-      length: categories.length,
-      child: Scaffold(
+    final categoryController = Get.isRegistered<CategoryController>()
+        ? CategoryController.instance
+        : Get.put(CategoryController());
+
+    return Obx(() {
+      final categories = categoryController.featuredCategories;
+
+      if (categories.isEmpty) {
+        return Scaffold(
+          appBar: TAppBar(
+            title: Text(
+              'Store',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            action: [
+              TCartCounterIcon(
+                onPressed: () {},
+              ),
+            ],
+          ),
+          body: categoryController.isLoading.value
+              ? const Center(child: CircularProgressIndicator())
+              : const Center(child: Text('No categories found')),
+        );
+      }
+
+      return DefaultTabController(
+        length: categories.length,
+        child: Scaffold(
         // -------- App Bar --------
         appBar: TAppBar(
           title: Text(
@@ -105,5 +131,6 @@ class StoreScreen extends StatelessWidget {
         ),
       ),
     );
+    });
   }
 }

@@ -2,7 +2,7 @@
 
 
 import 'package:cartify/utils/constants/sizes.dart';
-import 'package:cartify/common_widget/widgets/shimmers/shimmer-effect.dart';
+import 'package:cartify/common_widget/widgets/shimmers/shimmer_effect.dart';
 import 'package:flutter/material.dart';
 
 class TCategoryShimmer extends StatelessWidget {

@@ -24,7 +24,7 @@ class TSectionHeading extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-       if (showActionButton) TextButton(onPressed: onPressed, child: const Text('View all'))
+       if (showActionButton) TextButton(onPressed: onPressed, child: Text(buttonTitle))
       ],
     );
   }

@@ -39,14 +39,19 @@ class TProductImageSlider extends StatelessWidget {
                     final image = controller.selectedProductImage.value;
                     return GestureDetector(
                       onTap: () => controller.showEnlargedImage(image),
-                      child: CachedNetworkImage(
-                        imageUrl: image,
-                        progressIndicatorBuilder: (_, _, downloadProgress) =>
-                            CircularProgressIndicator(
-                              value: downloadProgress.progress,
-                              color: TColors.primary,
-                            ),
-                      ),
+                      child: image.startsWith('http')
+                          ? CachedNetworkImage(
+                              imageUrl: image,
+                              progressIndicatorBuilder:
+                                  (_, _, downloadProgress) =>
+                                      CircularProgressIndicator(
+                                        value: downloadProgress.progress,
+                                        color: TColors.primary,
+                                      ),
+                            )
+                          : image.isNotEmpty
+                              ? Image.asset(image)
+                              : const Icon(Icons.image_not_supported, size: 64),
                     );
                   }),
                 ),
@@ -70,7 +75,7 @@ class TProductImageSlider extends StatelessWidget {
                         controller.selectedProductImage.value == images[index];
                     return TRoundedImage(
                       width: 80,
-                      isNetworkImage: true,
+                      isNetworkImage: images[index].startsWith('http'),
                       backgroundColor: dark ? TColors.dark : TColors.white,
                       border: Border.all(color: imageSelected ? TColors.primary : Colors.transparent),
                       padding: const EdgeInsets.all(TSizes.sm),

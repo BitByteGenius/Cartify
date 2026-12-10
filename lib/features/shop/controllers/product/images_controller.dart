@@ -16,21 +16,25 @@ class ImagesController extends GetxController {
     Set<String> images = {};
 
     //Load thumbnail Images
-    images.add(product.thumbnail);
+    if (product.thumbnail.isNotEmpty) {
+      images.add(product.thumbnail);
+    }
 
     //Assign Thumbnail as selected images
     selectedProductImage.value = product.thumbnail;
 
     //Get all image from the product Model if not null
     if (product.images != null) {
-      images.addAll(product.images!);
+      images.addAll(product.images!.where((img) => img.isNotEmpty));
     }
 
     // Get all images from the product variations if not null
-    if (product.productVariations != null ||
+    if (product.productVariations != null &&
         product.productVariations!.isNotEmpty) {
       images.addAll(
-        product.productVariations!.map((variation) => variation.image),
+        product.productVariations!
+            .map((variation) => variation.image)
+            .where((img) => img.isNotEmpty),
       );
     }
 
@@ -52,7 +56,11 @@ class ImagesController extends GetxController {
                 vertical: TSizes.defaultSpace * 2,
                 horizontal: TSizes.defaultSpace,
               ),
-              child: CachedNetworkImage(imageUrl: image),
+              child: image.startsWith('http')
+                  ? CachedNetworkImage(imageUrl: image)
+                  : image.isNotEmpty
+                      ? Image.asset(image)
+                      : const Icon(Icons.image_not_supported, size: 64),
             ),
             const SizedBox(height: TSizes.spaceBtwSections),
             Align(

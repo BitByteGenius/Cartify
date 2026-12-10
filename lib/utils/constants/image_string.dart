@@ -112,7 +112,8 @@ class TImage {
   static const String productImage30 = "";
 
   //User Images
-  static const String user = "assets/images/user/user.png";
+  static const String user =
+      "assets/images/reviews/undraw_young-man-avatar_wgbd.png";
 
   //---Product Reviews----
   static const String userProfieImage1 =

@@ -1,3 +1,4 @@
+import 'package:cartify/utils/logging/logger.dart';
 import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -16,9 +17,9 @@ class DioInterceptors extends Interceptor {
       options.headers["Authorization"] = "Bearer $token";
     }
 
-    print("REQUEST => ${options.method} ${options.uri}");
-    print("HEADERS => ${options.headers}");
-    print("BODY => ${options.data}");
+    TLoggerHelper.debug("REQUEST => ${options.method} ${options.uri}");
+    TLoggerHelper.debug("HEADERS => ${options.headers}");
+    TLoggerHelper.debug("BODY => ${options.data}");
 
     handler.next(options);
   }
@@ -28,8 +29,8 @@ class DioInterceptors extends Interceptor {
     Response response,
     ResponseInterceptorHandler handler,
   ) {
-    print("RESPONSE => ${response.statusCode}");
-    print(response.data);
+    TLoggerHelper.debug("RESPONSE => ${response.statusCode}");
+    TLoggerHelper.debug("${response.data}");
 
     handler.next(response);
   }
@@ -39,13 +40,10 @@ class DioInterceptors extends Interceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) {
-    print("========== DIO ERROR ==========");
-    print("TYPE: ${err.type}");
-    print("MESSAGE: ${err.message}");
-    print("ERROR: ${err.error}");
-    print("STATUS: ${err.response?.statusCode}");
-    print("DATA: ${err.response?.data}");
-    print("===============================");
+    TLoggerHelper.error(
+      "DIO ERROR [${err.type}] ${err.response?.statusCode}: ${err.message} | ${err.response?.data}",
+      err.error,
+    );
 
     handler.next(err);
   }
