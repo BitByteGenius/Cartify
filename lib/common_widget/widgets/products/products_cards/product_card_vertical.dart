@@ -8,6 +8,7 @@ import 'package:cartify/common_widget/widgets/texts/t_brand_title_text_with_veri
 import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/controllers/product/product_controller.dart';
+import 'package:cartify/features/shop/controllers/wishlist_controller.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/features/shop/screens/product%20_details/product_detail.dart';
 import 'package:cartify/utils/constants/enums.dart';
@@ -87,13 +88,22 @@ class TProductCardVertical extends StatelessWidget {
                         ),
                       ),
                     ),
-                  const Positioned(
+                  Positioned(
                     top: 0,
                     right: 0,
-                    child: TCircularIcon(
-                      icon: Iconsax.heart5,
-                      color: AppColors.error,
-                    ),
+                    child: Obx(() {
+                      final wishlist = Get.isRegistered<WishlistController>()
+                          ? WishlistController.instance
+                          : Get.put(WishlistController());
+                      final isFav = wishlist.isFavourite(product.id);
+                      return TCircularIcon(
+                        icon: isFav ? Iconsax.heart5 : Iconsax.heart,
+                        color: isFav
+                            ? AppColors.error
+                            : (dark ? AppColors.darkHint : AppColors.hint),
+                        onPressed: () => wishlist.toggleFavorite(product.id),
+                      );
+                    }),
                   ),
                 ],
               ),

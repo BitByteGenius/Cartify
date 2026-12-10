@@ -59,19 +59,21 @@ class OrderModel {
 
     return OrderModel(
       id: id ?? json['id'] ?? json['_id'] ?? '',
-      userId: json['userId'] ?? '',
-      status: json['status'] ?? 'pending',
-      totalAmount: (json['totalAmount'] ?? 0).toDouble(),
+      userId: (json['userId'] ?? '').toString(),
+      status: (json['status'] ?? 'processing').toString(),
+      totalAmount: double.tryParse((json['totalAmount'] ?? 0).toString()) ?? 0.0,
       orderDate: parseDate(json['orderDate']),
-      paymentMethod: json['paymentMethod'] ?? 'Google Pay',
-      address: json['address'] != null
+      paymentMethod: (json['paymentMethod'] ?? 'Google Pay').toString(),
+      address: json['address'] is Map
           ? AddressModel.fromJson(
               Map<String, dynamic>.from(json['address']),
             )
           : null,
-      items: CartItemModel.fromJson(
-        Map<String, dynamic>.from(json['items']),
-      ),
+      items: json['items'] is Map
+          ? CartItemModel.fromJson(
+              Map<String, dynamic>.from(json['items']),
+            )
+          : CartItemModel.empty(),
       deliveryDate: json['deliveryDate'] != null
           ? parseDate(json['deliveryDate'])
           : null,

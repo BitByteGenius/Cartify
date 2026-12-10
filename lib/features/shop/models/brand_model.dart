@@ -13,10 +13,8 @@ class BrandModel {
     this.productsCount,
   });
 
-  // Empty Helper Function
   static BrandModel empty() => BrandModel(id: '', image: '', name: '');
 
-  //convert model to json structure so that yo can store data in firebase
   Map<String, Object?> toJson() {
     return {
       'Id': id,
@@ -27,15 +25,19 @@ class BrandModel {
     };
   }
 
-  // Map Json oriented document snapshot from firebase to UserModel
-
   factory BrandModel.fromJson(Map<String, dynamic> document) {
-    final data = document;
-    if (data.isEmpty) return BrandModel.empty();
+    if (document.isEmpty) return BrandModel.empty();
+    final rawCount = document['ProductCount'] ??
+        document['productsCount'] ??
+        document['productCount'];
     return BrandModel(
-      id: data['Id'] ?? '',
-      image: data['Images'] ?? '',
-      name: data['Name'] ?? '',
+      id: (document['Id'] ?? document['id'] ?? document['_id'] ?? '').toString(),
+      image: (document['Images'] ?? document['image'] ?? '').toString(),
+      name: (document['Name'] ?? document['name'] ?? '').toString(),
+      isFeatured: document['IsFeatured'] ?? document['isFeatured'],
+      productsCount: rawCount is num
+          ? rawCount.toInt()
+          : int.tryParse(rawCount?.toString() ?? ''),
     );
   }
 }

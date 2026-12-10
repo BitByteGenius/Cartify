@@ -1,6 +1,8 @@
 import 'package:cartify/common/network/api_constants.dart';
 import 'package:cartify/common/network/network_service.dart';
+import 'package:cartify/data/dummy/grocery_dummy_data.dart';
 import 'package:cartify/features/shop/models/category_model.dart';
+import 'package:cartify/utils/logging/logger.dart';
 import 'package:get/get.dart';
 
 class CategoryRepository extends GetxController {
@@ -8,12 +10,16 @@ class CategoryRepository extends GetxController {
 
   final NetworkService _networkService = NetworkService();
 
-  /// Get all categories
+  /// Get all categories from backend API, falling back to [GroceryDummyData]
+  /// only when enabled and live data is unavailable.
   Future<List<CategoryModel>> getAllCategories() async {
     try {
-      final response = await _networkService.get(ApiConstants.categories);
+      final response = await _networkService.get(
+        ApiConstants.categories,
+        queryParameters: {'active': true},
+      );
       final dynamic responseData = response.data;
-      
+
       final List<dynamic> list;
       if (responseData is List) {
         list = responseData;
@@ -25,14 +31,26 @@ class CategoryRepository extends GetxController {
         list = [];
       }
 
-      return list.map((doc) => CategoryModel.fromJson(Map<String, dynamic>.from(doc), doc['id'] ?? doc['_id'] ?? '')).toList();
+      final categories = list
+          .map(
+            (doc) => CategoryModel.fromJson(
+              Map<String, dynamic>.from(doc),
+              (doc['id'] ?? doc['_id'] ?? '').toString(),
+            ),
+          )
+          .toList();
+
+      if (categories.isNotEmpty) return categories;
+      if (GroceryDummyData.enabled) return GroceryDummyData.categories;
+      return [];
     } catch (e) {
+      if (GroceryDummyData.enabled) {
+        TLoggerHelper.warning(
+          'Category API unavailable, using GroceryDummyData: $e',
+        );
+        return GroceryDummyData.categories;
+      }
       throw 'Something went wrong while fetching categories: $e';
     }
   }
-
-  /// Upload Categories stub (not required for REST migration, keep empty)
-  Future<void> uploadDummyData(List<CategoryModel> categories) async {
-    return;
-  }  
 }

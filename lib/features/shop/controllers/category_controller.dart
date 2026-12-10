@@ -1,5 +1,4 @@
 import 'package:cartify/common_widget/widgets/login_singup/loaders/loader.dart';
-import 'package:cartify/common_widget/widgets/login_singup/loaders/network_manager.dart';
 import 'package:cartify/data/repositories/category_repository.dart';
 import 'package:cartify/features/shop/models/category_model.dart';
 import 'package:get/get.dart';
@@ -7,10 +6,8 @@ import 'package:get/get.dart';
 class CategoryController extends GetxController {
   static CategoryController get instance => Get.find();
 
-  // Observables
   final isLoading = false.obs;
-
-  final  _categoryRepository = Get.put(CategoryRepository());
+  final _categoryRepository = Get.put(CategoryRepository());
   RxList<CategoryModel> allCategories = <CategoryModel>[].obs;
   RxList<CategoryModel> featuredCategories = <CategoryModel>[].obs;
 
@@ -20,21 +17,23 @@ class CategoryController extends GetxController {
     fetchCategories();
   }
 
-  /// Load categories from Firestore
+  /// Load grocery categories from backend API (or removable dummy fallback).
   Future<void> fetchCategories() async {
     try {
       isLoading.value = true;
+      final categories = await _categoryRepository.getAllCategories();
+      allCategories.assignAll(categories);
 
-      final isConnected = await NetworkManager.instance.isConnected();
-      if (isConnected) {
-        // Fetch all categories
-        final categories = await _categoryRepository.getAllCategories();
-        //Update category list
-        allCategories.assignAll(categories);
-
-        // Filter featured categories
-        featuredCategories.assignAll(allCategories.where((category) => category.isFeatured && category.parentId == null).take(8).toList());
-      }
+      featuredCategories.assignAll(
+        allCategories
+            .where(
+              (category) =>
+                  category.isFeatured &&
+                  (category.parentId == null || category.parentId!.isEmpty),
+            )
+            .take(8)
+            .toList(),
+      );
     } catch (e) {
       TLoaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
     } finally {
@@ -42,7 +41,7 @@ class CategoryController extends GetxController {
     }
   }
 
-  /// Get subcategories for a given parent category ID
+  /// Subcategories belonging to [parentId].
   List<CategoryModel> getSubCategories(String parentId) {
     return allCategories.where((cat) => cat.parentId == parentId).toList();
   }

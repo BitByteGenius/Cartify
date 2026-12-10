@@ -29,16 +29,25 @@ class TPromoSlider extends StatelessWidget {
           children: [
             CarouselSlider(
               options: CarouselOptions(
+                height: 185,
                 viewportFraction: 1,
+                autoPlay: true,
+                autoPlayInterval: const Duration(seconds: 4),
                 onPageChanged: (index, _) =>
                     controller.updatePageIndicator(index),
               ),
               items: controller.banners
                   .map(
                     (banner) => TRoundedImage(
+                      width: double.infinity,
                       imageUrl: banner.imageUrl,
+                      fit: BoxFit.cover,
                       isNetworkImage: banner.imageUrl.startsWith('http'),
-                      onPressed: () => Get.toNamed(banner.targetScreen),
+                      onPressed: () {
+                        if (banner.targetScreen.isNotEmpty) {
+                          Get.toNamed(banner.targetScreen);
+                        }
+                      },
                     ),
                   )
                   .toList(),

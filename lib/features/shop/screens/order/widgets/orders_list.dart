@@ -1,9 +1,12 @@
 import 'package:cartify/common_widget/widgets/rounded_container.dart';
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/order_controller.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:intl/intl.dart';
 
 class TOrderListItems extends StatelessWidget {
   const TOrderListItems({super.key});
@@ -11,124 +14,159 @@ class TOrderListItems extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = THelperFunction.isDarkMode(context);
-    return ListView.separated(
-      shrinkWrap: true,
-      itemCount: 10,
-      separatorBuilder: (_, _) => const SizedBox(height: TSizes.spaceBtwItems,),
-      itemBuilder: (_, index) => TRoundedContainer(
-        showBorder: true,
-        borderColor: dark ? AppColors.darkBorder : AppColors.border,
-        padding: const EdgeInsets.all(TSizes.md),
-        backgroundColor: dark ? AppColors.darkSurface : AppColors.surface,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-      
-            /// -------- Row 1 --------
-            Row(
+    final orderController = Get.isRegistered<OrderController>()
+        ? OrderController.instance
+        : Get.put(OrderController());
+    final dateFmt = DateFormat('dd MMM yyyy');
+
+    return Obx(() {
+      if (orderController.isLoading.value && orderController.orders.isEmpty) {
+        return const Center(child: CircularProgressIndicator());
+      }
+
+      if (orderController.orders.isEmpty) {
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: TSizes.spaceBtwSections),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Iconsax.ship),
-                const SizedBox(width: TSizes.spaceBtwItems / 2),
-                 //---status and date---
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Processing',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyLarge!
-                            .apply(
-                              color: dark
-                                  ? AppColors.primaryLight
-                                  : AppColors.primary,
-                              fontWeightDelta: 1,
-                            ),
-                      ),
-                      Text(
-                        '07 Nov 2024',
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                    ],
-                  ),
+                const Icon(Iconsax.box, size: 56, color: AppColors.hint),
+                const SizedBox(height: TSizes.sm),
+                Text(
+                  'No orders placed yet',
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
-      
-                IconButton(
-                  onPressed: () {},
-                  icon: const Icon(
-                    Iconsax.arrow_right_34,
-                    size: TSizes.iconSm,
-                  ),
+                const SizedBox(height: TSizes.xs),
+                Text(
+                  'Your grocery orders and tracking details will appear here.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                  textAlign: TextAlign.center,
                 ),
               ],
             ),
-      
-            const SizedBox(height: TSizes.spaceBtwItems),
-      
-            /// -------- Row 2 --------
-            Row(
+          ),
+        );
+      }
+
+      return ListView.separated(
+        shrinkWrap: true,
+        itemCount: orderController.orders.length,
+        separatorBuilder: (_, _) => const SizedBox(height: TSizes.spaceBtwItems),
+        itemBuilder: (_, index) {
+          final order = orderController.orders[index];
+          final shortId = order.id.length > 8
+              ? order.id.substring(order.id.length - 6).toUpperCase()
+              : order.id.toUpperCase();
+          final deliveryStr = order.deliveryDate != null
+              ? dateFmt.format(order.deliveryDate!)
+              : 'Within 24 hrs';
+
+          return TRoundedContainer(
+            showBorder: true,
+            borderColor: dark ? AppColors.darkBorder : AppColors.border,
+            padding: const EdgeInsets.all(TSizes.md),
+            backgroundColor: dark ? AppColors.darkSurface : AppColors.surface,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-      
-                Expanded(
-                  child: Row(
-                    children: [
-                      //---Icon----1
-                      const Icon(Iconsax.ship),
-                      const SizedBox(width: TSizes.spaceBtwItems / 2),
-      
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Order',
-                              style: Theme.of(context).textTheme.labelMedium,
-                            ),
-                            Text(
-                              '[#256f2]',
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                          ],
-                        ),
+                Row(
+                  children: [
+                    const Icon(Iconsax.ship, color: AppColors.primary),
+                    const SizedBox(width: TSizes.spaceBtwItems / 2),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            order.orderStatusText,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyLarge!
+                                .apply(
+                                  color: dark
+                                      ? AppColors.primaryLight
+                                      : AppColors.primary,
+                                  fontWeightDelta: 1,
+                                ),
+                          ),
+                          Text(
+                            dateFmt.format(order.orderDate),
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    Text(
+                      '₹${order.totalAmount.toStringAsFixed(0)}',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                  ],
                 ),
-      
-                /// Row 2---------
-                Expanded(
-                  child: Row(
-                    children: [
-                      const Icon(Iconsax.ship),
-                      const SizedBox(width: TSizes.spaceBtwItems / 2),
-      
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Order',
-                              style: Theme.of(context).textTheme.labelMedium,
+                const SizedBox(height: TSizes.spaceBtwItems),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          const Icon(Iconsax.tag, size: 18),
+                          const SizedBox(width: TSizes.spaceBtwItems / 2),
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Order',
+                                  style: Theme.of(context).textTheme.labelMedium,
+                                ),
+                                Text(
+                                  '[#$shortId]',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleMedium,
+                                ),
+                              ],
                             ),
-                            Text(
-                              '[#256f2]',
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          const Icon(Iconsax.calendar, size: 18),
+                          const SizedBox(width: TSizes.spaceBtwItems / 2),
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Shipping Date',
+                                  style: Theme.of(context).textTheme.labelMedium,
+                                ),
+                                Text(
+                                  deliveryStr,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleMedium,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
-      ),
-    );
+          );
+        },
+      );
+    });
   }
 }

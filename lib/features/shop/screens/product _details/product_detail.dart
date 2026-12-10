@@ -3,7 +3,6 @@ import 'package:cartify/data/repositories/authentication.repo.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/features/shop/screens/checkout/checkout.dart';
-import 'package:cartify/features/shop/screens/product%20_details/widgets/attribute_widget.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/bottom_add_to_cart_widget.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/product_attributes.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/product_detail_image_slider.dart';
@@ -54,9 +53,6 @@ class ProductDetailScreen extends StatelessWidget {
                   if (isVariableProduct) TProductAttributes(product: product),
                   if (isVariableProduct)
                     const SizedBox(height: TSizes.spaceBtwSections),
-
-                  //----Colors and sizes
-                  TColorsSizes(),
 
                   //----Checkout Button----
                   SizedBox(

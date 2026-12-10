@@ -33,7 +33,7 @@ class HomeScreen extends StatelessWidget {
                   THomeAppBar(),
                   const SizedBox(height: TSizes.spaceBtwSections),
                   // -----SearchBar
-                  TSearchContainer(text: 'Search in store'),
+                  TSearchContainer(text: 'Search groceries, fruits, dairy...'),
                   SizedBox(height: TSizes.spaceBtwSections),
 
                   //-------CAtegories------

@@ -4,6 +4,7 @@ import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 class TCircularImage extends StatelessWidget {
   const TCircularImage({
@@ -27,37 +28,57 @@ class TCircularImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final useNetwork = isNetworkImage || image.startsWith('http');
+    final dark = THelperFunction.isDarkMode(context);
+
+    Widget buildChild() {
+      if (image.isEmpty) {
+        return Icon(
+          Iconsax.shop,
+          size: width * 0.45,
+          color: dark ? AppColors.primaryLight : AppColors.primary,
+        );
+      }
+      if (useNetwork) {
+        return CachedNetworkImage(
+          imageUrl: image,
+          fit: fit ?? BoxFit.cover,
+          width: width,
+          height: height,
+          progressIndicatorBuilder: (context, url, downloadProgress) =>
+              TShimmerEffect(width: width, height: height, radius: 100),
+          errorWidget: (context, url, error) => Icon(
+            Iconsax.shop,
+            size: width * 0.45,
+            color: dark ? AppColors.primaryLight : AppColors.primary,
+          ),
+        );
+      }
+      return Image(
+        fit: fit,
+        image: AssetImage(image),
+        color: overlayColor,
+        errorBuilder: (_, _, _) => Icon(
+          Iconsax.shop,
+          size: width * 0.45,
+          color: dark ? AppColors.primaryLight : AppColors.primary,
+        ),
+      );
+    }
+
     return ClipOval(
       child: Container(
         width: width,
         height: height,
-        padding: EdgeInsets.all(padding),
+        padding: EdgeInsets.all(useNetwork ? 0 : padding),
         decoration: BoxDecoration(
-          // If image background color is null then switch it to light and dark mode color design.
           color: backgroundColor ??
-              (THelperFunction.isDarkMode(context)
-                  ? AppColors.darkSurface
-                  : AppColors.surface),
+              (dark ? AppColors.darkSurface : AppColors.surface),
           borderRadius: BorderRadius.circular(100),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(100),
-          child: Center(
-            child: isNetworkImage
-            ?CachedNetworkImage(imageUrl: image,
-            fit: fit,
-            color: overlayColor,
-            progressIndicatorBuilder: (context, url, downloadProgress) =>
-            TShimmerEffect(width: width, height: height, radius: 100),
-            errorWidget: (context, url, error) => const Icon (Icons.error),
-            )
-            
-            :Image(
-              fit: fit,
-              image: AssetImage(image),
-              color: overlayColor,
-            ),
-          ),
+          child: Center(child: buildChild()),
         ),
       ),
     );

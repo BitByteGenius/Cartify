@@ -50,7 +50,7 @@ class THomeCategories extends StatelessWidget {
               image: category.image,
               title: category.name,
               onTap: () => Get.to(
-                () => const SubCategoriesScreen(),
+                () => SubCategoriesScreen(category: category),
               ),
             );
           },

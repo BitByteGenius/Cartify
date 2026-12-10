@@ -1,5 +1,7 @@
 import 'package:cartify/common_widget/widgets/login_singup/loaders/loader.dart';
 import 'package:cartify/data/repositories/product_repository.dart';
+import 'package:cartify/features/shop/models/brand_model.dart';
+import 'package:cartify/features/shop/models/category_model.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/utils/constants/enums.dart';
 import 'package:get/get.dart';
@@ -8,119 +10,174 @@ class ProductController extends GetxController {
   static ProductController get instance => Get.find();
 
   final isLoading = false.obs;
+  final allProductsLoading = false.obs;
+  final brandsLoading = false.obs;
+
   final productRepository = Get.put(ProductRepository());
-  RxList<ProductModel> featuredProducts = <ProductModel>[].obs;
+  final RxList<ProductModel> featuredProducts = <ProductModel>[].obs;
+  final RxList<ProductModel> allProducts = <ProductModel>[].obs;
+  final RxList<BrandModel> brands = <BrandModel>[].obs;
 
   @override
   void onInit() {
     super.onInit();
     fetchFeaturedProducts();
+    fetchAllProducts();
+    fetchBrands();
   }
 
-  void fetchFeaturedProducts() async {
+  Future<void> fetchFeaturedProducts() async {
     try {
       isLoading.value = true;
-
-      //Fetch product
-      final products = await productRepository.getFeaturedProducts();
-
-      //assign products
+      final products = await productRepository.getFeaturedProducts(limit: 8);
       featuredProducts.assignAll(products);
     } catch (e) {
-      TLoaders.warningSnackBar(title: 'OhSnap', message: e.toString());
+      TLoaders.warningSnackBar(title: 'Oh Snap', message: e.toString());
     } finally {
       isLoading.value = false;
     }
   }
 
-  //Get the product price or price range
-  /* String getProductPrice(ProductModel product) {
-    double smallestprice = double.infinity;
-    double largestprice = 0.0;
-
-    // If no variation exist return the simple price or sale price
-    if (product.productType == ProductType.single.toString()) {
-      return (product.salePrice > 0 ? product.salePrice : product.price)
-          .toString();
-    } else{
-
-      //Calculate the smallest and largest price from the product variations
-      for (var variation in product.productVariations!) {
-        //Determine the price to use (sale price or regular price)
-        double priceToConsider = variation.salePrice > 0.0
-            ? variation.salePrice
-            : variation.price;
-
-        //Update the smallest and largest price accordingly
-        if (priceToConsider < smallestprice) {
-          smallestprice = priceToConsider;
-        }
-        if (priceToConsider > largestprice) {
-          largestprice = priceToConsider;
-        }
-      }
-      // If smallest and largest price are the same, return that price
-      if (smallestprice.isEqual((largestprice))) {
-        return largestprice.toString();
-      } else {
-        // Return the price range
-        return '$smallestprice - \$largestprice';
-      }
+  Future<void> fetchAllProducts() async {
+    try {
+      allProductsLoading.value = true;
+      final products = await productRepository.getAllProducts(limit: 50);
+      allProducts.assignAll(products);
+    } catch (e) {
+      TLoaders.warningSnackBar(title: 'Oh Snap', message: e.toString());
+    } finally {
+      allProductsLoading.value = false;
     }
-  }*/
-  /// Get the product price or price range
-  String getProductPrice(ProductModel product) {
-    double smallestprice = double.infinity;
-    double largestprice = 0.0;
+  }
 
-    // If no variations exist, return the sale price if available,
-    // otherwise return the regular price.
+  Future<void> fetchBrands() async {
+    try {
+      brandsLoading.value = true;
+      final result = await productRepository.getBrands();
+      brands.assignAll(result);
+    } catch (e) {
+      TLoaders.warningSnackBar(title: 'Oh Snap', message: e.toString());
+    } finally {
+      brandsLoading.value = false;
+    }
+  }
+
+  List<ProductModel> get catalogPool =>
+      allProducts.isNotEmpty ? allProducts : featuredProducts;
+
+  List<ProductModel> getProductsForCategory(
+    String categoryId, {
+    List<CategoryModel> allCategories = const [],
+  }) {
+    final childIds = allCategories
+        .where((c) => c.parentId == categoryId)
+        .map((c) => c.id)
+        .toSet();
+    final matched = catalogPool.where((p) {
+      final cat = p.categoryId ?? '';
+      return cat == categoryId || childIds.contains(cat);
+    }).toList();
+    return matched.isNotEmpty ? matched : catalogPool.take(4).toList();
+  }
+
+  List<ProductModel> getProductsForBrand(String brandId) {
+    final normalized = brandId.toLowerCase();
+    return catalogPool
+        .where(
+          (p) =>
+              (p.brand?.id.toLowerCase() ?? '') == normalized ||
+              (p.brand?.name.toLowerCase() ?? '') == normalized,
+        )
+        .toList();
+  }
+
+  List<String> getBrandPreviewImages(BrandModel brand) {
+    final matched = getProductsForBrand(brand.id)
+        .map((p) => p.thumbnail)
+        .where((url) => url.isNotEmpty)
+        .toList();
+    if (matched.isNotEmpty) return matched.take(3).toList();
+    return catalogPool
+        .map((p) => p.thumbnail)
+        .where((url) => url.isNotEmpty)
+        .take(3)
+        .toList();
+  }
+
+  List<ProductModel> sortProductsList(
+    String sortOption,
+    List<ProductModel> source,
+  ) {
+    final sorted = List<ProductModel>.from(source);
+    switch (sortOption) {
+      case 'Name':
+        sorted.sort((a, b) => a.title.compareTo(b.title));
+        break;
+      case 'Higher Price':
+        sorted.sort((a, b) => effectivePrice(b).compareTo(effectivePrice(a)));
+        break;
+      case 'Lower Price':
+        sorted.sort((a, b) => effectivePrice(a).compareTo(effectivePrice(b)));
+        break;
+      case 'Sale':
+        sorted.sort(
+          (a, b) => ((b.salePrice ?? 0) > 0 ? 1 : 0)
+              .compareTo((a.salePrice ?? 0) > 0 ? 1 : 0),
+        );
+        break;
+      case 'Popularity':
+      case 'Newest':
+        sorted.sort(
+          (a, b) => (b.isFeatured == true ? 1 : 0)
+              .compareTo(a.isFeatured == true ? 1 : 0),
+        );
+        break;
+    }
+    return sorted;
+  }
+
+  double effectivePrice(ProductModel product) =>
+      (product.salePrice ?? 0) > 0 ? product.salePrice! : product.price;
+
+  String _formatAmount(double value) =>
+      value % 1 == 0 ? value.toStringAsFixed(0) : value.toStringAsFixed(2);
+
+  /// Display price or range (without leading currency symbol; added by TProductPriceText).
+  String getProductPrice(ProductModel product) {
+    double smallestPrice = double.infinity;
+    double largestPrice = 0.0;
+
     final variations = product.productVariations ?? [];
     if (product.productType == ProductType.single.toString() ||
         product.productType == ProductType.single.name ||
         variations.isEmpty) {
-      return ((product.salePrice ?? 0) > 0 ? product.salePrice! : product.price)
-          .toString();
-    } else {
-      // Calculate the smallest and largest price from the product variations
-      for (var variation in variations) {
-        // Determine which price to use (sale price or regular price)
-        double priceToConsider = variation.salePrice > 0.0
-            ? variation.salePrice
-            : variation.price;
-
-        // Update the smallest price
-        if (priceToConsider < smallestprice) {
-          smallestprice = priceToConsider;
-        }
-
-        // Update the largest price
-        if (priceToConsider > largestprice) {
-          largestprice = priceToConsider;
-        }
-      }
-
-      // If both prices are the same, return a single price
-      if (smallestprice == largestprice) {
-        return largestprice.toString();
-      } else {
-        // Return the price range
-        return '₹$smallestprice - ₹$largestprice';
-      }
+      final value = (product.salePrice ?? 0) > 0
+          ? product.salePrice!
+          : product.price;
+      return _formatAmount(value);
     }
+
+    for (final variation in variations) {
+      final priceToConsider =
+          variation.salePrice > 0.0 ? variation.salePrice : variation.price;
+      if (priceToConsider < smallestPrice) smallestPrice = priceToConsider;
+      if (priceToConsider > largestPrice) largestPrice = priceToConsider;
+    }
+
+    if (smallestPrice == largestPrice || smallestPrice == double.infinity) {
+      return _formatAmount(largestPrice);
+    }
+    return '${_formatAmount(smallestPrice)} - ₹${_formatAmount(largestPrice)}';
   }
 
-  //--- Calculate the discount percentage for a product
   String? calculateSalePercentage(double originalPrice, double? salePrice) {
-    if (salePrice == null || salePrice <= 0.0) return null;
-    if (originalPrice <= 0.0) return null;
-
-    double percentage = ((originalPrice - salePrice) / originalPrice) * 100;
+    if (salePrice == null || salePrice <= 0.0 || originalPrice <= 0.0) {
+      return null;
+    }
+    final percentage = ((originalPrice - salePrice) / originalPrice) * 100;
     return percentage.toStringAsFixed(0);
   }
 
-  // --- Check Product Stock Availability
-  String getProductStockStatus(int stock){
-    return stock > 0 ?'In Stock' : 'Out of Stock';
-  }
+  String getProductStockStatus(int stock) =>
+      stock > 0 ? 'In Stock' : 'Out of Stock';
 }

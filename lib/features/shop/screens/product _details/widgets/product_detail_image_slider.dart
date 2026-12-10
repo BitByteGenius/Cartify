@@ -5,6 +5,7 @@ import 'package:cartify/common_widget/widgets/icons/t_circular_icon.dart';
 import 'package:cartify/common_widget/widgets/images/t_rounded_image.dart';
 import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/shop/controllers/product/images_controller.dart';
+import 'package:cartify/features/shop/controllers/wishlist_controller.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
@@ -92,10 +93,22 @@ class TProductImageSlider extends StatelessWidget {
               ),
             ),
             //----AppBar Icons----
-            const TAppBar(
+            TAppBar(
               backgroundColor: Colors.transparent,
               showBackArrow: true,
-              action: [TCircularIcon(icon: Iconsax.heart5, color: AppColors.error)],
+              action: [
+                Obx(() {
+                  final wishlist = Get.isRegistered<WishlistController>()
+                      ? WishlistController.instance
+                      : Get.put(WishlistController());
+                  final isFav = wishlist.isFavourite(product.id);
+                  return TCircularIcon(
+                    icon: isFav ? Iconsax.heart5 : Iconsax.heart,
+                    color: isFav ? AppColors.error : AppColors.hint,
+                    onPressed: () => wishlist.toggleFavorite(product.id),
+                  );
+                }),
+              ],
             ),
           ],
         ),
