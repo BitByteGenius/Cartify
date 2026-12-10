@@ -102,7 +102,7 @@ class ProductController extends GetxController {
         return largestprice.toString();
       } else {
         // Return the price range
-        return '$smallestprice - $largestprice';
+        return '₹smallestprice - ₹largestprice';
       }
     }
   }

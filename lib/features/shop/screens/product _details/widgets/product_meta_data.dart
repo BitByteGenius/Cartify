@@ -7,7 +7,6 @@ import 'package:cartify/features/shop/controllers/product/product_controller.dar
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/utils/constants/colors.dart';
 import 'package:cartify/utils/constants/enums.dart';
-import 'package:cartify/utils/constants/image_string.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
@@ -20,10 +19,10 @@ class TProductMetaData extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = ProductController.instance;
-    // final salePercentage = controller.calculateSalePercentage(
-    //   product.price,
-    //   product.salePrice,
-    // );
+     final salePercentage = controller.calculateSalePercentage(
+       product.price,
+       product.salePrice,
+     );
     final darkMode = THelperFunction.isDarkMode(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,7 +39,7 @@ class TProductMetaData extends StatelessWidget {
                 vertical: TSizes.xs,
               ),
               child: Text(
-                '25%',
+                '₹salePercentage%',
                 style: Theme.of(
                   context,
                 ).textTheme.labelLarge!.apply(color: TColors.black),
@@ -49,18 +48,22 @@ class TProductMetaData extends StatelessWidget {
             const SizedBox(width: TSizes.spaceBtwItems),
 
             //---Price---
+            if (product.productType == ProductType.single.name &&
+            (product.salePrice ?? 0) > 0) 
             Text(
-              "250",
+              '₹{product.price}',
               style: Theme.of(context).textTheme.titleSmall!.apply(
                 decoration: TextDecoration.lineThrough,
               ),
             ),
+            if (product.productType == ProductType.single.name &&
+            (product.salePrice ?? 0) > 0) 
             const SizedBox(width: TSizes.spaceBtwItems),
-            const TProductPriceText(price: '175', isLarge: true),
+            TProductPriceText(price: controller.getProductPrice(product), isLarge: true),
           ],
         ),
         // Tittle
-        const TProductTitleText(title: 'Green Nike Sport Shirt'),
+         TProductTitleText(title: product.title),
         const SizedBox(height: TSizes.spaceBtwItems / 1.5),
 
         //--- Stock Status----
@@ -68,7 +71,7 @@ class TProductMetaData extends StatelessWidget {
           children: [
             const TProductTitleText(title: 'status'),
             const SizedBox(width: TSizes.spaceBtwItems),
-            Text('In Stock', style: Theme.of(context).textTheme.titleMedium),
+            Text(controller.getProductStockStatus(product.stock), style: Theme.of(context).textTheme.titleMedium),
           ],
         ),
         const SizedBox(height: TSizes.spaceBtwItems / 1.5),
@@ -77,13 +80,13 @@ class TProductMetaData extends StatelessWidget {
         Row(
           children: [
             TCircularImage(
-              image: TImage.shoeIcon,
+              image: product.brand != null ? product.brand!.image: '',
               width: 32,
               height: 32,
               overlayColor: darkMode ? TColors.white : TColors.black,
             ),
             TBrandTitleWithVerifiedIcon(
-              title: 'Nike',
+              title: product.brand != null ? product.brand!.name : '',
               brandTextSize: TextSizes.medium,
             ),
           ],

@@ -1,4 +1,5 @@
 import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
+import 'package:cartify/features/shop/controllers/product/variation_controller.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/attribute_widget.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/bottom_add_to_cart_widget.dart';
@@ -8,6 +9,7 @@ import 'package:cartify/features/shop/screens/product%20_details/widgets/product
 import 'package:cartify/features/shop/screens/product%20_details/widgets/rating_share_widget.dart';
 import 'package:cartify/features/shop/screens/product_reviews/product_reviews.dart';
 import 'package:cartify/utils/constants/sizes.dart';
+import 'package:cartify/utils/helpers/helper_function.dart';
 //import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -21,7 +23,7 @@ class ProductDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    //final dark = THelperFunction.isDarkMode(context);
+    final dark = THelperFunction.isDarkMode(context);
     return Scaffold(
       bottomNavigationBar: TBottonAddToCart(),
       body: SingleChildScrollView(
@@ -43,10 +45,13 @@ class ProductDetailScreen extends StatelessWidget {
                   TRatingAndShare(),
 
                   //---Price, Tittle Stocks, And Brand---
-                  TProductMetaData(product: product,),
+                  TProductMetaData(product: product),
 
                   //--- Attributes---
-                  TProductAttributes(),
+                  if (product.productType == ProductType.variable.toString())
+                    TProductAttributes(product: product),
+                  if (product.productType == ProductType.variable.toString())
+                    const SizedBox(height: TSizes.spaceBtwSections),
 
                   //----Colors and sizes
                   TColorsSizes(),
@@ -67,8 +72,8 @@ class ProductDetailScreen extends StatelessWidget {
                     showActionButton: false,
                   ),
                   const SizedBox(height: TSizes.spaceBtwItems),
-                  const ReadMoreText(
-                    'This is a Product descriptin for blue Nike Sleeve vest. There are more things that can be added but i am only addded this',
+                  ReadMoreText(
+                    product.description ?? '',
                     trimLines: 2,
                     trimCollapsedText: 'Show more',
                     trimMode: TrimMode.Line,
