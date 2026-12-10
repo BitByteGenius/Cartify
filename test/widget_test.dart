@@ -25,32 +25,54 @@ void main() {
   });
 
   testWidgets(
-      'LoginScreen renders on small screen with top-right Skip button and no overflow',
+      'LoginScreen renders premium brand mark with top pull gesture and no Skip/arrow on small screen',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    var skipped = false;
+    var explored = false;
     await tester.pumpWidget(
       GetMaterialApp(
         theme: AppTheme.lightTheme,
-        home: LoginScreen(onSkip: () => skipped = true),
+        home: LoginScreen(onExplore: () => explored = true),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 200));
 
-    final skipFinder = find.byKey(const Key('auth_skip_button'));
-    expect(skipFinder, findsOneWidget);
-    expect(find.text('Skip'), findsOneWidget);
+    expect(find.text('Skip'), findsNothing);
+    expect(find.text('CARTIFY MARKET'), findsNothing);
+    expect(find.text('Welcome Back,'), findsOneWidget);
 
-    final skipRect = tester.getRect(skipFinder);
-    expect(skipRect.right, greaterThan(220));
-    expect(skipRect.top, lessThan(80));
+    final gestureFinder = find.byKey(const Key('auth_browse_gesture'));
+    expect(gestureFinder, findsOneWidget);
 
-    await tester.tap(skipFinder);
-    expect(skipped, isTrue);
+    await tester.drag(gestureFinder, const Offset(0, 90));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(explored, isTrue);
+  });
+
+  testWidgets(
+      'Pulling down at the top of LoginScreen scroll area opens Home callback',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    var explored = false;
+    await tester.pumpWidget(
+      GetMaterialApp(
+        theme: AppTheme.lightTheme,
+        home: LoginScreen(onExplore: () => explored = true),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+
+    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, 160));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(explored, isTrue);
   });
 
   testWidgets(
@@ -67,13 +89,13 @@ void main() {
         home: const SignupScreen(),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.byKey(const Key('auth_skip_button')), findsOneWidget);
+    expect(find.byKey(const Key('auth_browse_gesture')), findsOneWidget);
 
     final createAccountButton = find.widgetWithText(ElevatedButton, 'Create Account');
     await tester.ensureVisible(createAccountButton);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 200));
     expect(createAccountButton, findsOneWidget);
   });
 }

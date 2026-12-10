@@ -1,8 +1,6 @@
 import 'package:cartify/core/theme/app_colors.dart';
-import 'package:cartify/utils/constants/image_string.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/constants/text_string.dart';
-import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
 
 class TLoginHeader extends StatelessWidget {
@@ -12,10 +10,8 @@ class TLoginHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = THelperFunction.isDarkMode(context);
     final screenHeight = MediaQuery.sizeOf(context).height;
     final isCompact = screenHeight < 640;
-    final logoSize = isCompact ? 58.0 : 74.0;
 
     final title = isCheckoutGate ? 'Sign in to Checkout' : TTexts.loginTitle;
     final subTitle = isCheckoutGate
@@ -23,60 +19,62 @@ class TLoginHeader extends StatelessWidget {
         : TTexts.loginSubTitle;
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Container(
-          width: logoSize + 18,
-          height: logoSize + 18,
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: dark ? AppColors.darkSurface : AppColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: AppColors.secondary.withValues(alpha: 0.45),
-              width: 1.2,
-            ),
-            boxShadow: dark
-                ? null
-                : [
-                    BoxShadow(
-                      color: AppColors.shadow.withValues(alpha: 0.06),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-          ),
-          child: Image(
-            height: logoSize,
-            width: logoSize,
-            fit: BoxFit.contain,
-            image: AssetImage(dark ? TImage.darkAppLogo : TImage.lightAppLogo),
-          ),
-        ),
-        SizedBox(height: isCompact ? TSizes.sm + 4 : TSizes.md),
+        SizedBox(height: isCompact ? TSizes.xs : TSizes.sm),
         Text(
           title,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                color: AppColors.onPrimary,
                 fontWeight: FontWeight.w700,
+                letterSpacing: -0.3,
               ),
-        ),
-        const SizedBox(height: TSizes.xs + 2),
-        Container(
-          width: 40,
-          height: 3,
-          decoration: BoxDecoration(
-            color: AppColors.secondary,
-            borderRadius: BorderRadius.circular(4),
-          ),
         ),
         const SizedBox(height: TSizes.sm),
-        Text(
-          subTitle,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: dark ? AppColors.darkBody : AppColors.body,
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 18,
+              height: 2,
+              decoration: BoxDecoration(
+                color: AppColors.secondary.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(4),
               ),
+            ),
+            const SizedBox(width: 6),
+            Container(
+              width: 7,
+              height: 7,
+              decoration: const BoxDecoration(
+                color: AppColors.secondary,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Container(
+              width: 18,
+              height: 2,
+              decoration: BoxDecoration(
+                color: AppColors.secondary.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: TSizes.sm),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 300),
+          child: Text(
+            subTitle,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.onPrimary.withValues(alpha: 0.85),
+                  height: 1.4,
+                ),
+          ),
         ),
       ],
     );

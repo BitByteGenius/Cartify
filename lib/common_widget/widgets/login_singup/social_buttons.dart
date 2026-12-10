@@ -70,10 +70,10 @@ class _SocialButtonCard extends StatelessWidget {
         backgroundColor: bgColor,
         foregroundColor: labelColor,
         side: BorderSide(color: borderColor),
-        minimumSize: const Size(0, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        minimumSize: const Size(0, 50),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(28),
         ),
       ),
       child: Row(

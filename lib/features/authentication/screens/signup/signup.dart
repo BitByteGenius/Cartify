@@ -10,9 +10,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class SignupScreen extends StatelessWidget {
-  const SignupScreen({super.key, this.onSkip});
+  const SignupScreen({super.key, this.onExplore});
 
-  final VoidCallback? onSkip;
+  final VoidCallback? onExplore;
 
   @override
   Widget build(BuildContext context) {
@@ -20,43 +20,39 @@ class SignupScreen extends StatelessWidget {
 
     return AuthScaffold(
       showBackButton: true,
-      onSkip: onSkip,
+      onExplore: onExplore,
       header: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: dark
-                  ? AppColors.darkSurfaceVariant
-                  : AppColors.primaryLight.withValues(alpha: 0.7),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: AppColors.secondary.withValues(alpha: 0.45),
-              ),
-            ),
-            child: Text(
-              'NEW MEMBER',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: dark ? AppColors.darkHeading : AppColors.primaryDark,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                  ),
-            ),
-          ),
-          const SizedBox(height: TSizes.sm + 2),
           Text(
             TTexts.signupTitle,
+            textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  color: AppColors.onPrimary,
                   fontWeight: FontWeight.w700,
                 ),
           ),
-          const SizedBox(height: TSizes.xs),
-          Text(
-            'Join Cartify to save delivery addresses and checkout faster.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: dark ? AppColors.darkBody : AppColors.body,
-                ),
+          const SizedBox(height: TSizes.xs + 2),
+          Container(
+            width: 42,
+            height: 2.5,
+            decoration: BoxDecoration(
+              color: AppColors.secondary,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+          const SizedBox(height: TSizes.sm),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 300),
+            child: Text(
+              'Join Cartify to save delivery addresses and checkout faster.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.onPrimary.withValues(alpha: 0.84),
+                    height: 1.38,
+                  ),
+            ),
           ),
         ],
       ),

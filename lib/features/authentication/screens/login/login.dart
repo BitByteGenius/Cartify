@@ -12,17 +12,17 @@ class LoginScreen extends StatelessWidget {
   const LoginScreen({
     super.key,
     this.isCheckoutGate = false,
-    this.onSkip,
+    this.onExplore,
   });
 
   final bool isCheckoutGate;
-  final VoidCallback? onSkip;
+  final VoidCallback? onExplore;
 
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
       showBackButton: isCheckoutGate,
-      onSkip: onSkip,
+      onExplore: onExplore,
       header: TLoginHeader(isCheckoutGate: isCheckoutGate),
       footer: Column(
         children: [
