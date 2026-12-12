@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 class TGridLayout extends StatelessWidget {
   const TGridLayout({
-    super.key, required this.itemCount, required this.itemBuilder, this.mainAxisExtent = 288
+    super.key, required this.itemCount, required this.itemBuilder, this.mainAxisExtent = 266
   });
 
   final int itemCount;

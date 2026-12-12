@@ -26,6 +26,27 @@ class CartController extends GetxController {
   int get totalCartItems =>
       cartItems.fold(0, (sum, item) => sum + item.quantity);
 
+  int quantityForProduct(String productId) {
+    var total = 0;
+    for (final item in cartItems) {
+      if (item.productId == productId) {
+        total += item.quantity;
+      }
+    }
+    return total;
+  }
+
+  void incrementProductQuantity(ProductModel product) {
+    addToCart(product, quantity: 1, showToast: false);
+  }
+
+  void decrementProductQuantity(String productId) {
+    final index = cartItems.indexWhere((item) => item.productId == productId);
+    if (index >= 0) {
+      updateItemQuantity(index, -1);
+    }
+  }
+
   double get totalCartPrice =>
       cartItems.fold(0.0, (sum, item) => sum + item.totalPrice);
 
@@ -61,6 +82,7 @@ class CartController extends GetxController {
     Map<String, dynamic>? selectedVariation,
     String? image,
     double? overridePrice,
+    bool showToast = true,
   }) {
     final qty = quantity ?? productQuantityInCart.value;
     if (qty < 1) return;
@@ -100,7 +122,9 @@ class CartController extends GetxController {
     }
 
     _persistCart();
-    TLoaders.customToast(message: '${product.title} added to cart');
+    if (showToast) {
+      TLoaders.customToast(message: '${product.title} added to cart');
+    }
   }
 
   void updateItemQuantity(int index, int delta) {

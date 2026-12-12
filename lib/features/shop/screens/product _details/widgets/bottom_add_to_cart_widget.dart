@@ -1,3 +1,4 @@
+import 'package:cartify/common_widget/widgets/animations/wavy_success_badge.dart';
 import 'package:cartify/common_widget/widgets/icons/t_circular_icon.dart';
 import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
@@ -74,8 +75,12 @@ class TBottonAddToCart extends StatelessWidget {
             onPressed: product == null
                 ? null
                 : () {
-                    cartController.addToCart(product!);
+                    cartController.addToCart(product!, showToast: false);
                     cartController.resetDraftQuantity();
+                    WavyAddToCartSuccessOverlay.show(
+                      context,
+                      productTitle: product!.title,
+                    );
                   },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,

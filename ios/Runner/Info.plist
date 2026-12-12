@@ -45,5 +45,11 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>OjiKart uses your current location while using the app to detect your delivery address and show products available in your area.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>OjiKart uses your microphone so you can search for groceries and products with your voice.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>OjiKart uses speech recognition to convert your spoken search into matching products and categories.</string>
 </dict>
 </plist>

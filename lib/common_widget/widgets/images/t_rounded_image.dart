@@ -48,6 +48,9 @@ class TRoundedImage extends StatelessWidget {
           fit: fit ?? BoxFit.cover,
           width: width,
           height: height,
+          memCacheWidth: 960,
+          fadeInDuration: const Duration(milliseconds: 140),
+          filterQuality: FilterQuality.medium,
           placeholder: (_, _) => TShimmerEffect(
             width: width ?? 120,
             height: height ?? 120,
