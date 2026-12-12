@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/shop/controllers/product/product_controller.dart';
+import 'package:cartify/features/shop/screens/category_listing/category_product_listing_screen.dart';
 import 'package:cartify/features/shop/screens/home/widgets/bestsellers_section.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_appbar.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_categories.dart';
@@ -13,7 +14,6 @@ import 'package:cartify/features/shop/screens/home/widgets/search_overlay_sheet.
 import 'package:cartify/features/shop/screens/home/widgets/standard_category_grid_section.dart';
 import 'package:cartify/features/shop/screens/home/widgets/trending_dishes_section.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/product_preview_popup.dart';
-import 'package:cartify/features/shop/screens/sub_category/sub_categories.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -132,7 +132,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                 product: product,
                               ),
                               onCategoryTap: (category) => Get.to(
-                                () => SubCategoriesScreen(category: category),
+                                () => CategoryProductListingScreen(
+                                  categoryId: category.id,
+                                  categoryName: category.name,
+                                ),
                               ),
                             ),
                             onVoiceTap: () => SearchOverlaySheet.show(
@@ -144,7 +147,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                 product: product,
                               ),
                               onCategoryTap: (category) => Get.to(
-                                () => SubCategoriesScreen(category: category),
+                                () => CategoryProductListingScreen(
+                                  categoryId: category.id,
+                                  categoryName: category.name,
+                                ),
                               ),
                             ),
                           ),
@@ -172,6 +178,22 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: ColoredBox(
                       color: Colors.white,
                       child: BestsellersSection(),
+                    ),
+                  ),
+
+                  // 4. Popular Cuisines (Horizontal Plate Carousel)
+                  const SliverToBoxAdapter(
+                    child: ColoredBox(
+                      color: Colors.white,
+                      child: PopularCuisinesSection(),
+                    ),
+                  ),
+
+                  // 5. Trending dishes near you (Horizontal Product Carousel)
+                  const SliverToBoxAdapter(
+                    child: ColoredBox(
+                      color: Colors.white,
+                      child: TrendingDishesSection(),
                     ),
                   ),
 
@@ -233,21 +255,21 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
 
-                  // 4. Popular Cuisines (Horizontal Plate Carousel)
-                  const SliverToBoxAdapter(
-                    child: ColoredBox(
-                      color: Colors.white,
-                      child: PopularCuisinesSection(),
-                    ),
-                  ),
+                  // // 4. Popular Cuisines (Horizontal Plate Carousel)
+                  // const SliverToBoxAdapter(
+                  //   child: ColoredBox(
+                  //     color: Colors.white,
+                  //     child: PopularCuisinesSection(),
+                  //   ),
+                  // ),
 
-                  // 5. Trending dishes near you (Horizontal Product Carousel)
-                  const SliverToBoxAdapter(
-                    child: ColoredBox(
-                      color: Colors.white,
-                      child: TrendingDishesSection(),
-                    ),
-                  ),
+                  // // 5. Trending dishes near you (Horizontal Product Carousel)
+                  // const SliverToBoxAdapter(
+                  //   child: ColoredBox(
+                  //     color: Colors.white,
+                  //     child: TrendingDishesSection(),
+                  //   ),
+                  // ),
 
                   // Bottom breathing space above navigation bar
                   const SliverToBoxAdapter(

@@ -1,11 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cartify/data/repositories/category_product_repository.dart';
 import 'package:cartify/features/shop/controllers/category_controller.dart';
-import 'package:cartify/features/shop/controllers/product/product_controller.dart';
 import 'package:cartify/features/shop/models/brand_model.dart';
-import 'package:cartify/features/shop/models/category_model.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
-import 'package:cartify/features/shop/screens/all_products/all_products.dart';
-import 'package:cartify/features/shop/screens/sub_category/sub_categories.dart';
+import 'package:cartify/features/shop/screens/category_listing/category_product_listing_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -506,48 +504,38 @@ class HomeShowcaseData {
     ),
   ];
 
-  static void navigateForSectionItem(String rawTitle) {
+  static void navigateForSectionItem(
+    String rawTitle, {
+    String? categoryId,
+  }) {
     final cleanTitle = rawTitle.replaceAll('\n', ' ').trim();
     final lower = cleanTitle.toLowerCase();
 
-    if (Get.isRegistered<CategoryController>()) {
+    var resolvedId = categoryId ?? '';
+    if (resolvedId.isEmpty && Get.isRegistered<CategoryController>()) {
       final categories = CategoryController.instance.allCategories;
-      CategoryModel? matchedCat;
       for (final c in categories) {
         final nameLower = c.name.toLowerCase();
         if (nameLower == lower ||
             lower.contains(nameLower) ||
             nameLower.contains(lower.split(' ').first)) {
-          matchedCat = c;
+          resolvedId = c.id;
           break;
         }
       }
-      if (matchedCat != null) {
-        Get.to(() => SubCategoriesScreen(category: matchedCat));
-        return;
-      }
     }
 
-    List<ProductModel> products = const [];
-    if (Get.isRegistered<ProductController>()) {
-      final pool = ProductController.instance.catalogPool;
-      final tokens = lower
-          .split(RegExp(r'[\s,&]+'))
-          .where((t) => t.length > 2)
-          .toList();
-      final filtered = pool
-          .where(
-            (p) => tokens.any(
-              (tok) =>
-                  p.title.toLowerCase().contains(tok) ||
-                  (p.description?.toLowerCase().contains(tok) ?? false),
-            ),
-          )
-          .toList();
-      products = filtered.isNotEmpty ? filtered : pool.toList();
+    if (resolvedId.isEmpty) {
+      resolvedId =
+          MockCategoryProductRepository.normalizeCategoryKey(cleanTitle);
     }
 
-    Get.to(() => AllProducts(title: cleanTitle, products: products));
+    Get.to(
+      () => CategoryProductListingScreen(
+        categoryId: resolvedId,
+        categoryName: cleanTitle,
+      ),
+    );
   }
 }
 

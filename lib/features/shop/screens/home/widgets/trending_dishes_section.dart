@@ -249,14 +249,18 @@ class _TrendingDishCard extends StatelessWidget {
                     color: _mintPillText,
                   ),
                   const SizedBox(width: 3),
-                  Text(
-                    '${_formatRating(dish.rating)} (${dish.reviewCountLabel})',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: _mintPillText,
-                      height: 1.1,
-                      letterSpacing: -0.1,
+                  Flexible(
+                    child: Text(
+                      '${_formatRating(dish.rating)} (${dish.reviewCountLabel})',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: _mintPillText,
+                        height: 1.1,
+                        letterSpacing: -0.1,
+                      ),
                     ),
                   ),
                 ],

@@ -1,8 +1,8 @@
 import 'package:cartify/common_widget/widgets/shimmers/category_shimers.dart';
 import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/shop/controllers/category_controller.dart';
+import 'package:cartify/features/shop/screens/category_listing/category_product_listing_screen.dart';
 import 'package:cartify/features/shop/screens/home/widgets/category_portrait_card.dart';
-import 'package:cartify/features/shop/screens/sub_category/sub_categories.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -52,7 +52,10 @@ class THomeCategories extends StatelessWidget {
               image: category.image,
               title: category.name,
               onTap: () => Get.to(
-                () => SubCategoriesScreen(category: category),
+                () => CategoryProductListingScreen(
+                  categoryId: category.id,
+                  categoryName: category.name,
+                ),
               ),
             );
           },
