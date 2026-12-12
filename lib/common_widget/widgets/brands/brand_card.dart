@@ -24,7 +24,7 @@ class TBrandCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = THelperFunction.isDarkMode(context);
     final displayName =
-        (brand?.name.isNotEmpty ?? false) ? brand!.name : 'Cartify Fresh';
+        (brand?.name.isNotEmpty ?? false) ? brand!.name : 'OjiKart Fresh';
     final count = brand?.productsCount ?? 0;
     final image = brand?.image ?? '';
 

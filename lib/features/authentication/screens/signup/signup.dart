@@ -46,7 +46,7 @@ class SignupScreen extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 300),
             child: Text(
-              'Join Cartify to save delivery addresses and checkout faster.',
+              'Join ${TTexts.appName} — ${TTexts.appTagline}.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.onPrimary.withValues(alpha: 0.84),

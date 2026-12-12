@@ -1,11 +1,11 @@
 {
-    "name": "cartify",
-    "short_name": "cartify",
+    "name": "OjiKart",
+    "short_name": "OjiKart",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "OjiKart – Your Everyday Freshness Partner",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

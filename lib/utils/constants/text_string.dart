@@ -1,5 +1,7 @@
 class TTexts {
   //--Global Texts
+  static const String appName = "OjiKart";
+  static const String appTagline = "Your Everyday Freshness Partner";
 
   //--Onboarding Texts
   static const String onBoardingTitle1 = "Chose your product";
@@ -14,8 +16,8 @@ class TTexts {
       "We deliver your product at your home\nat your convenient time";
 
   //--HOme Texts
-  static const String homeAppbarTitle = "Good day for shoppiing";
-  static const String homeAppbarSubTittle = "Rahul singh";
+  static const String homeAppbarTitle = appTagline;
+  static const String homeAppbarSubTittle = appName;
 
   // Authentication Form Text
   static const String firstName = "First Name";
@@ -49,7 +51,7 @@ class TTexts {
   // Authentication Heading Text
   static const String loginTitle = "Welcome Back,";
   static const String loginSubTitle =
-      "Discover Limitless Choices and Unmatched Convenience.";
+      "$appName — $appTagline";
 
   static const String signupTitle = "Let's create your account";
   static const String signupSubTitle =

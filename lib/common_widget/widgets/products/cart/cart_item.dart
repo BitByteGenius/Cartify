@@ -26,7 +26,7 @@ class TCartItem extends StatelessWidget {
     final isNetwork = imageUrl.startsWith('http');
     final brand = (cartItem?.brandName != null && cartItem!.brandName!.isNotEmpty)
         ? cartItem!.brandName!
-        : 'Cartify';
+        : 'OjiKart';
     final title = (cartItem?.title != null && cartItem!.title!.isNotEmpty)
         ? cartItem!.title!
         : 'Marketplace Item';
