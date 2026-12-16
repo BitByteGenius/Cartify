@@ -15,9 +15,11 @@ class OjiKartPromoHeaderSection extends StatelessWidget {
   const OjiKartPromoHeaderSection({
     super.key,
     this.topBorderRadius = 0.0,
+    this.includeTabBar = true,
   });
 
   final double topBorderRadius;
+  final bool includeTabBar;
 
   @override
   Widget build(BuildContext context) {
@@ -52,15 +54,16 @@ class OjiKartPromoHeaderSection extends StatelessWidget {
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.only(top: 6, bottom: 18),
+          padding: EdgeInsets.only(top: includeTabBar ? 6 : 0, bottom: 18),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              DynamicCategoryTabBar(
-                tabs: tabs,
-                selectedIndex: selectedIndex,
-                onTabSelected: controller.selectTab,
-              ),
+              if (includeTabBar)
+                DynamicCategoryTabBar(
+                  tabs: tabs,
+                  selectedIndex: selectedIndex,
+                  onTabSelected: controller.selectTab,
+                ),
               WelcomeHeroBanner(config: hero),
               BentoPromoGrid(
                 banners: banners,

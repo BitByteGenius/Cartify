@@ -1,41 +1,77 @@
+import 'dart:ui' show lerpDouble;
 import 'package:cartify/features/shop/screens/home/widgets/home_showcase_data.dart';
 import 'package:flutter/material.dart';
 
 /// Horizontal "Popular Cuisines" circular top-down plate carousel.
+/// Supports smooth collapse (`compactProgress` 0→1) when pinned in a double sticky header.
 class PopularCuisinesSection extends StatelessWidget {
   const PopularCuisinesSection({
     super.key,
     this.items = HomeShowcaseData.popularCuisines,
+    this.padding = const EdgeInsets.only(top: 22, bottom: 4),
+    this.titleSpacing = 14.0,
+    this.compactProgress = 0.0,
   });
 
   final List<PopularCuisineItem> items;
+  final EdgeInsetsGeometry padding;
+  final double titleSpacing;
+  final double compactProgress;
 
   static const Color _titleColor = Color(0xFF111827);
   static const Color _labelColor = Color(0xFF4B5563);
 
   @override
   Widget build(BuildContext context) {
+    final t = compactProgress.clamp(0.0, 1.0);
+    final titleOpacity = (1.0 - t * 1.8).clamp(0.0, 1.0);
+    final titleBlockHeight =
+        lerpDouble(22.0 + titleSpacing, 0.0, (t * 1.4).clamp(0.0, 1.0)) ?? 0.0;
+    final plateSize = lerpDouble(70.0, 64.0, t) ?? 70.0;
+    final labelGap = lerpDouble(8.0, 6.0, t) ?? 8.0;
+    final listHeight = lerpDouble(102.0, 94.0, t) ?? 102.0;
+
     return Padding(
-      padding: const EdgeInsets.only(top: 22, bottom: 4),
+      padding: padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              'Popular Cuisines',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: _titleColor,
-                letterSpacing: -0.3,
-                height: 1.2,
+          if (titleBlockHeight > 0.5)
+            SizedBox(
+              height: titleBlockHeight,
+              child: ClipRect(
+                child: Opacity(
+                  opacity: titleOpacity,
+                  child: OverflowBox(
+                    maxHeight: 24.0 + titleSpacing,
+                    alignment: Alignment.topLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'Popular Cuisines',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: _titleColor,
+                              letterSpacing: -0.3,
+                              height: 1.2,
+                            ),
+                          ),
+                          SizedBox(height: titleSpacing),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 14),
           SizedBox(
-            height: 102,
+            height: listHeight,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(
@@ -46,7 +82,11 @@ class PopularCuisinesSection extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(width: 16),
               itemBuilder: (context, index) {
                 final item = items[index];
-                return _CuisinePlateItem(item: item);
+                return _CuisinePlateItem(
+                  item: item,
+                  plateSize: plateSize,
+                  labelGap: labelGap,
+                );
               },
             ),
           ),
@@ -57,9 +97,15 @@ class PopularCuisinesSection extends StatelessWidget {
 }
 
 class _CuisinePlateItem extends StatelessWidget {
-  const _CuisinePlateItem({required this.item});
+  const _CuisinePlateItem({
+    required this.item,
+    required this.plateSize,
+    required this.labelGap,
+  });
 
   final PopularCuisineItem item;
+  final double plateSize;
+  final double labelGap;
 
   @override
   Widget build(BuildContext context) {
@@ -72,8 +118,8 @@ class _CuisinePlateItem extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 70,
-              height: 70,
+              width: plateSize,
+              height: plateSize,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
                 color: Color(0xFFF9FAFB),
@@ -94,7 +140,7 @@ class _CuisinePlateItem extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: labelGap),
             Text(
               item.title,
               maxLines: 1,

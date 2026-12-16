@@ -1,3 +1,4 @@
+import 'dart:ui' show lerpDouble;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cartify/features/shop/models/home_promo_models.dart';
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 /// Top horizontal scrollable category icon tab bar with:
 /// - Smooth [BouncingScrollPhysics] + right-edge fade mask
 /// - Monochrome vector icons (or backend `iconUrl`) + single-line labels
+/// - Smooth collapse into compact text-only sticky mode (`compactProgress` 0→1)
 /// - Active soft white radial glow + animated sliding bottom pill indicator
 /// - 0.8dp translucent white divider spanning full width
 class DynamicCategoryTabBar extends StatefulWidget {
@@ -14,12 +16,14 @@ class DynamicCategoryTabBar extends StatefulWidget {
     required this.selectedIndex,
     required this.onTabSelected,
     this.height = 68.0,
+    this.compactProgress = 0.0,
   });
 
   final List<HeaderTabModel> tabs;
   final int selectedIndex;
   final ValueChanged<int> onTabSelected;
   final double height;
+  final double compactProgress;
 
   @override
   State<DynamicCategoryTabBar> createState() => _DynamicCategoryTabBarState();
@@ -43,9 +47,11 @@ class _DynamicCategoryTabBarState extends State<DynamicCategoryTabBar> {
   }
 
   double _measureTabWidth(BuildContext context, HeaderTabModel tab) {
+    final t = widget.compactProgress.clamp(0.0, 1.0);
+    final fontSize = lerpDouble(12.5, 13.8, t) ?? 12.5;
     final textStyle = TextStyle(
       fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-      fontSize: 12.5,
+      fontSize: fontSize,
       fontWeight: FontWeight.w700,
     );
     final painter = TextPainter(
@@ -57,7 +63,7 @@ class _DynamicCategoryTabBarState extends State<DynamicCategoryTabBar> {
 
     // Ensure comfortable touch targets while adapting cleanly to longer names
     // like "Fruits & Vegetables".
-    return (painter.width + 26.0).clamp(68.0, 146.0);
+    return (painter.width + 26.0).clamp(64.0, 154.0);
   }
 
   void _scrollTabIntoView(int index) {
@@ -70,7 +76,7 @@ class _DynamicCategoryTabBarState extends State<DynamicCategoryTabBar> {
     final clampedIdx = index.clamp(0, widths.length - 1);
     var offsetLeft = 10.0;
     for (var i = 0; i < clampedIdx; i++) {
-      offsetLeft += widths[i];
+      offsetLeft += widths[i] + 1.0;
     }
     final viewportWidth = _scrollController.position.viewportDimension;
     final target = (offsetLeft + widths[clampedIdx] / 2 - viewportWidth / 2)
@@ -89,6 +95,10 @@ class _DynamicCategoryTabBarState extends State<DynamicCategoryTabBar> {
       return const SizedBox.shrink();
     }
 
+    final t = widget.compactProgress.clamp(0.0, 1.0);
+    final effectiveHeight = lerpDouble(widget.height, 44.0, t) ?? widget.height;
+    final dividerOpacity = ((t - 0.35) / 0.65).clamp(0.0, 1.0);
+
     final safeIndex = widget.selectedIndex.clamp(0, widget.tabs.length - 1);
     final widths = [
       for (final tab in widget.tabs) _measureTabWidth(context, tab),
@@ -99,14 +109,17 @@ class _DynamicCategoryTabBarState extends State<DynamicCategoryTabBar> {
     var activeLeft = leadingPad;
     for (var i = 0; i < safeIndex; i++) {
       activeLeft += widths[i];
+      if (i < widget.tabs.length - 1) {
+        activeLeft += 1.0; // account for subtle vertical separator width
+      }
     }
     final activeWidth = widths[safeIndex];
-    final indicatorWidth = (activeWidth - 12.0).clamp(36.0, 128.0);
+    final indicatorWidth = (activeWidth - 12.0).clamp(36.0, 136.0);
     final indicatorLeft = activeLeft + (activeWidth - indicatorWidth) / 2;
 
     return SizedBox(
       key: const Key('dynamic_category_tab_bar'),
-      height: widget.height,
+      height: effectiveHeight,
       child: Stack(
         children: [
           // Full-width 0.8dp translucent white bottom divider
@@ -141,7 +154,7 @@ class _DynamicCategoryTabBarState extends State<DynamicCategoryTabBar> {
                 parent: AlwaysScrollableScrollPhysics(),
               ),
               child: SizedBox(
-                height: widget.height,
+                height: effectiveHeight,
                 child: Stack(
                   alignment: Alignment.bottomLeft,
                   children: [
@@ -149,13 +162,25 @@ class _DynamicCategoryTabBarState extends State<DynamicCategoryTabBar> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const SizedBox(width: leadingPad),
-                        for (var i = 0; i < widget.tabs.length; i++)
+                        for (var i = 0; i < widget.tabs.length; i++) ...[
                           _CategoryTabItem(
                             tab: widget.tabs[i],
                             width: widths[i],
                             isSelected: i == safeIndex,
+                            compactProgress: t,
                             onTap: () => widget.onTabSelected(i),
                           ),
+                          if (i < widget.tabs.length - 1)
+                            Center(
+                              child: Container(
+                                width: 1.0,
+                                height: 14.0,
+                                color: Colors.white.withValues(
+                                  alpha: 0.22 * dividerOpacity,
+                                ),
+                              ),
+                            ),
+                        ],
                         const SizedBox(width: trailingPad),
                       ],
                     ),
@@ -191,18 +216,26 @@ class _CategoryTabItem extends StatelessWidget {
     required this.tab,
     required this.width,
     required this.isSelected,
+    required this.compactProgress,
     required this.onTap,
   });
 
   final HeaderTabModel tab;
   final double width;
   final bool isSelected;
+  final double compactProgress;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final color =
-        isSelected ? Colors.white : Colors.white.withValues(alpha: 0.70);
+        isSelected ? Colors.white : Colors.white.withValues(alpha: 0.72);
+    final iconOpacity = (1.0 - compactProgress * 1.8).clamp(0.0, 1.0);
+    final iconAreaHeight =
+        lerpDouble(30.0, 0.0, (compactProgress * 1.4).clamp(0.0, 1.0)) ?? 0.0;
+    final topPad = lerpDouble(6.0, 4.0, compactProgress) ?? 6.0;
+    final bottomPad = lerpDouble(9.0, 7.0, compactProgress) ?? 9.0;
+    final fontSize = lerpDouble(12.5, 13.8, compactProgress) ?? 12.5;
 
     return GestureDetector(
       key: Key('header_tab_${tab.id}'),
@@ -235,17 +268,32 @@ class _CategoryTabItem extends StatelessWidget {
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(6, 6, 6, 9),
+              padding: EdgeInsets.fromLTRB(6, topPad, 6, bottomPad),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _TabIcon(
-                    iconKey: tab.iconKey,
-                    iconUrl: tab.iconUrl,
-                    color: color,
-                  ),
-                  const SizedBox(height: 5),
+                  if (iconAreaHeight > 0.5)
+                    SizedBox(
+                      height: iconAreaHeight,
+                      child: ClipRect(
+                        child: Opacity(
+                          opacity: iconOpacity,
+                          child: OverflowBox(
+                            maxHeight: 30,
+                            alignment: Alignment.topCenter,
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 5),
+                              child: _TabIcon(
+                                iconKey: tab.iconKey,
+                                iconUrl: tab.iconUrl,
+                                color: color,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   Text(
                     tab.title,
                     maxLines: 1,
@@ -253,7 +301,7 @@ class _CategoryTabItem extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: color,
-                      fontSize: 12.5,
+                      fontSize: fontSize,
                       fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                       letterSpacing: -0.1,
                       height: 1.15,

@@ -1,9 +1,11 @@
+import 'dart:ui' show lerpDouble;
 import 'package:cartify/features/shop/controllers/category_controller.dart';
 import 'package:cartify/features/shop/controllers/home_promo_controller.dart';
 import 'package:cartify/features/shop/controllers/product/product_controller.dart';
 import 'package:cartify/features/shop/screens/category_listing/category_product_listing_screen.dart';
 import 'package:cartify/features/shop/screens/home/widgets/bestsellers_section.dart';
 import 'package:cartify/features/shop/screens/home/widgets/category_tab_feed_section.dart';
+import 'package:cartify/features/shop/screens/home/widgets/dynamic_category_tab_bar.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_appbar.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_showcase_data.dart';
 import 'package:cartify/features/shop/screens/home/widgets/ojikart_promo_header_section.dart';
@@ -177,12 +179,18 @@ class _HomeScreenState extends State<HomeScreen> {
                     }),
                   ),
 
-                  // OjiKart Dynamic Category Tab Bar, "Welcome, foodie!" Hero & Bento Promo Grid
-                  // Directly below the Search Bar (replaces Popular Categories on Home)
+                  // Sticky / Pinned Category Icon Tab Bar (`All | Fruits & Vegetables | Dairy & Eggs ...`)
+                  SliverPersistentHeader(
+                    pinned: true,
+                    delegate: _StickyCategoryTabBarDelegate(promoController),
+                  ),
+
+                  // OjiKart "Welcome, foodie!" Hero & Bento Promo Grid
+                  // Seamlessly continues the #D11157 -> #C60E50 gradient below the sticky tab bar
                   const SliverToBoxAdapter(
                     child: ColoredBox(
                       color: Colors.white,
-                      child: OjiKartPromoHeaderSection(),
+                      child: OjiKartPromoHeaderSection(includeTabBar: false),
                     ),
                   ),
 
@@ -210,12 +218,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
 
-                  // 4. Popular Cuisines (Horizontal Plate Carousel)
-                  const SliverToBoxAdapter(
-                    child: ColoredBox(
-                      color: Colors.white,
-                      child: PopularCuisinesSection(),
-                    ),
+                  // 4. Sticky / Pinned Popular Cuisines (sticks just below the sticky Category Tab Bar)
+                  SliverPersistentHeader(
+                    pinned: true,
+                    delegate: _StickyPopularCuisinesDelegate(),
                   ),
 
                   // 5. Trending dishes near you (Horizontal Product Carousel)
@@ -313,7 +319,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             // 6. Floating "Back to top" pill button when scrolled down
             Positioned(
-              top: topSafeInset + 16,
+              bottom: 18,
               left: 0,
               right: 0,
               child: ValueListenableBuilder<bool>(
@@ -321,7 +327,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 builder: (_, visible, _) => IgnorePointer(
                   ignoring: !visible,
                   child: AnimatedSlide(
-                    offset: visible ? Offset.zero : const Offset(0, -0.35),
+                    offset: visible ? Offset.zero : const Offset(0, 0.35),
                     duration: const Duration(milliseconds: 220),
                     curve: Curves.easeOutCubic,
                     child: AnimatedOpacity(
@@ -399,4 +405,114 @@ class _BackToTopPill extends StatelessWidget {
       ),
     );
   }
+}
+
+class _StickyCategoryTabBarDelegate extends SliverPersistentHeaderDelegate {
+  _StickyCategoryTabBarDelegate(this.promoController);
+
+  final HomePromoController promoController;
+
+  @override
+  double get maxExtent => 72.0;
+
+  @override
+  double get minExtent => 46.0;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    final compactProgress =
+        (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0);
+    final isPinned = overlapsContent || shrinkOffset > 0;
+
+    return Obx(() {
+      final hero = promoController.heroConfig.value;
+      final tabs = promoController.tabs.toList();
+      final selectedIndex = promoController.selectedTabIndex.value;
+
+      return Container(
+        key: const Key('sticky_category_tab_bar_header'),
+        decoration: BoxDecoration(
+          color: hero.containerGradientStart,
+          boxShadow: [
+            if (isPinned)
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.14 * compactProgress),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+          ],
+        ),
+        padding: EdgeInsets.only(
+          top: lerpDouble(4.0, 2.0, compactProgress) ?? 4.0,
+        ),
+        child: DynamicCategoryTabBar(
+          tabs: tabs,
+          selectedIndex: selectedIndex,
+          compactProgress: compactProgress,
+          onTabSelected: promoController.selectTab,
+        ),
+      );
+    });
+  }
+
+  @override
+  bool shouldRebuild(covariant _StickyCategoryTabBarDelegate oldDelegate) =>
+      oldDelegate.promoController != promoController;
+}
+
+class _StickyPopularCuisinesDelegate extends SliverPersistentHeaderDelegate {
+  @override
+  double get maxExtent => 158.0;
+
+  @override
+  double get minExtent => 108.0;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    final compactProgress =
+        (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0);
+    final isPinned = overlapsContent || shrinkOffset > 0;
+    final topPad = lerpDouble(12.0, 8.0, compactProgress) ?? 12.0;
+    final bottomPad = lerpDouble(6.0, 4.0, compactProgress) ?? 6.0;
+
+    return SizedBox.expand(
+      child: Container(
+        key: const Key('sticky_popular_cuisines_header'),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border(
+            bottom: BorderSide(
+              color: isPinned ? const Color(0xFFE5E7EB) : Colors.transparent,
+              width: 0.8,
+            ),
+          ),
+          boxShadow: [
+            if (isPinned)
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+          ],
+        ),
+        child: PopularCuisinesSection(
+          padding: EdgeInsets.only(top: topPad, bottom: bottomPad),
+          titleSpacing: 10,
+          compactProgress: compactProgress,
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _StickyPopularCuisinesDelegate oldDelegate) =>
+      false;
 }

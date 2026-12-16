@@ -349,20 +349,28 @@ void main() {
       );
       expect(topHeaderContainer.color, const Color(0xFFD11157));
 
-      // OjiKartPromoHeaderSection appears right below the search bar container
+      // Sticky DynamicCategoryTabBar appears right below the search bar container,
+      // and OjiKartPromoHeaderSection continues seamlessly right below it
       final searchBarBottom = tester.getBottomLeft(find.byType(TRotatingSearchBar)).dy;
+      final tabBarRect = tester.getRect(
+        find.byKey(const Key('sticky_category_tab_bar_header')),
+      );
       final promoHeaderTop = tester
           .getTopLeft(find.byKey(const Key('ojikart_promo_header_container')))
           .dy;
-      expect(promoHeaderTop, greaterThanOrEqualTo(searchBarBottom));
-      expect(promoHeaderTop - searchBarBottom, lessThanOrEqualTo(16.0));
+      expect(tabBarRect.top, greaterThanOrEqualTo(searchBarBottom));
+      expect(tabBarRect.top - searchBarBottom, lessThanOrEqualTo(16.0));
+      expect(promoHeaderTop, closeTo(tabBarRect.bottom, 0.5));
 
       // Initially All tab is active -> filtered feed is hidden
       expect(find.byKey(const Key('header_tab_glow_all')), findsOneWidget);
       expect(find.byKey(const Key('category_tab_feed_cat_bakery')), findsNothing);
 
-      // Tap Bakery tab -> active glow moves & filtered Bakery feed appears
-      await tester.ensureVisible(find.byKey(const Key('header_tab_cat_bakery')));
+      // Scroll tab bar horizontally to reveal Bakery tab, tap it -> active glow moves & filtered Bakery feed appears
+      await tester.drag(
+        find.byKey(const Key('dynamic_tab_bar_scroll')),
+        const Offset(-140, 0),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('header_tab_cat_bakery')));
       await tester.pumpAndSettle();
@@ -372,12 +380,64 @@ void main() {
       expect(find.byKey(const Key('category_tab_feed_cat_bakery')), findsOneWidget);
       expect(find.text('Artisan Sourdough Loaf'), findsOneWidget);
 
-      // Tap All tab -> returns to clean unfiltered view
-      await tester.ensureVisible(find.byKey(const Key('header_tab_all')));
+      // Scroll back and tap All tab -> returns to clean unfiltered view
+      await tester.drag(
+        find.byKey(const Key('dynamic_tab_bar_scroll')),
+        const Offset(300, 0),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('header_tab_all')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('category_tab_feed_cat_bakery')), findsNothing);
+    });
+
+    testWidgets('scrolling pins DynamicCategoryTabBar at top and Popular Cuisines right below it',
+        (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      _registerControllers();
+
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: AppTheme.lightTheme,
+          getPages: AppRoutes.pages,
+          home: const MediaQuery(
+            data: MediaQueryData(
+              size: Size(390, 844),
+              padding: EdgeInsets.only(top: 24),
+            ),
+            child: HomeScreen(autoInitLocation: false),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final scrollView = find.byKey(const Key('home_scroll_view'));
+      // Scroll past AppBar/Search, Bento grid, PromoSlider, Bestsellers & Popular Cuisines
+      await tester.drag(scrollView, const Offset(0, -520));
+      await tester.pumpAndSettle();
+      await tester.drag(scrollView, const Offset(0, -640));
+      await tester.pumpAndSettle();
+
+      final tabBarRect = tester.getRect(
+        find.byKey(const Key('sticky_category_tab_bar_header')),
+      );
+      final cuisinesRect = tester.getRect(
+        find.byKey(const Key('sticky_popular_cuisines_header')),
+      );
+
+      // Category Tab Bar collapses to compact 46dp text-only mode pinned right below topSafeInset (24.0)
+      expect(tabBarRect.top, closeTo(24.0, 1.5));
+      expect(tabBarRect.height, closeTo(46.0, 0.5));
+      // Popular Cuisines collapses to compact 108dp plates-only row pinned immediately below Category Tab Bar
+      expect(cuisinesRect.top, closeTo(tabBarRect.bottom, 1.5));
+      expect(cuisinesRect.height, closeTo(108.0, 0.5));
+
+      // Content below continues scrolling underneath both sticky headers
+      expect(find.text('Grocery & Kitchen'), findsOneWidget);
     });
 
     testWidgets('tapping Bento promo cards navigates to category listing or target route',
