@@ -32,6 +32,7 @@ class ApiConstants {
 
   // Catalog, Cart & Order paths
   static const String banners = "banners";
+  static const String homePromoConfig = "home/promo-config";
   static const String categories = "categories";
   static const String products = "products";
   static String productById(String id) => "products/$id";

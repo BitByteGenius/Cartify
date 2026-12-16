@@ -11,11 +11,15 @@ class THomeAppBar extends StatelessWidget {
     this.autoInitLocation = true,
     this.includeTopSafeArea = true,
     this.onNotificationsTap,
+    this.accentColor = AppColors.secondary,
+    this.badgeBorderColor = AppColors.primary,
   });
 
   final bool autoInitLocation;
   final bool includeTopSafeArea;
   final VoidCallback? onNotificationsTap;
+  final Color accentColor;
+  final Color badgeBorderColor;
 
   void _showNotificationsSheet(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -138,12 +142,12 @@ class THomeAppBar extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: 2),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
                         child: Icon(
                           Icons.near_me_rounded,
-                          key: Key('home_location_arrow_icon'),
-                          color: AppColors.secondary,
+                          key: const Key('home_location_arrow_icon'),
+                          color: accentColor,
                           size: 24,
                         ),
                       ),
@@ -239,9 +243,9 @@ class THomeAppBar extends StatelessWidget {
                     width: 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: AppColors.secondary,
+                      color: accentColor,
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.primary, width: 1.2),
+                      border: Border.all(color: badgeBorderColor, width: 1.2),
                     ),
                   ),
                 ),

@@ -1,11 +1,12 @@
-import 'dart:ui';
-import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/category_controller.dart';
+import 'package:cartify/features/shop/controllers/home_promo_controller.dart';
 import 'package:cartify/features/shop/controllers/product/product_controller.dart';
 import 'package:cartify/features/shop/screens/category_listing/category_product_listing_screen.dart';
 import 'package:cartify/features/shop/screens/home/widgets/bestsellers_section.dart';
+import 'package:cartify/features/shop/screens/home/widgets/category_tab_feed_section.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_appbar.dart';
-import 'package:cartify/features/shop/screens/home/widgets/home_categories.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_showcase_data.dart';
+import 'package:cartify/features/shop/screens/home/widgets/ojikart_promo_header_section.dart';
 import 'package:cartify/features/shop/screens/home/widgets/pastel_stores_grid_section.dart';
 import 'package:cartify/features/shop/screens/home/widgets/popular_cuisines_section.dart';
 import 'package:cartify/features/shop/screens/home/widgets/promo_slider.dart';
@@ -76,6 +77,13 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!Get.isRegistered<ProductController>()) {
       Get.put(ProductController());
     }
+    if (!Get.isRegistered<CategoryController>()) {
+      Get.put(CategoryController());
+    }
+    if (!Get.isRegistered<HomePromoController>()) {
+      Get.put(HomePromoController());
+    }
+    final promoController = HomePromoController.instance;
     final topSafeInset = MediaQuery.of(context).padding.top;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -89,17 +97,21 @@ class _HomeScreenState extends State<HomeScreen> {
         body: Stack(
           children: [
             // Edge-to-edge status bar & dynamic pull-down overscroll backdrop
-            // so pulling down never exposes blank white space below status bar
+            // matching the crimson/magenta promo header gradient start
             ValueListenableBuilder<double>(
               valueListenable: _topOverscroll,
-              builder: (_, overscroll, _) => Positioned(
-                key: const Key('home_overscroll_backdrop'),
-                top: 0,
-                left: 0,
-                right: 0,
-                height: topSafeInset + 36.0 + overscroll,
-                child: const ColoredBox(color: AppColors.primary),
-              ),
+              builder: (_, overscroll, _) => Obx(() {
+                final headerColor =
+                    promoController.heroConfig.value.containerGradientStart;
+                return Positioned(
+                  key: const Key('home_overscroll_backdrop'),
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: topSafeInset + 36.0 + overscroll,
+                  child: ColoredBox(color: headerColor),
+                );
+              }),
             ),
             Positioned.fill(
               top: topSafeInset,
@@ -112,18 +124,23 @@ class _HomeScreenState extends State<HomeScreen> {
                 slivers: [
                   // Top Header (Location + Bell) & Rotating Search Bar
                   SliverToBoxAdapter(
-                    child: Container(
-                      color: AppColors.primary,
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          THomeAppBar(
-                            autoInitLocation: widget.autoInitLocation,
-                            includeTopSafeArea: false,
-                          ),
-                          const SizedBox(height: 10),
-                          TRotatingSearchBar(
+                    child: Obx(() {
+                      final hero = promoController.heroConfig.value;
+                      return Container(
+                        key: const Key('home_top_header_container'),
+                        color: hero.containerGradientStart,
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            THomeAppBar(
+                              autoInitLocation: widget.autoInitLocation,
+                              includeTopSafeArea: false,
+                              accentColor: hero.highlightColor,
+                              badgeBorderColor: hero.containerGradientStart,
+                            ),
+                            const SizedBox(height: 10),
+                            TRotatingSearchBar(
                             onTap: () => SearchOverlaySheet.show(
                               context,
                               onProductTap: (product) =>
@@ -156,20 +173,32 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ],
                       ),
+                    );
+                    }),
+                  ),
+
+                  // OjiKart Dynamic Category Tab Bar, "Welcome, foodie!" Hero & Bento Promo Grid
+                  // Directly below the Search Bar (replaces Popular Categories on Home)
+                  const SliverToBoxAdapter(
+                    child: ColoredBox(
+                      color: Colors.white,
+                      child: OjiKartPromoHeaderSection(),
                     ),
                   ),
 
-                  // Sticky / Pinned Popular Categories Section
-                  SliverPersistentHeader(
-                    pinned: true,
-                    delegate: _StickyPopularCategoriesDelegate(),
+                  // Dynamic Category Tab Filtered Feed (visible when non-All tab is active)
+                  const SliverToBoxAdapter(
+                    child: CategoryTabFeedSection(),
                   ),
 
                   // Full-bleed smooth Promo Banner Carousel
                   const SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.only(top: 16),
-                      child: TPromoSlider(),
+                    child: ColoredBox(
+                      color: Colors.white,
+                      child: Padding(
+                        padding: EdgeInsets.only(top: 16),
+                        child: TPromoSlider(),
+                      ),
                     ),
                   ),
 
@@ -284,7 +313,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             // 6. Floating "Back to top" pill button when scrolled down
             Positioned(
-              top: topSafeInset + 144,
+              top: topSafeInset + 16,
               left: 0,
               right: 0,
               child: ValueListenableBuilder<bool>(
@@ -370,67 +399,4 @@ class _BackToTopPill extends StatelessWidget {
       ),
     );
   }
-}
-
-class _StickyPopularCategoriesDelegate extends SliverPersistentHeaderDelegate {
-  @override
-  double get maxExtent => 144.0;
-
-  @override
-  double get minExtent => 136.0;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    final pinProgress = (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0);
-    final bottomRadius = lerpDouble(22.0, 16.0, pinProgress) ?? 18.0;
-    final topPad = lerpDouble(2.0, 6.0, pinProgress) ?? 4.0;
-
-    return SizedBox.expand(
-      child: Container(
-        key: const Key('sticky_popular_categories_header'),
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: AppColors.primary,
-          borderRadius: BorderRadius.vertical(
-            bottom: Radius.circular(bottomRadius),
-          ),
-          boxShadow: [
-            if (pinProgress > 0.05 || overlapsContent)
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.16 * pinProgress + 0.04),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
-              ),
-          ],
-        ),
-        child: Padding(
-          padding: EdgeInsets.only(top: topPad, left: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Popular Categories',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: AppColors.onPrimary,
-                      fontWeight: FontWeight.w700,
-                      fontSize: lerpDouble(15.5, 14.0, pinProgress),
-                    ),
-              ),
-              const SizedBox(height: 6),
-              const THomeCategories(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  bool shouldRebuild(covariant _StickyPopularCategoriesDelegate oldDelegate) =>
-      false;
 }
