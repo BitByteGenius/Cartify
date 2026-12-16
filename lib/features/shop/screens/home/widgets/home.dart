@@ -4,7 +4,6 @@ import 'package:cartify/features/shop/controllers/home_promo_controller.dart';
 import 'package:cartify/features/shop/controllers/product/product_controller.dart';
 import 'package:cartify/features/shop/screens/category_listing/category_product_listing_screen.dart';
 import 'package:cartify/features/shop/screens/home/widgets/bestsellers_section.dart';
-import 'package:cartify/features/shop/screens/home/widgets/category_tab_feed_section.dart';
 import 'package:cartify/features/shop/screens/home/widgets/dynamic_category_tab_bar.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_appbar.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_showcase_data.dart';
@@ -192,11 +191,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       color: Colors.white,
                       child: OjiKartPromoHeaderSection(includeTabBar: false),
                     ),
-                  ),
-
-                  // Dynamic Category Tab Filtered Feed (visible when non-All tab is active)
-                  const SliverToBoxAdapter(
-                    child: CategoryTabFeedSection(),
                   ),
 
                   // Full-bleed smooth Promo Banner Carousel

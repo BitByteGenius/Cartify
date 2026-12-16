@@ -158,13 +158,36 @@ class HomePromoController extends GetxController {
 
   void selectTab(int index) {
     if (index < 0 || index >= tabs.length) return;
-    selectedTabIndex.value = index;
+    final tab = tabs[index];
+    if (tab.isAllTab) {
+      selectedTabIndex.value = index;
+      return;
+    }
+
+    if (tab.targetRoute != null &&
+        tab.targetRoute!.isNotEmpty &&
+        (tab.categoryId == null || tab.categoryId!.isEmpty)) {
+      Get.toNamed(
+        tab.targetRoute!,
+        arguments: {'title': tab.title, 'tabId': tab.id},
+      );
+      return;
+    }
+
+    Get.to(
+      () => CategoryProductListingScreen(
+        categoryId: (tab.categoryId != null && tab.categoryId!.isNotEmpty)
+            ? tab.categoryId!
+            : tab.id,
+        categoryName: tab.title,
+      ),
+    );
   }
 
   void selectTabById(String id) {
     final index = tabs.indexWhere((t) => t.id == id);
     if (index >= 0) {
-      selectedTabIndex.value = index;
+      selectTab(index);
     }
   }
 

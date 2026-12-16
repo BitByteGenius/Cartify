@@ -362,11 +362,10 @@ void main() {
       expect(tabBarRect.top - searchBarBottom, lessThanOrEqualTo(16.0));
       expect(promoHeaderTop, closeTo(tabBarRect.bottom, 0.5));
 
-      // Initially All tab is active -> filtered feed is hidden
+      // Initially All tab is active
       expect(find.byKey(const Key('header_tab_glow_all')), findsOneWidget);
-      expect(find.byKey(const Key('category_tab_feed_cat_bakery')), findsNothing);
 
-      // Scroll tab bar horizontally to reveal Bakery tab, tap it -> active glow moves & filtered Bakery feed appears
+      // Scroll tab bar horizontally to reveal Bakery tab, tap it -> opens CategoryProductListingScreen directly (no inline Home feed)
       await tester.drag(
         find.byKey(const Key('dynamic_tab_bar_scroll')),
         const Offset(-140, 0),
@@ -375,20 +374,15 @@ void main() {
       await tester.tap(find.byKey(const Key('header_tab_cat_bakery')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('header_tab_glow_cat_bakery')), findsOneWidget);
-      expect(find.byKey(const Key('header_tab_glow_all')), findsNothing);
-      expect(find.byKey(const Key('category_tab_feed_cat_bakery')), findsOneWidget);
-      expect(find.text('Artisan Sourdough Loaf'), findsOneWidget);
-
-      // Scroll back and tap All tab -> returns to clean unfiltered view
-      await tester.drag(
-        find.byKey(const Key('dynamic_tab_bar_scroll')),
-        const Offset(300, 0),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('header_tab_all')));
-      await tester.pumpAndSettle();
       expect(find.byKey(const Key('category_tab_feed_cat_bakery')), findsNothing);
+      expect(find.byType(CategoryProductListingScreen), findsOneWidget);
+      expect(find.text('Bakery'), findsWidgets);
+
+      // Navigating back returns to Home with All tab selected
+      Get.back();
+      await tester.pumpAndSettle();
+      expect(find.byType(CategoryProductListingScreen), findsNothing);
+      expect(find.byKey(const Key('header_tab_glow_all')), findsOneWidget);
     });
 
     testWidgets('scrolling pins DynamicCategoryTabBar at top and Popular Cuisines right below it',
