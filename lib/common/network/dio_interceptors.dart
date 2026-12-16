@@ -38,7 +38,7 @@ class DioInterceptors extends Interceptor {
         );
 
         final response = await refreshDio.post(
-          ApiConstants.refresh,
+          ApiConstants.refreshToken,
           data: {"refreshToken": refreshToken},
         );
 
@@ -84,6 +84,7 @@ class DioInterceptors extends Interceptor {
         "newPassword",
         "refreshToken",
         "token",
+        "otp",
       ]) {
         if (safe.containsKey(key)) {
           safe[key] = "[REDACTED]";
@@ -135,7 +136,10 @@ class DioInterceptors extends Interceptor {
     final statusCode = err.response?.statusCode;
     final path = err.requestOptions.path;
     final alreadyRetried = err.requestOptions.extra["_authRetried"] == true;
-    final isAuthMutation = path.contains(ApiConstants.login) ||
+    final isAuthMutation = path.contains(ApiConstants.sendOtp) ||
+        path.contains(ApiConstants.verifyOtp) ||
+        path.contains(ApiConstants.refreshToken) ||
+        path.contains(ApiConstants.login) ||
         path.contains(ApiConstants.register) ||
         path.contains(ApiConstants.refresh) ||
         path.contains(ApiConstants.forgotPassword) ||

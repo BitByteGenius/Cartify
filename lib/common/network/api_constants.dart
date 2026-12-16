@@ -4,12 +4,16 @@ class ApiConstants {
     defaultValue: 'http://localhost:5000/api/',
   );
 
-  // Authentication paths
-  static const String register = "auth/register";
-  static const String login = "auth/login";
+  // Authentication paths (v1 Phone OTP + Legacy Refresh/Logout)
+  static const String sendOtp = "v1/auth/send-otp";
+  static const String verifyOtp = "v1/auth/verify-otp";
+  static const String refreshToken = "v1/auth/refresh-token";
   static const String refresh = "auth/refresh";
   static const String logout = "auth/logout";
   static const String logoutAll = "auth/logout-all";
+  // Legacy paths retained only for backend compatibility if needed
+  static const String register = "auth/register";
+  static const String login = "auth/login";
   static const String verifyEmail = "auth/verify-email";
   static const String verificationStatus = "auth/verification-status";
   static const String resendVerification = "auth/resend-verification";

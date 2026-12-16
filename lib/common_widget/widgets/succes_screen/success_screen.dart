@@ -1,5 +1,5 @@
 import 'package:cartify/common_widget/styles/spacing_styles.dart';
-import 'package:cartify/features/authentication/screens/login/login.dart';
+import 'package:cartify/features/authentication/screens/login/oji_kart_login_screen.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/constants/text_string.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
@@ -45,7 +45,8 @@ class SuccessScreen extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: onPressed ?? () => Get.to(() => const LoginScreen()),
+                  onPressed: onPressed ??
+                      () => Get.to(() => const OjiKartLoginScreen()),
                   child: const Text(TTexts.tcontinue),
                 ),
               ),

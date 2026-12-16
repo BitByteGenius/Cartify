@@ -15,10 +15,6 @@ class TRoutes {
   static const String allProducts = '/all-products';
   static const String userProfile = '/user-profile';
   static const String signIn = '/sign-in';
-  static const String signup = '/sign-up';
-  static const String verifyEmail = '/verify-email';
-  static const String forgetPassword = '/forgot-password';
-  static const String resetPassword = '/reset-password';
+  static const String otpVerification = '/otp-verification';
   static const String onboarding = '/on-boarding';
-
 }

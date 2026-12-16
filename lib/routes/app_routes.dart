@@ -1,8 +1,6 @@
 import 'package:cartify/features/authentication/screens/Onboarding/onboarding.dart';
-import 'package:cartify/features/authentication/screens/login/login.dart';
-import 'package:cartify/features/authentication/screens/password_configuration/forget_password.dart';
-import 'package:cartify/features/authentication/screens/signup/signup.dart';
-import 'package:cartify/features/authentication/screens/signup/verify_email.dart';
+import 'package:cartify/features/authentication/screens/login/oji_kart_login_screen.dart';
+import 'package:cartify/features/authentication/screens/otp/otp_verification_screen.dart';
 import 'package:cartify/features/personalization/screens/address/widgets/address.dart';
 import 'package:cartify/features/personalization/screens/profile/widgets/profile.dart';
 import 'package:cartify/features/personalization/screens/settings/settings.dart';
@@ -39,10 +37,13 @@ class AppRoutes {
     GetPage(name: TRoutes.cart, page: () => const CartScreen()),
     GetPage(name: TRoutes.userProfile, page: () => const ProfileScreen()),
     GetPage(name: TRoutes.userAddress, page: () => const UserAddressScreen()),
-    GetPage(name: TRoutes.signup, page: () => const SignupScreen()),
-    GetPage(name: TRoutes.verifyEmail, page: () => const VerifyEmailScreen()),
-    GetPage(name: TRoutes.signIn, page: () => const LoginScreen()),
-    GetPage(name: TRoutes.forgetPassword, page: () => const ForgetPassword()),
+    GetPage(name: TRoutes.signIn, page: () => const OjiKartLoginScreen()),
+    GetPage(
+      name: TRoutes.otpVerification,
+      page: () => OtpVerificationScreen(
+        phoneNumber: (Get.arguments as String?) ?? '',
+      ),
+    ),
     GetPage(name: TRoutes.onboarding, page: () => const OnboardingScreen()),
   ];
 }

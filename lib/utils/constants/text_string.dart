@@ -37,6 +37,25 @@ class TTexts {
   static const String alreadyHaveAccount = "Already have an account?";
   static const String dontHaveAccount = "Don’t have an account?";
 
+  // Unified Phone Auth & OTP Text
+  static const String skipLogin = "Skip login";
+  static const String logInOrSignUp = "Log In or Sign Up";
+  static const String indiaCountryCode = "+91";
+  static const String enterMobileNumber = "Enter mobile number";
+  static const String invalidIndianMobile =
+      "Enter a valid 10-digit Indian mobile number";
+  static const String byContinuingAgree = "By continuing, you agree to our ";
+  static const String termsOfService = "Terms of service";
+  static const String privacyPolicyLink = "Privacy policy";
+  static const String otpVerificationTitle = "OTP Verification";
+  static const String otpSentMessage = "We have sent a verification code to";
+  static const String editPhoneNumber = "Edit";
+  static const String resendSms = "Resend SMS";
+  static const String resendSmsIn = "Resend SMS in";
+  static const String verifyAndContinue = "Verify & Continue";
+  static const String invalidOtpMessage =
+      "Incorrect verification code. Please try again.";
+
   static const String isAgreeTo = "I agree to";
   static const String privacyPolicy = "Privacy Policy";
   static const String and = "and";

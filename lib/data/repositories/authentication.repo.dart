@@ -1,42 +1,55 @@
+import 'package:cartify/data/repositories/phone_auth_repository.dart';
 import 'package:cartify/data/services/auth_api.dart';
-import 'package:cartify/features/authentication/screens/Onboarding/onboarding.dart';
-import 'package:cartify/features/authentication/screens/login/login.dart';
-import 'package:cartify/features/authentication/screens/signup/verify_email.dart';
+import 'package:cartify/features/authentication/screens/login/oji_kart_login_screen.dart';
 import 'package:cartify/features/personalization/controllers/address_controller.dart';
 import 'package:cartify/features/personalization/controllers/user_controller.dart';
 import 'package:cartify/navigation_menu.dart';
+import 'package:cartify/utils/local_storage/hive_storage.dart';
+import 'package:cartify/utils/local_storage/storage_utility.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
+/// Central authentication & session coordinator for OjiKart.
+///
+/// Swap [MockAuthRepository] for [RemoteAuthRepository] in the constructor
+/// when connecting to live OTP endpoints.
 class AuthenticationRepo extends GetxController {
+  AuthenticationRepo({AuthRepository? phoneAuthRepository})
+      : _phoneAuthRepo = phoneAuthRepository ?? MockAuthRepository();
+
   static AuthenticationRepo get instance => Get.find();
 
-  /// Local Storage
   final GetStorage _storage = GetStorage();
-
-  /// API Service
+  final TLocalStorage _localStorage = TLocalStorage();
   final AuthApi _authApi = AuthApi.instance;
+  final AuthRepository _phoneAuthRepo;
 
   /// Tracks guest browsing state and any deferred checkout action.
   final RxBool isGuest = false.obs;
   VoidCallback? _pendingCheckoutAction;
 
-  /// Returns JWT Token
-  String? get token => _storage.read("TOKEN");
+  /// Returns active JWT access token.
+  String? get token => _storage.read('TOKEN')?.toString();
 
-  /// Returns Current User
+  /// Returns persisted refresh token.
+  String? get refreshToken => _storage.read('REFRESH_TOKEN')?.toString();
+
+  /// Whether the current session was issued by [MockAuthRepository].
+  bool get isMockSession =>
+      _phoneAuthRepo is MockAuthRepository ||
+      (token?.startsWith('ojk_mock_') ?? false);
+
+  /// Returns current authenticated user map if present.
   Map<String, dynamic>? get currentUser {
-    final user = _storage.read("USER");
-
+    final user = _storage.read('USER');
     if (user == null) return null;
-
-    return Map<String, dynamic>.from(user);
+    return Map<String, dynamic>.from(user as Map);
   }
 
   /// Check Login Status
-  bool get isLoggedIn => token != null;
+  bool get isLoggedIn => token != null && token!.isNotEmpty;
 
   @override
   void onReady() {
@@ -45,14 +58,9 @@ class AuthenticationRepo extends GetxController {
     super.onReady();
   }
 
-  /// ============================================================
-  /// SCREEN REDIRECT
-  ///
   /// Runs once when app starts:
-  /// 1. If JWT exists -> Home Dashboard
-  /// 2. First launch -> Onboarding -> Login (with Skip option)
-  /// 3. Returning guest/logged-out -> Login (with Skip option)
-  /// ============================================================
+  /// 1. If JWT exists -> Home Dashboard ([NavigationMenu])
+  /// 2. Otherwise -> Unified Phone Auth ([OjiKartLoginScreen], with Skip option)
   Future<void> screenRedirect() async {
     if (isLoggedIn) {
       isGuest.value = false;
@@ -60,16 +68,8 @@ class AuthenticationRepo extends GetxController {
       return;
     }
 
-    _storage.writeIfNull("IsFirstTime", true);
-
-    final firstTime = _storage.read("IsFirstTime") ?? true;
-
-    if (firstTime) {
-      _storage.write("IsFirstTime", false);
-      Get.offAll(() => const OnboardingScreen());
-    } else {
-      Get.offAll(() => const LoginScreen());
-    }
+    _storage.writeIfNull('IsFirstTime', false);
+    Get.offAll(() => const OjiKartLoginScreen());
   }
 
   /// Allows users to skip login and browse/add to cart as a guest.
@@ -87,239 +87,97 @@ class AuthenticationRepo extends GetxController {
     }
 
     _pendingCheckoutAction = onAuthenticated;
-    Get.to(() => const LoginScreen(isCheckoutGate: true));
+    Get.to(() => const OjiKartLoginScreen(isCheckoutGate: true));
   }
 
-  /// ============================================================
-  /// LOGIN
-  /// ============================================================
-  Future<Map<String, dynamic>> loginWithEmailAndPassword({
-    required String email,
-    required String password,
-  }) async {
-    try {
-      final response = await _authApi.login(
-        email: email.trim(),
-        password: password.trim(),
-      );
-
-      await fetchProfile();
-
-      isGuest.value = false;
-
-      if (Get.isRegistered<UserController>()) {
-        await UserController.instance.fetchUserRecord();
-      }
-      if (Get.isRegistered<AddressController>()) {
-        await AddressController.instance.fetchAddresses();
-      }
-
-      final pendingAction = _pendingCheckoutAction;
-      _pendingCheckoutAction = null;
-
-      Get.offAll(() => const NavigationMenu());
-      if (pendingAction != null) {
-        pendingAction();
-      }
-
-      return Map<String, dynamic>.from(response.data);
-    } catch (e) {
-      rethrow;
-    }
+  /// Sends a 6-digit SMS OTP to an Indian mobile number (`+91`).
+  Future<SendOtpResult> sendPhoneOtp({required String phoneNumber}) {
+    return _phoneAuthRepo.sendOtp(phoneNumber: phoneNumber);
   }
 
-  /// ============================================================
-  /// REGISTER
-  ///
-  /// Creates a new user.
-  ///
-  /// Backend sends verification email.
-  /// ============================================================
-  Future<void> register({
-    required String firstName,
-    required String lastName,
-    required String username,
-    required String email,
-    required String password,
+  /// Verifies the submitted OTP, persists session tokens + user, and routes to Home.
+  Future<AuthSessionResult> verifyPhoneOtpAndSignIn({
     required String phoneNumber,
+    required String otp,
   }) async {
-    try {
-      await _authApi.register(
-        firstName: firstName,
-        lastName: lastName,
-        username: username,
-        email: email.trim(),
-        password: password.trim(),
-        phoneNumber: phoneNumber,
-      );
-
-      Get.to(
-        () => VerifyEmailScreen(
-          email: email,
-        ),
-      );
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  /// ============================================================
-  /// SEND VERIFICATION EMAIL AGAIN
-  ///
-  /// POST /auth/resend-verification
-  /// ============================================================
-  Future<void> resendVerificationEmail(
-    String email,
-  ) async {
-    try {
-      await _authApi.resendVerification(
-        email: email,
-      );
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  /// ============================================================
-  /// VERIFY EMAIL
-  ///
-  /// GET /auth/verify-email?token=
-  ///
-  /// Normally called from deep-link.
-  /// ============================================================
-  Future<void> verifyEmail(
-    String token,
-  ) async {
-    try {
-      await _authApi.verifyEmail(
-        token: token,
-      );
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  /// ============================================================
-  /// FORGOT PASSWORD
-  ///
-  /// Backend emails reset link.
-  /// ============================================================
-  Future<void> forgotPassword(
-    String email,
-  ) async {
-    try {
-      await _authApi.forgotPassword(
-        email: email,
-      );
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  /// ============================================================
-  /// RESET PASSWORD
-  ///
-  /// PATCH /auth/reset-password/:token
-  /// ============================================================
-  Future<void> resetPassword({
-    required String token,
-    required String password,
-  }) async {
-    try {
-      await _authApi.resetPassword(
-        token: token,
-        password: password,
-      );
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  /// ============================================================
-  /// GET PROFILE
-  ///
-  /// Reads latest user from backend and updates local storage.
-  /// ============================================================
-  // Future<Map<String, dynamic>> fetchProfile() async {
-  //   try {
-  //     final response = await _authApi.getProfile();
-
-  //     final user = Map<String, dynamic>.from(response.data["user"]);
-
-  //     _storage.write("USER", user);
-
-  //     return user;
-  //   } catch (e) {
-  //     rethrow;
-  //   }
-  // }
-
-  Future<Map<String, dynamic>> fetchProfile() async {
-  try {
-    final response = await _authApi.getProfile();
-
-    final user = Map<String, dynamic>.from(
-      response.data["data"],
+    final result = await _phoneAuthRepo.verifyOtp(
+      phoneNumber: phoneNumber,
+      otp: otp,
     );
 
-    _storage.write("USER", user);
+    await _persistSession(result);
+    isGuest.value = false;
 
-    return user;
-  } catch (e) {
-    rethrow;
+    if (Get.isRegistered<UserController>()) {
+      UserController.instance.user(result.user);
+      if (!isMockSession) {
+        await UserController.instance.fetchUserRecord();
+      }
+    }
+    if (Get.isRegistered<AddressController>() && !isMockSession) {
+      await AddressController.instance.fetchAddresses();
+    }
+
+    final pendingAction = _pendingCheckoutAction;
+    _pendingCheckoutAction = null;
+
+    Get.offAll(() => const NavigationMenu());
+    if (pendingAction != null) {
+      pendingAction();
+    }
+
+    return result;
   }
-}
 
-  /// ============================================================
-  /// LOGOUT
-  ///
-  /// Clears local storage.
-  ///
-  /// JWT becomes unavailable.
-  /// ============================================================
+  Future<void> _persistSession(AuthSessionResult session) async {
+    final userJson = session.user.toJson();
+    await _storage.write('TOKEN', session.accessToken);
+    if (session.refreshToken.isNotEmpty) {
+      await _storage.write('REFRESH_TOKEN', session.refreshToken);
+    }
+    await _storage.write('USER', userJson);
+    await _localStorage.saveToken(session.accessToken);
+    await _localStorage.setLoggedIn(true);
+    await THiveStorage.saveUserProfile(userJson);
+  }
+
+  /// Reads latest user from backend and updates local storage.
+  Future<Map<String, dynamic>> fetchProfile() async {
+    if (isMockSession && currentUser != null) {
+      return currentUser!;
+    }
+    final response = await _authApi.getProfile();
+    final user = Map<String, dynamic>.from(
+      response.data['data'] as Map,
+    );
+    await _storage.write('USER', user);
+    await THiveStorage.saveUserProfile(user);
+    return user;
+  }
+
+  /// Clears tokens & user session and redirects to [OjiKartLoginScreen].
   Future<void> logout() async {
     try {
-      await _authApi.logout();
-
-      Get.offAll(() => const LoginScreen());
-    } catch (e) {
-      rethrow;
+      if (!isMockSession) {
+        await _authApi.logout();
+      } else {
+        await _phoneAuthRepo.logout();
+      }
+    } finally {
+      await _storage.remove('TOKEN');
+      await _storage.remove('REFRESH_TOKEN');
+      await _storage.remove('USER');
+      await _localStorage.removeToken();
+      await _localStorage.setLoggedIn(false);
+      await THiveStorage.clearUserProfile();
+      isGuest.value = false;
+      _pendingCheckoutAction = null;
+      Get.offAll(() => const OjiKartLoginScreen());
     }
   }
 
-  /// ============================================================
-  /// DELETE ACCOUNT
-  ///
-  /// Call your backend endpoint:
-  ///
-  /// DELETE /users/me
-  ///
-  /// (Implement later)
-  /// ============================================================
+  /// Deletes account session and redirects to phone login.
   Future<void> deleteAccount() async {
-    try {
-      // await UserApi.instance.deleteAccount();
-
-      await logout();
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  /// ============================================================
-  /// REAUTHENTICATE
-  ///
-  /// Firebase required re-authentication before deleting
-  /// an account.
-  ///
-  /// JWT authentication does not require this method.
-  ///
-  /// Keep empty unless your backend introduces it.
-  /// ============================================================
-  Future<void> reAuthenticateWithEmailAndPassword({
-    required String email,
-    required String password,
-  }) async {
-    return;
+    await logout();
   }
 }

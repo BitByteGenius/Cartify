@@ -1,4 +1,4 @@
-import 'package:cartify/features/authentication/screens/login/login.dart';
+import 'package:cartify/features/authentication/screens/login/oji_kart_login_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -29,7 +29,7 @@ class OnBoardingController extends GetxController {
       print(storage.read('IsFirstTime'));
     }
       storage.write('IsFirstTime', false);
-      Get.offAll(() => const LoginScreen());
+      Get.offAll(() => const OjiKartLoginScreen());
     } else {
       int page = currentPageIndex.value + 1;
       pageController.jumpToPage(page);

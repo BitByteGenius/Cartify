@@ -5,7 +5,7 @@ import 'package:cartify/common_widget/widgets/list_tiles/user_profile_tile.dart'
 import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
 import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/data/repositories/authentication.repo.dart';
-import 'package:cartify/features/authentication/screens/login/login.dart';
+import 'package:cartify/features/authentication/screens/login/oji_kart_login_screen.dart';
 import 'package:cartify/features/personalization/screens/address/widgets/address.dart';
 import 'package:cartify/features/personalization/screens/profile/widgets/profile.dart';
 import 'package:cartify/features/shop/screens/Cart/cart.dart';
@@ -157,8 +157,8 @@ class SettingsScreen extends StatelessWidget {
                 return SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () => Get.to(() => const LoginScreen()),
-                    child: const Text('Sign In / Create Account'),
+                    onPressed: () => Get.to(() => const OjiKartLoginScreen()),
+                    child: const Text('Log In or Sign Up'),
                   ),
                 );
               }
@@ -195,9 +195,9 @@ class SettingsScreen extends StatelessWidget {
 
                       await AuthenticationRepo.instance.logout();
 
-                      Get.back(); // remove loader
+                      if (Get.isDialogOpen ?? false) Get.back();
 
-                      Get.offAll(() => const LoginScreen());
+                      Get.offAll(() => const OjiKartLoginScreen());
 
                       Get.snackbar(
                         "Logged out",

@@ -4,7 +4,7 @@ import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/data/repositories/authentication.repo.dart';
 import 'package:cartify/data/repositories/user_repo.dart';
 import 'package:cartify/features/authentication/models/usermodel.dart';
-import 'package:cartify/features/authentication/screens/login/login.dart';
+import 'package:cartify/features/authentication/screens/login/oji_kart_login_screen.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/popups/full_screen_loader.dart';
 import 'package:flutter/material.dart';
@@ -33,10 +33,18 @@ class UserController extends GetxController {
     fetchUserRecord();
   }
 
-  /// Fetch Logged-in User (skipped in guest mode)
+  /// Fetch Logged-in User (skipped in guest mode; uses cached user in mock session)
   Future<void> fetchUserRecord() async {
-    if (!AuthenticationRepo.instance.isLoggedIn) {
+    final authRepo = AuthenticationRepo.instance;
+    if (!authRepo.isLoggedIn) {
       user(UserModel.empty());
+      profileLoading.value = false;
+      return;
+    }
+
+    final cachedUser = authRepo.currentUser;
+    if (authRepo.isMockSession && cachedUser != null) {
+      user(UserModel.fromJson(cachedUser));
       profileLoading.value = false;
       return;
     }
@@ -48,11 +56,15 @@ class UserController extends GetxController {
 
       user(userData);
     } catch (e) {
-      user(UserModel.empty());
-      TLoaders.errorSnackBar(
-        title: "Error",
-        message: e.toString(),
-      );
+      if (cachedUser != null) {
+        user(UserModel.fromJson(cachedUser));
+      } else {
+        user(UserModel.empty());
+        TLoaders.errorSnackBar(
+          title: "Error",
+          message: e.toString(),
+        );
+      }
     } finally {
       profileLoading.value = false;
     }
@@ -102,7 +114,7 @@ class UserController extends GetxController {
 
       TFullScreenLoader.stopLoading();
 
-      Get.offAll(() => const LoginScreen());
+      Get.offAll(() => const OjiKartLoginScreen());
 
       TLoaders.successSnackBar(
         title: "Success",
@@ -118,39 +130,9 @@ class UserController extends GetxController {
     }
   }
 
-  /// Optional Password Confirmation before Delete
+  /// Optional Confirmation before Delete
   Future<void> reAuthenticateEmailAndPasswordUser() async {
-    try {
-      TFullScreenLoader.openLoadingDialog("Processing...");
-
-      final isConnected =
-          await NetworkManager.instance.isConnected();
-
-      if (!isConnected) {
-        TFullScreenLoader.stopLoading();
-        return;
-      }
-
-      if (!reAuthFormKey.currentState!.validate()) {
-        TFullScreenLoader.stopLoading();
-        return;
-      }
-
-      await AuthenticationRepo.instance
-          .reAuthenticateWithEmailAndPassword(
-        email: verifyEmail.text.trim(),
-        password: verifyPassword.text.trim(),
-      );
-
-      await deleteUserAccount();
-    } catch (e) {
-      TFullScreenLoader.stopLoading();
-
-      TLoaders.errorSnackBar(
-        title: "Oh Snap!",
-        message: e.toString(),
-      );
-    }
+    await deleteUserAccount();
   }
 
   /// Upload Profile Picture

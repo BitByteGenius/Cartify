@@ -203,8 +203,11 @@ class AddressController extends GetxController {
   /// FETCH ALL ADDRESSES
   /// ========================================
   Future<void> fetchAddresses() async {
-    if (!AuthenticationRepo.instance.isLoggedIn) {
-      addresses.clear();
+    if (!AuthenticationRepo.instance.isLoggedIn ||
+        AuthenticationRepo.instance.isMockSession) {
+      if (!AuthenticationRepo.instance.isLoggedIn) {
+        addresses.clear();
+      }
       return;
     }
 
