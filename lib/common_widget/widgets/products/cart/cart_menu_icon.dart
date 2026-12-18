@@ -17,6 +17,9 @@ class TCartCounterIcon extends StatelessWidget {
     this.iconColor,
     this.counterBgColor,
     this.counterTextColor,
+    this.backgroundColor,
+    this.borderColor,
+    this.badgeBorderColor,
     this.circularWrapper = false,
     this.circleDiameter = 38.0,
     this.iconSize,
@@ -26,6 +29,9 @@ class TCartCounterIcon extends StatelessWidget {
   final Color? iconColor;
   final Color? counterBgColor;
   final Color? counterTextColor;
+  final Color? backgroundColor;
+  final Color? borderColor;
+  final Color? badgeBorderColor;
   final bool circularWrapper;
   final double circleDiameter;
   final double? iconSize;
@@ -40,12 +46,22 @@ class TCartCounterIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final dark = THelperFunction.isDarkMode(context);
     final cartController = Get.isRegistered<CartController>()
         ? CartController.instance
         : Get.put(CartController());
-    final resolvedIconColor =
-        iconColor ?? (dark ? AppColors.darkHeading : AppColors.heading);
+    final resolvedBg = backgroundColor ??
+        (dark
+            ? theme.colorScheme.surface.withValues(alpha: 0.92)
+            : theme.colorScheme.surface.withValues(alpha: 0.94));
+    final resolvedBorder = borderColor ??
+        (dark ? AppColors.darkBorder : AppColors.border);
+    final resolvedIconColor = iconColor ??
+        (circularWrapper
+            ? (dark ? AppColors.darkHeading : AppColors.heading)
+            : (dark ? AppColors.darkHeading : AppColors.heading));
+    final resolvedBadgeBorder = badgeBorderColor ?? resolvedBg;
     final cartLabel = AppConfigController.orRegister.config.value.cartTitle;
     final tooltipText = cartLabel.isNotEmpty ? cartLabel : 'Cart';
     final resolvedIconSize = iconSize ?? (circularWrapper ? 19.0 : 22.0);
@@ -58,13 +74,13 @@ class TCartCounterIcon extends StatelessWidget {
       return RepaintBoundary(
         child: Container(
           key: const Key('cart_bag_badge'),
-          constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+          constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
           padding: const EdgeInsets.symmetric(horizontal: 4),
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(100),
             border: circularWrapper
-                ? Border.all(color: Colors.white, width: 1.2)
+                ? Border.all(color: resolvedBadgeBorder, width: 1.2)
                 : null,
           ),
           alignment: Alignment.center,
@@ -76,6 +92,7 @@ class TCartCounterIcon extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     fontSize: 9.5,
                     height: 1.0,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 )
               : RollUpCounterText(
@@ -85,6 +102,7 @@ class TCartCounterIcon extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     fontSize: 10,
                     height: 1.0,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
         ),
@@ -110,11 +128,11 @@ class TCartCounterIcon extends StatelessWidget {
                       width: circleDiameter,
                       height: circleDiameter,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: resolvedBg,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: const Color(0xFFE5E7EB),
-                          width: 1,
+                          color: resolvedBorder,
+                          width: 0.9,
                         ),
                         boxShadow: const [
                           BoxShadow(
@@ -132,7 +150,7 @@ class TCartCounterIcon extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Positioned(right: -3, top: -3, child: badge),
+                    Positioned(right: -1, top: -1, child: badge),
                   ],
                 ),
               ),

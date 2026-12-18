@@ -43,12 +43,34 @@ class CartController extends GetxController {
     return total;
   }
 
+  int quantityForVariant(String productId, String variationId) {
+    var total = 0;
+    for (final item in cartItems) {
+      if (item.productId == productId &&
+          (item.variationId ?? '') == variationId) {
+        total += item.quantity;
+      }
+    }
+    return total;
+  }
+
   void incrementProductQuantity(ProductModel product) {
     addToCart(product, quantity: 1, showToast: false);
   }
 
   void decrementProductQuantity(String productId) {
     final index = cartItems.indexWhere((item) => item.productId == productId);
+    if (index >= 0) {
+      updateItemQuantity(index, -1);
+    }
+  }
+
+  void decrementVariantQuantity(String productId, String variationId) {
+    final index = cartItems.indexWhere(
+      (item) =>
+          item.productId == productId &&
+          (item.variationId ?? '') == variationId,
+    );
     if (index >= 0) {
       updateItemQuantity(index, -1);
     }

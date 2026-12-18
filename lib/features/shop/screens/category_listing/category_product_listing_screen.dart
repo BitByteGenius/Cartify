@@ -254,6 +254,8 @@ class _CategoryProductListingScreenState
           const TCartCounterIcon(
             key: Key('category_listing_cart_btn'),
             circularWrapper: true,
+            backgroundColor: Colors.white,
+            borderColor: Color(0xFFE5E7EB),
             iconColor: _titleColor,
             counterBgColor: _green,
           ),

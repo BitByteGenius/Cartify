@@ -41,7 +41,14 @@ class ApiConstants {
   static String categoryFilters(String id) => "v1/categories/$id/filters";
   static const String products = "products";
   static String productById(String id) => "products/$id";
+  static String productDetails(String id) => "v1/products/$id";
+  static String productRecommendations(String id) =>
+      "v1/products/$id/recommendations";
   static String productReviews(String id) => "v1/products/$id/reviews";
+  static String productNotifyMe(String id) => "v1/products/$id/notify-me";
+  static String reviewHelpful(String reviewId) =>
+      "v1/reviews/$reviewId/helpful";
+  static const String wishlistToggle = "v1/wishlist/toggle";
   static const String brands = "brands";
   static const String cartSync = "v1/cart/sync";
   static const String coupons = "coupons";

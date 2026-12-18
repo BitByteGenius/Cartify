@@ -555,7 +555,7 @@ class CategoryProductItem {
         isFeatured: true,
       ),
       description: description ??
-          '$title ($effectiveWeight) by $brandName. Hygienically packed & delivered in $deliveryMinutes mins via OjiKart Express.',
+          '$title ($effectiveWeight) by $brandName. Quality-checked & hygienically packed.',
     );
   }
 
