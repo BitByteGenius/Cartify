@@ -253,12 +253,12 @@ void main() {
       expect(find.byKey(const Key('pdp_bottom_counter')), findsOneWidget);
       expect(find.byType(RollUpCounterText), findsWidgets);
       expect(find.byKey(const Key('pdp_view_cart_pill')), findsOneWidget);
-      expect(CartController.instance.totalCartItems.value, greaterThanOrEqualTo(1));
+      expect(CartController.instance.totalCartItems, greaterThanOrEqualTo(1));
 
       // Increment variant counter inside bottom bar
       await tester.tap(find.byKey(const Key('pdp_bottom_inc_btn')));
       await tester.pumpAndSettle();
-      expect(CartController.instance.totalCartItems.value, greaterThanOrEqualTo(2));
+      expect(CartController.instance.totalCartItems, greaterThanOrEqualTo(2));
 
       // Switch to piece mode -> selects 6 pcs Gift Box (OOS) -> renders Notify Me & See Similar
       final pieceToggle = find.byKey(const Key('pdp_unit_mode_piece'));

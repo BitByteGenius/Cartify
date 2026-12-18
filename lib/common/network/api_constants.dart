@@ -50,6 +50,9 @@ class ApiConstants {
       "v1/reviews/$reviewId/helpful";
   static const String wishlistToggle = "v1/wishlist/toggle";
   static const String brands = "brands";
+  static String brandStorefront(String id) => "v1/brands/$id/storefront";
+  static String brandProducts(String id) => "v1/brands/$id/products";
+  static String brandFollowToggle(String id) => "v1/brands/$id/follow";
   static const String cartSync = "v1/cart/sync";
   static const String coupons = "coupons";
   static const String orders = "orders";

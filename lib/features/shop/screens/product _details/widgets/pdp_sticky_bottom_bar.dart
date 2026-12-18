@@ -176,7 +176,7 @@ class PdpStickyBottomBar extends StatelessWidget {
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 180),
                   child: Column(
-                    key: ValueKey('${variantId}_${sellingPrice}_${variantLabel}'),
+                    key: ValueKey('${variantId}_${sellingPrice}_$variantLabel'),
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

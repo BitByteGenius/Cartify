@@ -367,7 +367,7 @@ class RemoteProductDetailRepository implements ProductDetailRepository {
       path: ApiConstants.productReviews(productId),
       queryParameters: {
         'filter': filter,
-        if (rating != null) 'rating': rating,
+        'rating': ?rating,
         'sort': sort,
         'page': page,
       },

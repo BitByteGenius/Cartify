@@ -11,17 +11,20 @@ class FiltersSortBottomSheet extends StatefulWidget {
     required this.initialState,
     required this.metadata,
     this.initialTab = FilterCategoryTab.sortBy,
+    this.brandMode = false,
   });
 
   final FilterState initialState;
   final CategoryFiltersMetadata metadata;
   final FilterCategoryTab initialTab;
+  final bool brandMode;
 
   static Future<FilterState?> show(
     BuildContext context, {
     required FilterState initialState,
     required CategoryFiltersMetadata metadata,
     FilterCategoryTab initialTab = FilterCategoryTab.sortBy,
+    bool brandMode = false,
   }) {
     return showModalBottomSheet<FilterState>(
       context: context,
@@ -32,6 +35,7 @@ class FiltersSortBottomSheet extends StatefulWidget {
         initialState: initialState,
         metadata: metadata,
         initialTab: initialTab,
+        brandMode: brandMode,
       ),
     );
   }
@@ -54,7 +58,9 @@ class _FiltersSortBottomSheetState extends State<FiltersSortBottomSheet> {
   @override
   void initState() {
     super.initState();
-    _activeTab = widget.initialTab;
+    _activeTab = (widget.brandMode && widget.initialTab == FilterCategoryTab.brand)
+        ? FilterCategoryTab.sortBy
+        : widget.initialTab;
     _draftState = widget.initialState;
   }
 
@@ -247,7 +253,9 @@ class _FiltersSortBottomSheetState extends State<FiltersSortBottomSheet> {
                           child: Column(
                             children: [
                               for (final tab in widget.metadata.availableTabs)
-                                _buildLeftFilterTab(tab),
+                                if (!widget.brandMode ||
+                                    tab != FilterCategoryTab.brand)
+                                  _buildLeftFilterTab(tab),
                             ],
                           ),
                         ),
