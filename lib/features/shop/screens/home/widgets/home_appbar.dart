@@ -1,4 +1,5 @@
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/location_controller.dart';
 import 'package:cartify/features/shop/screens/home/widgets/location_picker_sheet.dart';
 import 'package:flutter/material.dart';
@@ -23,6 +24,10 @@ class THomeAppBar extends StatelessWidget {
 
   void _showNotificationsSheet(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final config = AppConfigController.orRegister.config.value;
+    final title = config.notificationsTitle;
+    final notifications = config.notifications;
+
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
@@ -56,7 +61,7 @@ class THomeAppBar extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   Text(
-                    'Notifications',
+                    title,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -64,51 +69,61 @@ class THomeAppBar extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? AppColors.darkSurfaceVariant
-                      : AppColors.surfaceVariant,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
+              if (notifications.isEmpty)
+                Text(
+                  config.emptyNotificationsText,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                )
+              else
+                for (final item in notifications)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.14),
-                        shape: BoxShape.circle,
+                        color: isDark
+                            ? AppColors.darkSurfaceVariant
+                            : AppColors.surfaceVariant,
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(
-                        Icons.local_offer_rounded,
-                        color: AppColors.primary,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Row(
                         children: [
-                          Text(
-                            'Fresh Harvest Deals Ready',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w700),
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withValues(alpha: 0.14),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              item.icon,
+                              color: AppColors.primary,
+                              size: 20,
+                            ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Express delivery is active in your area. Browse fresh organic staples now.',
-                            style: Theme.of(context).textTheme.bodySmall,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.title,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleSmall
+                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  item.message,
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  ],
-                ),
-              ),
+                  ),
             ],
           ),
         ),

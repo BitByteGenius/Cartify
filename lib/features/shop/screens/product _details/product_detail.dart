@@ -1,5 +1,6 @@
 import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
 import 'package:cartify/data/repositories/authentication.repo.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/features/shop/screens/checkout/checkout.dart';
@@ -23,6 +24,7 @@ class ProductDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cfg = AppConfigController.orRegister.config.value;
     final isVariableProduct =
         product.productType == ProductType.variable.toString() ||
         product.productType == ProductType.variable.name;
@@ -69,28 +71,30 @@ class ProductDetailScreen extends StatelessWidget {
                           () => Get.to(() => const CheckoutScreen()),
                         );
                       },
-                      child: const Text('Checkout'),
+                      child: Text(cfg.checkoutLabel),
                     ),
                   ),
                   const SizedBox(height: TSizes.spaceBtwSections),
 
                   //--Description
-                  const TSectionHeading(
-                    title: 'Description',
+                  TSectionHeading(
+                    title: cfg.descriptionTitle,
                     showActionButton: false,
                   ),
                   const SizedBox(height: TSizes.spaceBtwItems),
                   ReadMoreText(
-                    product.description ?? '',
+                    (product.description ?? '').isNotEmpty
+                        ? product.description!
+                        : cfg.defaultProductFallbackDescription,
                     trimLines: 2,
                     trimCollapsedText: 'Show more',
                     trimMode: TrimMode.Line,
                     trimExpandedText: 'Less',
-                    moreStyle: TextStyle(
+                    moreStyle: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
                     ),
-                    lessStyle: TextStyle(
+                    lessStyle: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
                     ),
@@ -102,13 +106,14 @@ class ProductDetailScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const TSectionHeading(
-                        title: 'Reviews (199)',
+                      TSectionHeading(
+                        title: cfg.reviewsTitle,
                         showActionButton: false,
                       ),
                       IconButton(
-                        onPressed: () =>
-                            Get.to(() => const ProductReviewsScreen()),
+                        onPressed: () => Get.to(
+                          () => ProductReviewsScreen(productId: product.id),
+                        ),
                         icon: const Icon(Iconsax.arrow_right_3),
                       ),
                     ],

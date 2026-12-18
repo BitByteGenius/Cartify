@@ -173,4 +173,11 @@ class UserController extends GetxController {
       imageUploading.value = false;
     }
   }
+
+  @override
+  void onClose() {
+    verifyEmail.dispose();
+    verifyPassword.dispose();
+    super.onClose();
+  }
 }

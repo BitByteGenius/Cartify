@@ -1,19 +1,23 @@
 import 'dart:ui' show lerpDouble;
+import 'package:cartify/features/shop/controllers/home_feed_controller.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_showcase_data.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 /// Horizontal "Popular Cuisines" circular top-down plate carousel.
 /// Supports smooth collapse (`compactProgress` 0→1) when pinned in a double sticky header.
 class PopularCuisinesSection extends StatelessWidget {
   const PopularCuisinesSection({
     super.key,
-    this.items = HomeShowcaseData.popularCuisines,
+    this.title,
+    this.items,
     this.padding = const EdgeInsets.only(top: 22, bottom: 4),
     this.titleSpacing = 14.0,
     this.compactProgress = 0.0,
   });
 
-  final List<PopularCuisineItem> items;
+  final String? title;
+  final List<PopularCuisineItem>? items;
   final EdgeInsetsGeometry padding;
   final double titleSpacing;
   final double compactProgress;
@@ -23,6 +27,37 @@ class PopularCuisinesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (items != null) {
+      final resolvedTitle = title ??
+          (Get.isRegistered<HomeFeedController>()
+              ? HomeFeedController.instance.feed.value.popularCuisinesTitle
+              : '');
+      return _buildContent(
+        resolvedTitle,
+        items!,
+      );
+    }
+
+    final feedCtrl = Get.isRegistered<HomeFeedController>()
+        ? HomeFeedController.instance
+        : Get.put(HomeFeedController());
+
+    return Obx(() {
+      final feed = feedCtrl.feed.value;
+      return _buildContent(
+        title ?? feed.popularCuisinesTitle,
+        feed.popularCuisines,
+      );
+    });
+  }
+
+  Widget _buildContent(
+    String sectionTitle,
+    List<PopularCuisineItem> resolvedItems,
+  ) {
+    if (resolvedItems.isEmpty) {
+      return const SizedBox.shrink();
+    }
     final t = compactProgress.clamp(0.0, 1.0);
     final titleOpacity = (1.0 - t * 1.8).clamp(0.0, 1.0);
     final titleBlockHeight =
@@ -52,9 +87,9 @@ class PopularCuisinesSection extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text(
-                            'Popular Cuisines',
-                            style: TextStyle(
+                          Text(
+                            sectionTitle,
+                            style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
                               color: _titleColor,
@@ -78,10 +113,10 @@ class PopularCuisinesSection extends StatelessWidget {
                 parent: AlwaysScrollableScrollPhysics(),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: items.length,
+              itemCount: resolvedItems.length,
               separatorBuilder: (_, _) => const SizedBox(width: 16),
               itemBuilder: (context, index) {
-                final item = items[index];
+                final item = resolvedItems[index];
                 return _CuisinePlateItem(
                   item: item,
                   plateSize: plateSize,

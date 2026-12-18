@@ -1,12 +1,16 @@
+import 'dart:io' show Platform;
 import 'dart:ui' show lerpDouble;
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cartify/common_widget/widgets/shimmers/shimmer_effect.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/category_controller.dart';
+import 'package:cartify/features/shop/controllers/home_feed_controller.dart';
 import 'package:cartify/features/shop/controllers/home_promo_controller.dart';
 import 'package:cartify/features/shop/controllers/product/product_controller.dart';
 import 'package:cartify/features/shop/screens/category_listing/category_product_listing_screen.dart';
 import 'package:cartify/features/shop/screens/home/widgets/bestsellers_section.dart';
 import 'package:cartify/features/shop/screens/home/widgets/dynamic_category_tab_bar.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_appbar.dart';
-import 'package:cartify/features/shop/screens/home/widgets/home_showcase_data.dart';
 import 'package:cartify/features/shop/screens/home/widgets/ojikart_promo_header_section.dart';
 import 'package:cartify/features/shop/screens/home/widgets/pastel_stores_grid_section.dart';
 import 'package:cartify/features/shop/screens/home/widgets/popular_cuisines_section.dart';
@@ -16,6 +20,7 @@ import 'package:cartify/features/shop/screens/home/widgets/search_overlay_sheet.
 import 'package:cartify/features/shop/screens/home/widgets/standard_category_grid_section.dart';
 import 'package:cartify/features/shop/screens/home/widgets/trending_dishes_section.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/product_preview_popup.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -36,10 +41,25 @@ class _HomeScreenState extends State<HomeScreen> {
   final ValueNotifier<double> _topOverscroll = ValueNotifier<double>(0.0);
   final ValueNotifier<bool> _showBackToTop = ValueNotifier<bool>(false);
 
+  bool _precachedHeroImages = false;
+
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_handleScrollOffset);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _precacheAboveFoldImages());
+  }
+
+  void _precacheAboveFoldImages() {
+    if (!mounted || _precachedHeroImages) return;
+    if (!kIsWeb && Platform.environment.containsKey('FLUTTER_TEST')) return;
+    _precachedHeroImages = true;
+    if (!Get.isRegistered<HomePromoController>()) return;
+    for (final banner in HomePromoController.instance.bentoBanners) {
+      if (banner.imageUrl.startsWith('http')) {
+        precacheImage(CachedNetworkImageProvider(banner.imageUrl), context);
+      }
+    }
   }
 
   void _handleScrollOffset() {
@@ -75,6 +95,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!Get.isRegistered<AppConfigController>()) {
+      Get.put(AppConfigController());
+    }
     if (!Get.isRegistered<ProductController>()) {
       Get.put(ProductController());
     }
@@ -84,7 +107,12 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!Get.isRegistered<HomePromoController>()) {
       Get.put(HomePromoController());
     }
+    if (!Get.isRegistered<HomeFeedController>()) {
+      Get.put(HomeFeedController());
+    }
+    final appConfigController = AppConfigController.instance;
     final promoController = HomePromoController.instance;
+    final feedController = HomeFeedController.instance;
     final topSafeInset = MediaQuery.of(context).padding.top;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -141,37 +169,42 @@ class _HomeScreenState extends State<HomeScreen> {
                               badgeBorderColor: hero.containerGradientStart,
                             ),
                             const SizedBox(height: 10),
-                            TRotatingSearchBar(
-                            onTap: () => SearchOverlaySheet.show(
-                              context,
-                              onProductTap: (product) =>
-                                  ProductPreviewPopup.show(
-                                context,
-                                product: product,
-                              ),
-                              onCategoryTap: (category) => Get.to(
-                                () => CategoryProductListingScreen(
-                                  categoryId: category.id,
-                                  categoryName: category.name,
+                            Obx(() {
+                              final cfg = appConfigController.config.value;
+                              return TRotatingSearchBar(
+                                prefixText: cfg.searchPrefix,
+                                categories: cfg.rotatingSearchHints,
+                                onTap: () => SearchOverlaySheet.show(
+                                  context,
+                                  onProductTap: (product) =>
+                                      ProductPreviewPopup.show(
+                                    context,
+                                    product: product,
+                                  ),
+                                  onCategoryTap: (category) => Get.to(
+                                    () => CategoryProductListingScreen(
+                                      categoryId: category.id,
+                                      categoryName: category.name,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                            onVoiceTap: () => SearchOverlaySheet.show(
-                              context,
-                              startVoiceImmediately: true,
-                              onProductTap: (product) =>
-                                  ProductPreviewPopup.show(
-                                context,
-                                product: product,
-                              ),
-                              onCategoryTap: (category) => Get.to(
-                                () => CategoryProductListingScreen(
-                                  categoryId: category.id,
-                                  categoryName: category.name,
+                                onVoiceTap: () => SearchOverlaySheet.show(
+                                  context,
+                                  startVoiceImmediately: true,
+                                  onProductTap: (product) =>
+                                      ProductPreviewPopup.show(
+                                    context,
+                                    product: product,
+                                  ),
+                                  onCategoryTap: (category) => Get.to(
+                                    () => CategoryProductListingScreen(
+                                      categoryId: category.id,
+                                      categoryName: category.name,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                          ),
+                              );
+                            }),
                         ],
                       ),
                     );
@@ -226,79 +259,70 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
 
-                  // 2. Standard 4-Column Category Grids
-                  const SliverToBoxAdapter(
-                    child: ColoredBox(
-                      color: Colors.white,
-                      child: StandardCategoryGridSection(
-                        title: 'Grocery & Kitchen',
-                        items: HomeShowcaseData.groceryKitchenItems,
-                      ),
-                    ),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: ColoredBox(
-                      color: Colors.white,
-                      child: StandardCategoryGridSection(
-                        title: 'Snacks & Drinks',
-                        items: HomeShowcaseData.snacksDrinksItems,
-                      ),
-                    ),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: ColoredBox(
-                      color: Colors.white,
-                      child: StandardCategoryGridSection(
-                        title: 'Beauty & Personal Care',
-                        items: HomeShowcaseData.beautyPersonalCareItems,
-                      ),
-                    ),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: ColoredBox(
-                      color: Colors.white,
-                      child: StandardCategoryGridSection(
-                        title: 'Household Essentials',
-                        items: HomeShowcaseData.householdEssentialsItems,
-                      ),
-                    ),
-                  ),
-
-                  // 3. Pastel Portrait Store Cards
-                  const SliverToBoxAdapter(
-                    child: ColoredBox(
-                      color: Colors.white,
-                      child: PastelStoresGridSection(
-                        title: 'Stores in spotlight',
-                        items: HomeShowcaseData.storesInSpotlight,
-                      ),
-                    ),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: ColoredBox(
-                      color: Colors.white,
-                      child: PastelStoresGridSection(
-                        title: 'Picks for your lifestyle',
-                        items: HomeShowcaseData.lifestylePicks,
-                      ),
-                    ),
-                  ),
-
-                  // // 4. Popular Cuisines (Horizontal Plate Carousel)
-                  // const SliverToBoxAdapter(
-                  //   child: ColoredBox(
-                  //     color: Colors.white,
-                  //     child: PopularCuisinesSection(),
-                  //   ),
-                  // ),
-
-                  // // 5. Trending dishes near you (Horizontal Product Carousel)
-                  // const SliverToBoxAdapter(
-                  //   child: ColoredBox(
-                  //     color: Colors.white,
-                  //     child: TrendingDishesSection(),
-                  //   ),
-                  // ),
+                  // 2 & 3. Dynamic API-Driven Category & Storefront Sections (lazy SliverList)
+                  Obx(() {
+                    final feed = feedController.feed.value;
+                    if (feedController.isLoading.value &&
+                        feed.isCompletelyEmpty) {
+                      return const SliverToBoxAdapter(
+                        child: ColoredBox(
+                          color: Colors.white,
+                          child: _HomeFeedSkeleton(),
+                        ),
+                      );
+                    }
+                    if (feedController.hasError.value &&
+                        feed.isCompletelyEmpty) {
+                      return SliverToBoxAdapter(
+                        child: ColoredBox(
+                          color: Colors.white,
+                          child: _HomeFeedErrorCard(
+                            message: feedController.errorMessage.value,
+                            onRetry: feedController.retry,
+                          ),
+                        ),
+                      );
+                    }
+                    if (feed.isCompletelyEmpty) {
+                      return SliverToBoxAdapter(
+                        child: ColoredBox(
+                          color: Colors.white,
+                          child: _HomeFeedEmptyCard(
+                            onRefresh: feedController.retry,
+                          ),
+                        ),
+                      );
+                    }
+                    final catCount = feed.categoryGridGroups.length;
+                    final storeCount = feed.storeGridGroups.length;
+                    return SliverList.builder(
+                      itemCount: catCount + storeCount,
+                      itemBuilder: (context, index) {
+                        if (index < catCount) {
+                          final group = feed.categoryGridGroups[index];
+                          return ColoredBox(
+                            color: Colors.white,
+                            child: RepaintBoundary(
+                              child: StandardCategoryGridSection(
+                                title: group.title,
+                                items: group.items,
+                              ),
+                            ),
+                          );
+                        }
+                        final group = feed.storeGridGroups[index - catCount];
+                        return ColoredBox(
+                          color: Colors.white,
+                          child: RepaintBoundary(
+                            child: PastelStoresGridSection(
+                              title: group.title,
+                              items: group.items,
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  }),
 
                   // Bottom breathing space above navigation bar
                   const SliverToBoxAdapter(
@@ -384,14 +408,16 @@ class _BackToTopPill extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 7),
-            const Text(
-              'Back to top',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.1,
-                height: 1.1,
+            Obx(
+              () => Text(
+                AppConfigController.orRegister.config.value.backToTopLabel,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.1,
+                  height: 1.1,
+                ),
               ),
             ),
           ],
@@ -509,4 +535,123 @@ class _StickyPopularCuisinesDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(covariant _StickyPopularCuisinesDelegate oldDelegate) =>
       false;
+}
+
+class _HomeFeedSkeleton extends StatelessWidget {
+  const _HomeFeedSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      key: const Key('home_feed_loading_skeleton'),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const TShimmerEffect(width: 150, height: 22, radius: 8),
+          const SizedBox(height: 14),
+          Row(
+            children: const [
+              Expanded(child: TShimmerEffect(width: double.infinity, height: 96, radius: 14)),
+              SizedBox(width: 10),
+              Expanded(child: TShimmerEffect(width: double.infinity, height: 96, radius: 14)),
+              SizedBox(width: 10),
+              Expanded(child: TShimmerEffect(width: double.infinity, height: 96, radius: 14)),
+              SizedBox(width: 10),
+              Expanded(child: TShimmerEffect(width: double.infinity, height: 96, radius: 14)),
+            ],
+          ),
+          const SizedBox(height: 22),
+          const TShimmerEffect(width: 170, height: 22, radius: 8),
+          const SizedBox(height: 14),
+          Row(
+            children: const [
+              Expanded(child: TShimmerEffect(width: double.infinity, height: 112, radius: 14)),
+              SizedBox(width: 10),
+              Expanded(child: TShimmerEffect(width: double.infinity, height: 112, radius: 14)),
+              SizedBox(width: 10),
+              Expanded(child: TShimmerEffect(width: double.infinity, height: 112, radius: 14)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HomeFeedErrorCard extends StatelessWidget {
+  const _HomeFeedErrorCard({
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final cfg = AppConfigController.orRegister.config.value;
+    return Padding(
+      key: const Key('home_feed_error_state'),
+      padding: const EdgeInsets.all(20),
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFEF2F2),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFFECACA)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.wifi_off_rounded, size: 32, color: Color(0xFFDC2626)),
+            const SizedBox(height: 8),
+            Text(
+              message.isNotEmpty ? message : cfg.errorGenericSubtitle,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(cfg.retryLabel),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HomeFeedEmptyCard extends StatelessWidget {
+  const _HomeFeedEmptyCard({required this.onRefresh});
+
+  final VoidCallback onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final cfg = AppConfigController.orRegister.config.value;
+    return Padding(
+      key: const Key('home_feed_empty_state'),
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.storefront_outlined, size: 40, color: Color(0xFF9CA3AF)),
+          const SizedBox(height: 8),
+          Text(
+            cfg.emptyStorefrontTitle,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: onRefresh,
+            child: Text(cfg.refreshLabel),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -4,6 +4,7 @@ import 'package:cartify/common_widget/widgets/animations/wavy_success_badge.dart
 import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
 import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/data/repositories/authentication.repo.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/controllers/product/product_controller.dart';
 import 'package:cartify/features/shop/controllers/wishlist_controller.dart';
@@ -49,7 +50,7 @@ class _ExpandableProductDetailModalState
     extends State<ExpandableProductDetailModal> {
   final DraggableScrollableController _sheetController =
       DraggableScrollableController();
-  double _currentExtent = 0.84;
+  final ValueNotifier<double> _currentExtent = ValueNotifier<double>(0.84);
   bool _autoExpanding = false;
   int _quantity = 1;
 
@@ -62,13 +63,15 @@ class _ExpandableProductDetailModalState
   void _onSheetChanged() {
     if (!mounted || !_sheetController.isAttached) return;
     final next = _sheetController.size;
-    if ((next - _currentExtent).abs() > 0.002) {
-      setState(() => _currentExtent = next);
+    if ((next - _currentExtent.value).abs() > 0.002) {
+      _currentExtent.value = next;
     }
   }
 
   Future<void> _expandToFullScreen() async {
-    if (_autoExpanding || _currentExtent >= 0.985 || !_sheetController.isAttached) {
+    if (_autoExpanding ||
+        _currentExtent.value >= 0.985 ||
+        !_sheetController.isAttached) {
       return;
     }
     _autoExpanding = true;
@@ -87,6 +90,7 @@ class _ExpandableProductDetailModalState
   void dispose() {
     _sheetController.removeListener(_onSheetChanged);
     _sheetController.dispose();
+    _currentExtent.dispose();
     super.dispose();
   }
 
@@ -95,9 +99,7 @@ class _ExpandableProductDetailModalState
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surface = isDark ? AppColors.darkSurface : AppColors.surface;
     final topSafePadding = MediaQuery.of(context).padding.top;
-    final expandT = ((_currentExtent - 0.84) / (1.0 - 0.84)).clamp(0.0, 1.0);
-    final horizontalMargin = 6.0 * (1.0 - expandT);
-    final topRadius = 24.0 * (1.0 - expandT);
+    final cfg = AppConfigController.orRegister.config.value;
 
     final product = widget.product;
     final isVariableProduct =
@@ -128,200 +130,216 @@ class _ExpandableProductDetailModalState
       snap: true,
       snapSizes: const [0.84, 1.0],
       builder: (sheetContext, scrollController) {
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: horizontalMargin),
-          child: Container(
-            key: const Key('expandable_product_modal_container'),
-            decoration: BoxDecoration(
-              color: surface,
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(topRadius),
+        final scrollableBody = Expanded(
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (notification) {
+              if (notification is ScrollUpdateNotification &&
+                  notification.metrics.pixels > 16 &&
+                  _currentExtent.value < 0.985) {
+                _expandToFullScreen();
+              }
+              return false;
+            },
+            child: ListView(
+              controller: scrollController,
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
               ),
-              boxShadow: [
-                if (expandT < 0.99)
-                  const BoxShadow(
-                    color: Color(0x300F172A),
-                    blurRadius: 24,
-                    offset: Offset(0, -6),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              children: [
+                Container(
+                  height: 240,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? AppColors.darkSurfaceVariant
+                        : AppColors.surfaceVariant,
+                    borderRadius: BorderRadius.circular(20),
                   ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(topRadius),
-              ),
-              child: Column(
-                children: [
-                  SizedBox(height: topSafePadding * expandT),
-                  // Header row: drag handle / full-screen transition bar
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-                    child: Row(
-                      children: [
-                        if (expandT > 0.75)
-                          IconButton(
-                            key: const Key('modal_fullscreen_back_btn'),
-                            onPressed: () => Navigator.of(context).pop(),
-                            icon: const Icon(Iconsax.arrow_left),
+                  child: Center(
+                    child: isNetworkImage
+                        ? CachedNetworkImage(
+                            imageUrl: image,
+                            fit: BoxFit.contain,
+                            memCacheWidth: (MediaQuery.sizeOf(context).width *
+                                    MediaQuery.devicePixelRatioOf(context))
+                                .round(),
+                            errorWidget: (_, _, _) => const Icon(
+                              Iconsax.box,
+                              size: 64,
+                            ),
                           )
-                        else
-                          const SizedBox(width: 40),
-                        Expanded(
-                          child: Center(
-                            child: expandT > 0.75
-                                ? Text(
-                                    product.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.w700),
-                                  )
-                                : Container(
-                                    width: 42,
-                                    height: 4,
-                                    decoration: BoxDecoration(
-                                      color: isDark
-                                          ? AppColors.darkBorder
-                                          : AppColors.border,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
-                          ),
-                        ),
-                        Obx(
-                          () => LiquidHeartButton(
-                            isFavorite: wishlist.isFavourite(product.id),
-                            onTap: () => wishlist.toggleFavorite(product.id),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        if (expandT <= 0.75)
-                          IconButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            icon: const Icon(Icons.close_rounded, size: 22),
-                          ),
-                      ],
-                    ),
+                        : Image.asset(image, fit: BoxFit.contain),
                   ),
-                  // Scrollable Product Content (scroll down auto-expands modal)
-                  Expanded(
-                    child: NotificationListener<ScrollNotification>(
-                      onNotification: (notification) {
-                        if (notification is ScrollUpdateNotification &&
-                            notification.metrics.pixels > 16 &&
-                            _currentExtent < 0.985) {
-                          _expandToFullScreen();
-                        }
-                        return false;
-                      },
-                      child: ListView(
-                        controller: scrollController,
-                        physics: const BouncingScrollPhysics(
-                          parent: AlwaysScrollableScrollPhysics(),
-                        ),
-                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                        children: [
-                          Container(
-                            height: 240,
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? AppColors.darkSurfaceVariant
-                                  : AppColors.surfaceVariant,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Center(
-                              child: isNetworkImage
-                                  ? CachedNetworkImage(
-                                      imageUrl: image,
-                                      fit: BoxFit.contain,
-                                      errorWidget: (_, _, _) => const Icon(
-                                        Iconsax.box,
-                                        size: 64,
-                                      ),
-                                    )
-                                  : Image.asset(image, fit: BoxFit.contain),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          const TRatingAndShare(),
-                          TProductMetaData(product: product),
-                          if (isVariableProduct)
-                            TProductAttributes(product: product),
-                          if (isVariableProduct)
-                            const SizedBox(height: TSizes.spaceBtwSections),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: () {
-                                if (cartController.cartItems.isEmpty) {
-                                  cartController.addToCart(
-                                    product,
-                                    quantity: _quantity,
-                                  );
-                                }
-                                Navigator.of(context).pop();
-                                AuthenticationRepo.instance
-                                    .requireAuthForCheckout(
-                                  () => Get.to(() => const CheckoutScreen()),
-                                );
-                              },
-                              child: const Text('Express Checkout'),
-                            ),
-                          ),
-                          const SizedBox(height: TSizes.spaceBtwSections),
-                          const TSectionHeading(
-                            title: 'Product Details',
-                            showActionButton: false,
-                          ),
-                          const SizedBox(height: TSizes.spaceBtwItems / 2),
-                          ReadMoreText(
-                            (product.description ?? '').isNotEmpty
-                                ? product.description!
-                                : 'Farm-fresh organic selection quality checked and delivered straight to your doorstep in OjiKart express packaging.',
-                            trimLines: 3,
-                            trimCollapsedText: ' Show more',
-                            trimMode: TrimMode.Line,
-                            trimExpandedText: ' Less',
-                            moreStyle: const TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
-                            ),
-                            lessStyle: const TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          const Divider(),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Expanded(
-                                child: TSectionHeading(
-                                  title: 'Reviews & Quality Notes',
-                                  showActionButton: false,
-                                ),
-                              ),
-                              IconButton(
-                                onPressed: () {
-                                  Navigator.of(context).pop();
-                                  Get.to(() => const ProductReviewsScreen());
-                                },
-                                icon: const Icon(Iconsax.arrow_right_3),
-                              ),
-                            ],
-                          ),
-                        ],
+                ),
+                const SizedBox(height: 16),
+                const TRatingAndShare(),
+                TProductMetaData(product: product),
+                if (isVariableProduct) TProductAttributes(product: product),
+                if (isVariableProduct)
+                  const SizedBox(height: TSizes.spaceBtwSections),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      if (cartController.cartItems.isEmpty) {
+                        cartController.addToCart(
+                          product,
+                          quantity: _quantity,
+                        );
+                      }
+                      Navigator.of(context).pop();
+                      AuthenticationRepo.instance.requireAuthForCheckout(
+                        () => Get.to(() => const CheckoutScreen()),
+                      );
+                    },
+                    child: Text(cfg.expressCheckoutLabel),
+                  ),
+                ),
+                const SizedBox(height: TSizes.spaceBtwSections),
+                TSectionHeading(
+                  title: cfg.descriptionTitle,
+                  showActionButton: false,
+                ),
+                const SizedBox(height: TSizes.spaceBtwItems / 2),
+                ReadMoreText(
+                  (product.description ?? '').isNotEmpty
+                      ? product.description!
+                      : cfg.defaultProductFallbackDescription,
+                  trimLines: 3,
+                  trimCollapsedText: ' Show more',
+                  trimMode: TrimMode.Line,
+                  trimExpandedText: ' Less',
+                  moreStyle: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                  lessStyle: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Divider(),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: TSectionHeading(
+                        title: cfg.reviewsTitle,
+                        showActionButton: false,
                       ),
                     ),
+                    IconButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        Get.to(
+                          () => ProductReviewsScreen(productId: product.id),
+                        );
+                      },
+                      icon: const Icon(Iconsax.arrow_right_3),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+
+        return ValueListenableBuilder<double>(
+          valueListenable: _currentExtent,
+          child: scrollableBody,
+          builder: (_, extent, bodyChild) {
+            final expandT = ((extent - 0.84) / (1.0 - 0.84)).clamp(0.0, 1.0);
+            final horizontalMargin = 6.0 * (1.0 - expandT);
+            final topRadius = 24.0 * (1.0 - expandT);
+
+            return Padding(
+              padding: EdgeInsets.symmetric(horizontal: horizontalMargin),
+              child: Container(
+                key: const Key('expandable_product_modal_container'),
+                decoration: BoxDecoration(
+                  color: surface,
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(topRadius),
                   ),
-                  // Bottom Add to Cart bar triggering WavySuccessBadge
-                  SafeArea(
+                  boxShadow: [
+                    if (expandT < 0.99)
+                      const BoxShadow(
+                        color: Color(0x300F172A),
+                        blurRadius: 24,
+                        offset: Offset(0, -6),
+                      ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(topRadius),
+                  ),
+                  child: Column(
+                    children: [
+                      SizedBox(height: topSafePadding * expandT),
+                      // Header row: drag handle / full-screen transition bar
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                        child: Row(
+                          children: [
+                            if (expandT > 0.75)
+                              IconButton(
+                                key: const Key('modal_fullscreen_back_btn'),
+                                onPressed: () => Navigator.of(context).pop(),
+                                icon: const Icon(Iconsax.arrow_left),
+                              )
+                            else
+                              const SizedBox(width: 40),
+                            Expanded(
+                              child: Center(
+                                child: expandT > 0.75
+                                    ? Text(
+                                        product.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      )
+                                    : Container(
+                                        width: 42,
+                                        height: 4,
+                                        decoration: BoxDecoration(
+                                          color: isDark
+                                              ? AppColors.darkBorder
+                                              : AppColors.border,
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                        ),
+                                      ),
+                              ),
+                            ),
+                            Obx(
+                              () => LiquidHeartButton(
+                                isFavorite: wishlist.isFavourite(product.id),
+                                onTap: () => wishlist.toggleFavorite(product.id),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            if (expandT <= 0.75)
+                              IconButton(
+                                onPressed: () => Navigator.of(context).pop(),
+                                icon: const Icon(Icons.close_rounded, size: 22),
+                              ),
+                          ],
+                        ),
+                      ),
+                      // Scrollable Product Content built once and reused across extent changes
+                      bodyChild!,
+                      // Bottom Add to Cart bar triggering WavySuccessBadge
+                      SafeArea(
                     top: false,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -389,7 +407,7 @@ class _ExpandableProductDetailModalState
                               ),
                               icon: const Icon(Iconsax.shopping_bag, size: 18),
                               label: Text(
-                                'Add • ₹${productCtrl.getProductPrice(product)}',
+                                '${cfg.addCtaLabel} • ${cfg.currencySymbol}${productCtrl.getProductPrice(product)}',
                               ),
                             ),
                           ),
@@ -401,6 +419,8 @@ class _ExpandableProductDetailModalState
               ),
             ),
           ),
+        );
+          },
         );
       },
     );

@@ -1,9 +1,15 @@
 import 'package:cartify/features/shop/screens/product_reviews/widgets/progress_indicator_and_rating.dart';
 import 'package:flutter/material.dart';
+
 class TOverallProductRating extends StatelessWidget {
   const TOverallProductRating({
     super.key,
+    required this.averageRating,
+    required this.breakdown,
   });
+
+  final double averageRating;
+  final Map<int, double> breakdown;
 
   @override
   Widget build(BuildContext context) {
@@ -11,22 +17,23 @@ class TOverallProductRating extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            '4.8',
+            averageRating.toStringAsFixed(1),
             style: Theme.of(context).textTheme.displayLarge,
           ),
         ),
         Expanded(
           flex: 7,
-          child: Column(children: [
-            TRatingProgressIndicator(text: '5', value: 1.0),
-            TRatingProgressIndicator(text: '4', value: 0.8),
-            TRatingProgressIndicator(text: '3', value: 0.6),
-            TRatingProgressIndicator(text: '2', value: 0.4),
-            TRatingProgressIndicator(text: '1', value: 0.2),
-            ]),
+          child: Column(
+            children: [
+              for (var star = 5; star >= 1; star--)
+                TRatingProgressIndicator(
+                  text: '$star',
+                  value: (breakdown[star] ?? 0.0).clamp(0.0, 1.0),
+                ),
+            ],
+          ),
         ),
       ],
     );
   }
 }
-

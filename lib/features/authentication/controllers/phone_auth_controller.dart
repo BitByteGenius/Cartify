@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:cartify/data/repositories/authentication.repo.dart';
 import 'package:cartify/data/repositories/phone_auth_repository.dart';
-import 'package:cartify/utils/constants/text_string.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -56,7 +56,8 @@ class PhoneAuthController extends GetxController {
     phoneDigits.value = clamped;
 
     if (clamped.length == 10 && !indianMobileRegex.hasMatch(clamped)) {
-      phoneErrorText.value = TTexts.invalidIndianMobile;
+      phoneErrorText.value =
+          AppConfigController.orRegister.config.value.invalidMobileMessage;
     } else if (phoneErrorText.value.isNotEmpty) {
       phoneErrorText.value = '';
     }
@@ -87,7 +88,8 @@ class PhoneAuthController extends GetxController {
 
   Future<SendOtpResult?> requestOtp() async {
     if (!isPhoneValid) {
-      phoneErrorText.value = TTexts.invalidIndianMobile;
+      phoneErrorText.value =
+          AppConfigController.orRegister.config.value.invalidMobileMessage;
       return null;
     }
     if (isSendingOtp.value) return null;

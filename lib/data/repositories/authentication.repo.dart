@@ -1,5 +1,6 @@
+import 'package:cartify/core/config/app_env.dart';
 import 'package:cartify/data/repositories/phone_auth_repository.dart';
-import 'package:cartify/data/services/auth_api.dart';
+import 'package:cartify/data/services/auth_api_service.dart';
 import 'package:cartify/features/authentication/screens/login/oji_kart_login_screen.dart';
 import 'package:cartify/features/personalization/controllers/address_controller.dart';
 import 'package:cartify/features/personalization/controllers/user_controller.dart';
@@ -13,17 +14,17 @@ import 'package:get_storage/get_storage.dart';
 
 /// Central authentication & session coordinator for OjiKart.
 ///
-/// Swap [MockAuthRepository] for [RemoteAuthRepository] in the constructor
-/// when connecting to live OTP endpoints.
+/// Switches cleanly between [MockAuthRepository] and [RemoteAuthRepository]
+/// via [AppEnv.useMockApi].
 class AuthenticationRepo extends GetxController {
   AuthenticationRepo({AuthRepository? phoneAuthRepository})
-      : _phoneAuthRepo = phoneAuthRepository ?? MockAuthRepository();
+      : _phoneAuthRepo = phoneAuthRepository ??
+            (AppEnv.useMockApi ? MockAuthRepository() : RemoteAuthRepository());
 
   static AuthenticationRepo get instance => Get.find();
 
   final GetStorage _storage = GetStorage();
   final TLocalStorage _localStorage = TLocalStorage();
-  final AuthApi _authApi = AuthApi.instance;
   final AuthRepository _phoneAuthRepo;
 
   /// Tracks guest browsing state and any deferred checkout action.
@@ -146,10 +147,13 @@ class AuthenticationRepo extends GetxController {
     if (isMockSession && currentUser != null) {
       return currentUser!;
     }
-    final response = await _authApi.getProfile();
-    final user = Map<String, dynamic>.from(
-      response.data['data'] as Map,
-    );
+    final response = await AuthApiService.instance.getProfile();
+    final raw = response.data;
+    final user = (raw is Map && raw['data'] is Map)
+        ? Map<String, dynamic>.from(raw['data'] as Map)
+        : (raw is Map
+            ? Map<String, dynamic>.from(raw)
+            : <String, dynamic>{});
     await _storage.write('USER', user);
     await THiveStorage.saveUserProfile(user);
     return user;
@@ -158,11 +162,7 @@ class AuthenticationRepo extends GetxController {
   /// Clears tokens & user session and redirects to [OjiKartLoginScreen].
   Future<void> logout() async {
     try {
-      if (!isMockSession) {
-        await _authApi.logout();
-      } else {
-        await _phoneAuthRepo.logout();
-      }
+      await _phoneAuthRepo.logout();
     } finally {
       await _storage.remove('TOKEN');
       await _storage.remove('REFRESH_TOKEN');

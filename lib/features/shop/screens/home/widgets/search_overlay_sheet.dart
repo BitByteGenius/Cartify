@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cartify/core/config/app_env.dart';
 import 'package:cartify/core/theme/app_colors.dart';
-import 'package:cartify/data/repositories/product_repository.dart';
+import 'package:cartify/data/repositories/search_repository.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/category_controller.dart';
 import 'package:cartify/features/shop/controllers/product/product_controller.dart';
 import 'package:cartify/features/shop/controllers/voice_search_controller.dart';
@@ -9,6 +11,7 @@ import 'package:cartify/features/shop/models/category_model.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/features/shop/screens/product%20_details/product_detail.dart';
 import 'package:cartify/features/shop/screens/sub_category/sub_categories.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
@@ -72,20 +75,29 @@ class _SearchOverlaySheetState extends State<SearchOverlaySheet> {
   final TextEditingController _queryController = TextEditingController();
   final FocusNode _focusNode = FocusNode();
   late final VoiceSearchController _voiceController;
+  late final SearchRepository _searchRepository;
   Timer? _debounce;
+  CancelToken? _activeSearchToken;
 
   String _query = '';
   bool _isLoading = false;
   bool _isFocused = true;
   List<ProductModel> _matchedProducts = const [];
   List<CategoryModel> _matchedCategories = const [];
+  List<String> _popularSuggestions = const [];
 
   @override
   void initState() {
     super.initState();
+    _searchRepository = SearchRepositoryProvider.create();
     _voiceController = Get.isRegistered<VoiceSearchController>()
         ? VoiceSearchController.instance
         : Get.put(VoiceSearchController());
+    if (Get.isRegistered<AppConfigController>()) {
+      _popularSuggestions =
+          AppConfigController.instance.config.value.popularSearchQueries;
+    }
+    _loadSuggestions();
     _focusNode.addListener(_onFocusChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -94,6 +106,15 @@ class _SearchOverlaySheetState extends State<SearchOverlaySheet> {
         _toggleVoiceSearch();
       }
     });
+  }
+
+  Future<void> _loadSuggestions() async {
+    try {
+      final payload = await _searchRepository.fetchSuggestions();
+      if (mounted && payload.popularQueries.isNotEmpty) {
+        setState(() => _popularSuggestions = payload.popularQueries);
+      }
+    } catch (_) {}
   }
 
   void _onFocusChanged() {
@@ -105,6 +126,7 @@ class _SearchOverlaySheetState extends State<SearchOverlaySheet> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _activeSearchToken?.cancel('SearchOverlaySheet disposed');
     _voiceController.stopListening();
     _focusNode.removeListener(_onFocusChanged);
     _queryController.dispose();
@@ -144,7 +166,7 @@ class _SearchOverlaySheetState extends State<SearchOverlaySheet> {
     }
 
     _updateLocalMatches(trimmed);
-    _debounce = Timer(const Duration(milliseconds: 220), () {
+    _debounce = Timer(AppEnv.searchDebounce, () {
       _fetchRemoteMatches(trimmed);
     });
   }
@@ -179,14 +201,19 @@ class _SearchOverlaySheetState extends State<SearchOverlaySheet> {
   }
 
   Future<void> _fetchRemoteMatches(String query) async {
+    _activeSearchToken?.cancel('Superseded by newer search query');
+    final cancelToken = CancelToken();
+    _activeSearchToken = cancelToken;
+
     try {
       if (!mounted) return;
       setState(() => _isLoading = true);
-      final repo = Get.isRegistered<ProductRepository>()
-          ? ProductRepository.instance
-          : Get.put(ProductRepository());
-      final remote = await repo.getAllProducts(search: query, limit: 20);
-      if (!mounted || _query != query) return;
+      final remote = await _searchRepository.searchProducts(
+        query: query,
+        limit: 20,
+        cancelToken: cancelToken,
+      );
+      if (!mounted || cancelToken.isCancelled || _query != query) return;
       final lower = query.toLowerCase();
       final filteredRemote = remote.where(
         (p) =>
@@ -206,7 +233,7 @@ class _SearchOverlaySheetState extends State<SearchOverlaySheet> {
     } catch (_) {
       // Keep local matches cleanly when offline/test environment
     } finally {
-      if (mounted) {
+      if (mounted && !cancelToken.isCancelled) {
         setState(() => _isLoading = false);
       }
     }
@@ -242,6 +269,10 @@ class _SearchOverlaySheetState extends State<SearchOverlaySheet> {
     final dividerColor = isDark ? AppColors.darkDivider : const Color(0xFFF0F0F0);
     final micDividerColor =
         isDark ? AppColors.darkBorder : const Color(0xFFE2E5EA);
+    final appConfig = AppConfigController.orRegister.config.value;
+    final hintText = appConfig.searchOverlayHint;
+    final listeningText = appConfig.voiceListeningText;
+    final popularTitle = appConfig.popularSearchesTitle;
     final maxResultsHeight = MediaQuery.of(context).size.height * 0.56;
     final hasQuery = _query.isNotEmpty;
 
@@ -359,7 +390,7 @@ class _SearchOverlaySheetState extends State<SearchOverlaySheet> {
                                         filled: false,
                                         fillColor: Colors.transparent,
                                         hoverColor: Colors.transparent,
-                                        hintText: 'Search for groceries...',
+                                        hintText: hintText,
                                         hintStyle: Theme.of(context)
                                             .textTheme
                                             .bodyMedium
@@ -487,7 +518,7 @@ class _SearchOverlaySheetState extends State<SearchOverlaySheet> {
                               Expanded(
                                 child: Text(
                                   listening
-                                      ? 'Listening... Speak a product or category'
+                                      ? listeningText
                                       : feedback,
                                   style: Theme.of(context)
                                       .textTheme
@@ -529,12 +560,13 @@ class _SearchOverlaySheetState extends State<SearchOverlaySheet> {
                           context,
                           isDark,
                           dividerColor,
+                          maxResultsHeight,
                         ),
                       ),
-                    ] else ...[
+                    ] else if (_popularSuggestions.isNotEmpty) ...[
                       const SizedBox(height: 14),
                       Text(
-                        'Popular Searches',
+                        popularTitle,
                         style: Theme.of(context).textTheme.labelMedium?.copyWith(
                               color: isDark
                                   ? AppColors.darkHint
@@ -561,12 +593,7 @@ class _SearchOverlaySheetState extends State<SearchOverlaySheet> {
     bool isDark,
     Color dividerColor,
   ) {
-    const suggestions = [
-      'Organic Vegetables',
-      'Fresh Fruits',
-      'Dairy & Milk',
-      'Healthy Snacks',
-    ];
+    final suggestions = _popularSuggestions;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -617,6 +644,7 @@ class _SearchOverlaySheetState extends State<SearchOverlaySheet> {
     BuildContext context,
     bool isDark,
     Color dividerColor,
+    double maxResultsHeight,
   ) {
     if (_isLoading && _matchedProducts.isEmpty && _matchedCategories.isEmpty) {
       return const Padding(
@@ -632,11 +660,12 @@ class _SearchOverlaySheetState extends State<SearchOverlaySheet> {
     }
 
     if (_matchedCategories.isEmpty && _matchedProducts.isEmpty) {
+      final cfg = AppConfigController.orRegister.config.value;
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 22),
         child: Center(
           child: Text(
-            'No matching items found for "$_query".',
+            '${cfg.noSearchResultsPrefix} "$_query".',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: isDark ? AppColors.darkBody : const Color(0xFF6B7280),
                 ),
@@ -650,15 +679,19 @@ class _SearchOverlaySheetState extends State<SearchOverlaySheet> {
       ..._matchedProducts.map((p) => _SearchResultRowItem.product(p)),
     ];
 
-    return ListView.separated(
-      shrinkWrap: true,
-      padding: EdgeInsets.zero,
-      itemCount: rows.length,
-      separatorBuilder: (_, _) => Divider(
-        height: 1,
-        thickness: 0.5,
-        color: dividerColor,
-      ),
+    final estimatedHeight =
+        (rows.length * 64.0).clamp(64.0, maxResultsHeight);
+
+    return SizedBox(
+      height: estimatedHeight,
+      child: ListView.separated(
+        padding: EdgeInsets.zero,
+        itemCount: rows.length,
+        separatorBuilder: (_, _) => Divider(
+          height: 1,
+          thickness: 0.5,
+          color: dividerColor,
+        ),
       itemBuilder: (_, index) {
         final item = rows[index];
         if (item.category != null) {
@@ -767,7 +800,7 @@ class _SearchOverlaySheetState extends State<SearchOverlaySheet> {
                       ),
                       const SizedBox(height: 1),
                       Text(
-                        '₹${price.toStringAsFixed(0)}',
+                        AppConfigController.orRegister.formatPrice(price),
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                               color: AppColors.primary,
                               fontWeight: FontWeight.w700,
@@ -787,6 +820,7 @@ class _SearchOverlaySheetState extends State<SearchOverlaySheet> {
           ),
         );
       },
+    ),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:cartify/common_widget/widgets/icons/t_circular_icon.dart';
 import 'package:cartify/common_widget/widgets/layouts/grid_layout.dart';
 import 'package:cartify/common_widget/widgets/products/products_cards/product_card_vertical.dart';
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/wishlist_controller.dart';
 import 'package:cartify/features/shop/screens/all_products/all_products.dart';
 import 'package:cartify/utils/constants/sizes.dart';
@@ -18,11 +19,12 @@ class FavouriteScreen extends StatelessWidget {
     final wishlistController = Get.isRegistered<WishlistController>()
         ? WishlistController.instance
         : Get.put(WishlistController());
+    final cfg = AppConfigController.orRegister.config.value;
 
     return Scaffold(
       appBar: TAppBar(
         title: Text(
-          'Wishlist',
+          cfg.wishlistTitle,
           style: Theme.of(context).textTheme.headlineMedium,
         ),
         action: [
@@ -48,19 +50,19 @@ class FavouriteScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: TSizes.spaceBtwItems),
                   Text(
-                    'Your wishlist is empty',
+                    cfg.emptyWishlistTitle,
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: TSizes.xs),
                   Text(
-                    'Tap the heart icon on any grocery item to save it for later.',
+                    cfg.emptyWishlistSubtitle,
                     style: Theme.of(context).textTheme.bodyMedium,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: TSizes.spaceBtwSections),
                   ElevatedButton(
                     onPressed: () => Get.to(() => const AllProducts()),
-                    child: const Text('Browse Groceries'),
+                    child: Text(cfg.browseGroceriesLabel),
                   ),
                 ],
               ),
@@ -68,16 +70,21 @@ class FavouriteScreen extends StatelessWidget {
           );
         }
 
-        return SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(TSizes.defaultSpace),
-            child: TGridLayout(
-              itemCount: favs.length,
-              itemBuilder: (_, index) => TProductCardVertical(
-                product: favs[index],
+        return CustomScrollView(
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.all(TSizes.defaultSpace),
+              sliver: TSliverGridLayout(
+                itemCount: favs.length,
+                itemBuilder: (_, index) => RepaintBoundary(
+                  child: TProductCardVertical(product: favs[index]),
+                ),
               ),
             ),
-          ),
+          ],
         );
       }),
     );

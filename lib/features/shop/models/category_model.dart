@@ -51,12 +51,14 @@ class CategoryModel {
     }
 
     return CategoryModel(
-      id: documentId,
-      name: data['name'] ?? '',
-      parentId: data['parentId'],
-      image: data['image'] ?? '',
-      isActive: data['isActive'] ?? true,
-      isFeatured: data['isFeatured'] ?? false,
+      id: documentId.isNotEmpty
+          ? documentId
+          : (data['id'] ?? data['_id'] ?? '').toString(),
+      name: (data['name'] ?? data['Name'] ?? '').toString(),
+      parentId: (data['parentId'] ?? data['ParentId'])?.toString(),
+      image: (data['image'] ?? data['Image'] ?? '').toString(),
+      isActive: (data['isActive'] ?? data['IsActive'] ?? true) == true,
+      isFeatured: (data['isFeatured'] ?? data['IsFeatured'] ?? false) == true,
       updatedAt: parseDate(data['updatedAt']),
     );
   }

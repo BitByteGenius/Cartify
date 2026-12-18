@@ -1,4 +1,5 @@
 import 'package:cartify/data/repositories/category_product_repository.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/category_listing_controller.dart';
 import 'package:cartify/features/shop/controllers/location_controller.dart';
 import 'package:cartify/features/shop/models/category_listing_models.dart';
@@ -200,15 +201,17 @@ class _CategoryProductListingScreenState
                   ),
                   const SizedBox(height: 2),
                   Obx(() {
+                    final cfg = AppConfigController.orRegister.config.value;
                     final address = locationController.currentAddress.value;
-                    final displayAddress = address.startsWith('Fetching')
-                        ? 'Select delivery area'
-                        : address;
+                    final displayAddress =
+                        (address == cfg.fetchingLocationText || address.isEmpty)
+                            ? cfg.selectDeliveryAreaLabel
+                            : address;
                     return Row(
                       children: [
-                        const Text(
-                          'Delivering to',
-                          style: TextStyle(
+                        Text(
+                          cfg.deliveringToLabel,
+                          style: const TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                             color: _green,
@@ -388,6 +391,7 @@ class _CategoryProductListingScreenState
         ),
       ),
       child: Obx(() {
+        final cfg = AppConfigController.orRegister.config.value;
         final state = _controller.filterState.value;
         final totalActive = state.activeFilterCount;
         final sortActive = state.sortBy != SortOption.relevance;
@@ -405,7 +409,7 @@ class _CategoryProductListingScreenState
             _QuickFilterChip(
               key: const Key('quick_chip_filters'),
               leadingIcon: Icons.tune_rounded,
-              label: 'Filters',
+              label: cfg.filtersTitle,
               badgeCount: totalActive,
               isActive: totalActive > 0,
               onTap: () => _openFilterModal(FilterCategoryTab.sortBy),
@@ -413,14 +417,14 @@ class _CategoryProductListingScreenState
             const SizedBox(width: 8),
             _QuickFilterChip(
               key: const Key('quick_chip_sort'),
-              label: 'Sort',
+              label: cfg.sortLabel,
               isActive: sortActive,
               onTap: () => _openFilterModal(FilterCategoryTab.sortBy),
             ),
             const SizedBox(width: 8),
             _QuickFilterChip(
               key: const Key('quick_chip_quantity'),
-              label: 'Quantity',
+              label: cfg.quantityLabel,
               badgeCount: qtyCount,
               isActive: qtyCount > 0,
               onTap: () => _openFilterModal(FilterCategoryTab.quantity),
@@ -428,7 +432,7 @@ class _CategoryProductListingScreenState
             const SizedBox(width: 8),
             _QuickFilterChip(
               key: const Key('quick_chip_brand'),
-              label: 'Brand',
+              label: cfg.brandLabel,
               badgeCount: brandCount,
               isActive: brandCount > 0,
               onTap: () => _openFilterModal(FilterCategoryTab.brand),
@@ -436,7 +440,7 @@ class _CategoryProductListingScreenState
             const SizedBox(width: 8),
             _QuickFilterChip(
               key: const Key('quick_chip_price'),
-              label: 'Price',
+              label: cfg.priceLabel,
               badgeCount: priceCount,
               isActive: priceCount > 0,
               onTap: () => _openFilterModal(FilterCategoryTab.price),
@@ -549,6 +553,7 @@ class _CategoryProductListingScreenState
   }
 
   Widget _buildEmptyState() {
+    final cfg = AppConfigController.orRegister.config.value;
     return Center(
       key: const Key('category_empty_state'),
       child: Padding(
@@ -570,20 +575,20 @@ class _CategoryProductListingScreenState
               ),
             ),
             const SizedBox(height: 14),
-            const Text(
-              'No products match your filters',
+            Text(
+              cfg.emptyCategoryTitle,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 15.5,
                 fontWeight: FontWeight.w700,
                 color: _titleColor,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Try clearing one or more filters to browse all items in this category.',
+            Text(
+              cfg.emptyCategorySubtitle,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 12.5,
                 color: Color(0xFF6B7280),
               ),
@@ -604,9 +609,9 @@ class _CategoryProductListingScreenState
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Text(
-                'Clear Filters',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              child: Text(
+                cfg.clearFiltersLabel,
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
           ],
@@ -616,6 +621,7 @@ class _CategoryProductListingScreenState
   }
 
   Widget _buildErrorState() {
+    final cfg = AppConfigController.orRegister.config.value;
     return Center(
       key: const Key('category_error_state'),
       child: Padding(
@@ -629,19 +635,19 @@ class _CategoryProductListingScreenState
               size: 40,
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Unable to load products',
-              style: TextStyle(
+            Text(
+              cfg.errorGenericTitle,
+              style: const TextStyle(
                 fontSize: 15.5,
                 fontWeight: FontWeight.w700,
                 color: _titleColor,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Please check your connection and try again.',
+            Text(
+              cfg.errorGenericSubtitle,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12.5, color: Color(0xFF6B7280)),
+              style: const TextStyle(fontSize: 12.5, color: Color(0xFF6B7280)),
             ),
             const SizedBox(height: 16),
             OutlinedButton(
@@ -654,9 +660,9 @@ class _CategoryProductListingScreenState
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Text(
-                'Retry',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              child: Text(
+                cfg.retryLabel,
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
           ],

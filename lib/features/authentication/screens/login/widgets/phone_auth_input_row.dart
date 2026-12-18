@@ -1,8 +1,9 @@
 import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/authentication/screens/login/widgets/oji_kart_brand_logo.dart';
-import 'package:cartify/utils/constants/text_string.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 
 /// Blinkit-inspired two-tile phone input row:
 /// - Left: `52dp x 52dp` country flag box (`12dp` radius) with Indian tricolor
@@ -82,87 +83,90 @@ class PhoneAuthInputRow extends StatelessWidget {
                     width: borderWidth,
                   ),
                 ),
-                child: Row(
-                  children: [
-                    const Text(
-                      TTexts.indiaCountryCode,
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF111827),
-                        letterSpacing: 0.1,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: TextField(
-                        key: const Key('phone_number_text_field'),
-                        controller: controller,
-                        focusNode: focusNode,
-                        enabled: enabled,
-                        keyboardType: TextInputType.phone,
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const [
-                          AutofillHints.telephoneNumberNational,
-                        ],
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(10),
-                        ],
-                        onChanged: onChanged,
-                        onSubmitted: (_) => onSubmitted?.call(),
+                child: Obx(() {
+                  final cfg = AppConfigController.orRegister.config.value;
+                  return Row(
+                    children: [
+                      Text(
+                        cfg.countryCode,
                         style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 15,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           color: Color(0xFF111827),
-                          letterSpacing: 0.4,
-                        ),
-                        cursorColor: AppColors.primary,
-                        decoration: const InputDecoration(
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          errorBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                          filled: false,
-                          fillColor: Colors.transparent,
-                          isDense: true,
-                          contentPadding: EdgeInsets.zero,
-                          hintText: TTexts.enterMobileNumber,
-                          hintStyle: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 15,
-                            fontWeight: FontWeight.w400,
-                            color: Color(0xFF8A94A6),
-                            letterSpacing: 0.0,
-                          ),
+                          letterSpacing: 0.1,
                         ),
                       ),
-                    ),
-                    if (hasDigits && enabled)
-                      Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          key: const Key('phone_clear_button'),
-                          onTap: onClear,
-                          borderRadius: BorderRadius.circular(16),
-                          child: const SizedBox(
-                            width: 30,
-                            height: 30,
-                            child: Center(
-                              child: Icon(
-                                Icons.close_rounded,
-                                size: 18,
-                                color: Color(0xFF6B7280),
-                              ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: TextField(
+                          key: const Key('phone_number_text_field'),
+                          controller: controller,
+                          focusNode: focusNode,
+                          enabled: enabled,
+                          keyboardType: TextInputType.phone,
+                          textInputAction: TextInputAction.done,
+                          autofillHints: const [
+                            AutofillHints.telephoneNumberNational,
+                          ],
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(10),
+                          ],
+                          onChanged: onChanged,
+                          onSubmitted: (_) => onSubmitted?.call(),
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF111827),
+                            letterSpacing: 0.4,
+                          ),
+                          cursorColor: AppColors.primary,
+                          decoration: InputDecoration(
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            errorBorder: InputBorder.none,
+                            disabledBorder: InputBorder.none,
+                            filled: false,
+                            fillColor: Colors.transparent,
+                            isDense: true,
+                            contentPadding: EdgeInsets.zero,
+                            hintText: cfg.enterMobileHint,
+                            hintStyle: const TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w400,
+                              color: Color(0xFF8A94A6),
+                              letterSpacing: 0.0,
                             ),
                           ),
                         ),
                       ),
-                  ],
-                ),
+                      if (hasDigits && enabled)
+                        Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            key: const Key('phone_clear_button'),
+                            onTap: onClear,
+                            borderRadius: BorderRadius.circular(16),
+                            child: const SizedBox(
+                              width: 30,
+                              height: 30,
+                              child: Center(
+                                child: Icon(
+                                  Icons.close_rounded,
+                                  size: 18,
+                                  color: Color(0xFF6B7280),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                }),
               ),
             ),
           ],

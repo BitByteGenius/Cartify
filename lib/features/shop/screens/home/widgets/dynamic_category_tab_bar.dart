@@ -40,39 +40,75 @@ class _DynamicCategoryTabBarState extends State<DynamicCategoryTabBar> {
     }
   }
 
+  List<HeaderTabModel>? _cachedTabs;
+  TextScaler? _cachedScaler;
+  TextDirection? _cachedDirection;
+  String? _cachedFontFamily;
+  List<double> _expandedWidths = const [];
+  List<double> _compactWidths = const [];
+
   @override
   void dispose() {
     _scrollController.dispose();
     super.dispose();
   }
 
-  double _measureTabWidth(BuildContext context, HeaderTabModel tab) {
-    final t = widget.compactProgress.clamp(0.0, 1.0);
-    final fontSize = lerpDouble(12.5, 13.8, t) ?? 12.5;
-    final textStyle = TextStyle(
-      fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-      fontSize: fontSize,
-      fontWeight: FontWeight.w700,
-    );
-    final painter = TextPainter(
-      text: TextSpan(text: tab.title, style: textStyle),
-      maxLines: 1,
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
+  void _ensureWidthCache(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    final fontFamily = Theme.of(context).textTheme.bodyMedium?.fontFamily;
 
-    // Ensure comfortable touch targets while adapting cleanly to longer names
-    // like "Fruits & Vegetables".
-    return (painter.width + 26.0).clamp(64.0, 154.0);
+    final tabsUnchanged = _cachedTabs != null &&
+        _cachedTabs!.length == widget.tabs.length &&
+        identical(_cachedTabs, widget.tabs);
+    if (tabsUnchanged &&
+        _cachedScaler == scaler &&
+        _cachedDirection == direction &&
+        _cachedFontFamily == fontFamily) {
+      return;
+    }
+
+    _cachedTabs = widget.tabs;
+    _cachedScaler = scaler;
+    _cachedDirection = direction;
+    _cachedFontFamily = fontFamily;
+
+    double measure(HeaderTabModel tab, double fontSize) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: tab.title,
+          style: TextStyle(
+            fontFamily: fontFamily,
+            fontSize: fontSize,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        maxLines: 1,
+        textDirection: direction,
+        textScaler: scaler,
+      )..layout();
+      return (painter.width + 26.0).clamp(64.0, 154.0);
+    }
+
+    _expandedWidths = [for (final tab in widget.tabs) measure(tab, 12.5)];
+    _compactWidths = [for (final tab in widget.tabs) measure(tab, 13.8)];
+  }
+
+  List<double> _currentWidths(BuildContext context) {
+    _ensureWidthCache(context);
+    final t = widget.compactProgress.clamp(0.0, 1.0);
+    return [
+      for (var i = 0; i < _expandedWidths.length; i++)
+        lerpDouble(_expandedWidths[i], _compactWidths[i], t) ??
+            _expandedWidths[i],
+    ];
   }
 
   void _scrollTabIntoView(int index) {
     if (!mounted || !_scrollController.hasClients || widget.tabs.isEmpty) {
       return;
     }
-    final widths = [
-      for (final tab in widget.tabs) _measureTabWidth(context, tab),
-    ];
+    final widths = _currentWidths(context);
     final clampedIdx = index.clamp(0, widths.length - 1);
     var offsetLeft = 10.0;
     for (var i = 0; i < clampedIdx; i++) {
@@ -100,9 +136,7 @@ class _DynamicCategoryTabBarState extends State<DynamicCategoryTabBar> {
     final dividerOpacity = ((t - 0.35) / 0.65).clamp(0.0, 1.0);
 
     final safeIndex = widget.selectedIndex.clamp(0, widget.tabs.length - 1);
-    final widths = [
-      for (final tab in widget.tabs) _measureTabWidth(context, tab),
-    ];
+    final widths = _currentWidths(context);
 
     const double leadingPad = 10.0;
     const double trailingPad = 24.0;

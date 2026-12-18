@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/authentication/controllers/phone_auth_controller.dart';
 import 'package:cartify/features/authentication/screens/login/widgets/oji_kart_brand_logo.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/navigation_menu.dart';
-import 'package:cartify/utils/constants/text_string.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -133,13 +133,15 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
             ),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
-          title: const Text(
-            TTexts.otpVerificationTitle,
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF111827),
+          title: Obx(
+            () => Text(
+              AppConfigController.orRegister.config.value.otpVerificationTitle,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF111827),
+              ),
             ),
           ),
           centerTitle: false,
@@ -161,18 +163,21 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Row(
+                          Row(
                             children: [
-                              OjiKartBrandLogo(size: 44, borderRadius: 12),
-                              SizedBox(width: 12),
+                              const OjiKartBrandLogo(size: 44, borderRadius: 12),
+                              const SizedBox(width: 12),
                               Expanded(
-                                child: Text(
-                                  TTexts.otpSentMessage,
-                                  style: TextStyle(
-                                    fontFamily: 'Poppins',
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w500,
-                                    color: Color(0xFF4B5563),
+                                child: Obx(
+                                  () => Text(
+                                    AppConfigController
+                                        .orRegister.config.value.otpSentMessage,
+                                    style: const TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w500,
+                                      color: Color(0xFF4B5563),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -181,14 +186,16 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                           const SizedBox(height: 10),
                           Row(
                             children: [
-                              Text(
-                                '${TTexts.indiaCountryCode} ${widget.phoneNumber}',
-                                style: const TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF111827),
-                                  letterSpacing: 0.3,
+                              Obx(
+                                () => Text(
+                                  '${AppConfigController.orRegister.config.value.countryCode} ${widget.phoneNumber}',
+                                  style: const TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF111827),
+                                    letterSpacing: 0.3,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -209,13 +216,16 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                 ),
-                                child: const Text(
-                                  TTexts.editPhoneNumber,
-                                  style: TextStyle(
-                                    fontFamily: 'Poppins',
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.primary,
+                                child: Obx(
+                                  () => Text(
+                                    AppConfigController
+                                        .orRegister.config.value.editPhoneLabel,
+                                    style: const TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.primary,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -307,6 +317,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                             final isSending =
                                 _authController.isSendingOtp.value;
                             final hint = _authController.debugOtpHint.value;
+                            final cfg =
+                                AppConfigController.orRegister.config.value;
 
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -318,8 +330,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                                     Expanded(
                                       child: Text(
                                         remaining > 0
-                                            ? '${TTexts.resendSmsIn} ${_authController.formattedTimer}'
-                                            : 'Didn\'t receive the code?',
+                                            ? '${cfg.resendSmsInPrefix} ${_authController.formattedTimer}'
+                                            : cfg.didNotReceiveOtpText,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
@@ -346,8 +358,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                                       ),
                                       child: Text(
                                         isSending
-                                            ? 'Sending...'
-                                            : TTexts.resendSms,
+                                            ? cfg.sendingLabel
+                                            : cfg.resendSmsLabel,
                                         style: TextStyle(
                                           fontFamily: 'Poppins',
                                           fontSize: 13,
@@ -375,7 +387,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                                       ),
                                     ),
                                     child: Text(
-                                      'Demo verification code: $hint',
+                                      '${cfg.demoOtpPrefix} $hint',
                                       style: const TextStyle(
                                         fontFamily: 'Poppins',
                                         fontSize: 12,
@@ -428,9 +440,13 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                                             color: Colors.white,
                                           ),
                                         )
-                                      : const Text(
-                                          TTexts.verifyAndContinue,
-                                          style: TextStyle(
+                                      : Text(
+                                          AppConfigController
+                                              .orRegister
+                                              .config
+                                              .value
+                                              .verifyAndContinueLabel,
+                                          style: const TextStyle(
                                             fontFamily: 'Poppins',
                                             fontSize: 16,
                                             fontWeight: FontWeight.w600,

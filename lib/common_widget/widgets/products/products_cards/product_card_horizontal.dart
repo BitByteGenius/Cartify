@@ -125,7 +125,7 @@ class TProductCardHorizontal extends StatelessWidget {
                           ),
                           const SizedBox(height: TSizes.xs),
                           TBrandTitleWithVerifiedIcon(
-                            title: product.brand?.name ?? 'OjiKart Fresh',
+                            title: product.brand?.name ?? '',
                           ),
                         ],
                       ),

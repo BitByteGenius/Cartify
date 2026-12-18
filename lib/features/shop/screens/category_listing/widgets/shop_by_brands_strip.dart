@@ -1,3 +1,4 @@
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/models/category_listing_models.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_showcase_data.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +20,8 @@ class ShopByBrandsStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (brands.isEmpty) return const SizedBox.shrink();
+    final title =
+        AppConfigController.orRegister.config.value.shopByBrandsTitle;
 
     return Container(
       key: const Key('shop_by_brands_strip'),
@@ -28,9 +31,9 @@ class ShopByBrandsStrip extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Shop by brands',
-            style: TextStyle(
+          Text(
+            title,
+            style: const TextStyle(
               fontSize: 15.5,
               fontWeight: FontWeight.w700,
               color: Color(0xFF111827),

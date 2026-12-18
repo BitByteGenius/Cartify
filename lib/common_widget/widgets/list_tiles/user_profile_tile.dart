@@ -4,6 +4,7 @@ import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/data/repositories/authentication.repo.dart';
 import 'package:cartify/features/authentication/screens/login/oji_kart_login_screen.dart';
 import 'package:cartify/features/personalization/controllers/user_controller.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/utils/constants/image_string.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -27,18 +28,17 @@ class TUserProfileTile extends StatelessWidget {
       final image = isLoggedIn && networkImage.isNotEmpty
           ? networkImage
           : TImage.user;
+      final cfg = AppConfigController.orRegister.config.value;
       final name = isLoggedIn && controller.user.value.fullName.trim().isNotEmpty
           ? controller.user.value.fullName.trim()
           : isLoggedIn
-              ? 'OjiKart Member'
-              : 'Guest Shopper';
+              ? cfg.appName
+              : cfg.skipLoginLabel;
       final subtitle = isLoggedIn
           ? (controller.user.value.phoneNumber.isNotEmpty
               ? controller.user.value.phoneNumber
-              : controller.user.value.email.isNotEmpty
-                  ? controller.user.value.email
-                  : 'Verified account')
-          : 'Sign in with phone to manage orders & addresses';
+              : controller.user.value.email)
+          : cfg.loginSubtitle;
 
       return ListTile(
         onTap: isLoggedIn

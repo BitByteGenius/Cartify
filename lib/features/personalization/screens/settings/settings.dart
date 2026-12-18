@@ -8,6 +8,7 @@ import 'package:cartify/data/repositories/authentication.repo.dart';
 import 'package:cartify/features/authentication/screens/login/oji_kart_login_screen.dart';
 import 'package:cartify/features/personalization/screens/address/widgets/address.dart';
 import 'package:cartify/features/personalization/screens/profile/widgets/profile.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/screens/Cart/cart.dart';
 import 'package:cartify/features/shop/screens/order/order.dart';
 import 'package:cartify/utils/constants/sizes.dart';
@@ -158,7 +159,10 @@ class SettingsScreen extends StatelessWidget {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () => Get.to(() => const OjiKartLoginScreen()),
-                    child: const Text('Log In or Sign Up'),
+                    child: Text(
+                      AppConfigController
+                          .orRegister.config.value.checkoutGateTitle,
+                    ),
                   ),
                 );
               }

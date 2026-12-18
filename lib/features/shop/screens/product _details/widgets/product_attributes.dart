@@ -4,6 +4,7 @@ import 'package:cartify/common_widget/widgets/rounded_container.dart';
 import 'package:cartify/common_widget/widgets/texts/product_title_text.dart';
 import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/product/variation_controller.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/utils/constants/sizes.dart';
@@ -48,14 +49,16 @@ class TProductAttributes extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              const TProductTitleText(
-                                title: 'Price :',
+                              TProductTitleText(
+                                title: '${AppConfigController.orRegister.config.value.priceLabel} :',
                                 smallSize: true,
                               ),
                  // ----------------------Actual Price--------
                               if (controller.selectedVariation.value.salePrice > 0)
                               Text(
-                                '₹${controller.selectedVariation.value.price}',
+                                AppConfigController.orRegister.formatPrice(
+                                  controller.selectedVariation.value.price,
+                                ),
                                 style: Theme.of(context).textTheme.titleSmall
                                     ?.apply(
                                       decoration: TextDecoration.lineThrough,

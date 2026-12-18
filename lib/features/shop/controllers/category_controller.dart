@@ -7,6 +7,8 @@ class CategoryController extends GetxController {
   static CategoryController get instance => Get.find();
 
   final isLoading = false.obs;
+  final hasError = false.obs;
+  final errorMessage = ''.obs;
   final _categoryRepository = Get.put(CategoryRepository());
   RxList<CategoryModel> allCategories = <CategoryModel>[].obs;
   RxList<CategoryModel> featuredCategories = <CategoryModel>[].obs;
@@ -17,11 +19,14 @@ class CategoryController extends GetxController {
     fetchCategories();
   }
 
-  /// Load grocery categories from backend API (or removable dummy fallback).
-  Future<void> fetchCategories() async {
+  /// Load grocery categories from [CategoryRepository].
+  Future<void> fetchCategories({bool forceRefresh = false}) async {
     try {
       isLoading.value = true;
-      final categories = await _categoryRepository.getAllCategories();
+      hasError.value = false;
+      errorMessage.value = '';
+      final categories =
+          await _categoryRepository.getAllCategories(forceRefresh: forceRefresh);
       allCategories.assignAll(categories);
 
       featuredCategories.assignAll(
@@ -35,6 +40,8 @@ class CategoryController extends GetxController {
             .toList(),
       );
     } catch (e) {
+      hasError.value = true;
+      errorMessage.value = e.toString();
       TLoaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
     } finally {
       isLoading.value = false;

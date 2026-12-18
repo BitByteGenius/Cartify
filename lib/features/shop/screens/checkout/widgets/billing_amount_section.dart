@@ -1,4 +1,5 @@
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/controllers/checkout_controller.dart';
 import 'package:cartify/utils/constants/sizes.dart';
@@ -14,6 +15,7 @@ class TBillingAmountSection extends StatelessWidget {
     final checkoutController = Get.isRegistered<CheckoutController>()
         ? CheckoutController.instance
         : Get.put(CheckoutController());
+    final cfg = AppConfigController.orRegister.config.value;
 
     return Obx(() {
       final subtotal = cartController.totalCartPrice;
@@ -26,9 +28,9 @@ class TBillingAmountSection extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Subtotal', style: Theme.of(context).textTheme.bodyMedium),
+              Text(cfg.subtotalLabel, style: Theme.of(context).textTheme.bodyMedium),
               Text(
-                '₹${subtotal.toStringAsFixed(0)}',
+                cfg.formatPrice(subtotal),
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ],
@@ -38,11 +40,11 @@ class TBillingAmountSection extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Delivery Fee',
+                cfg.deliveryFeeLabel,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               Text(
-                shippingFee == 0 ? 'Free' : '₹${shippingFee.toStringAsFixed(0)}',
+                shippingFee == 0 ? cfg.freeLabel : cfg.formatPrice(shippingFee),
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       color: shippingFee == 0 ? AppColors.success : null,
                     ),
@@ -55,11 +57,11 @@ class TBillingAmountSection extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Coupon Discount',
+                  cfg.couponDiscountLabel,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 Text(
-                  '-₹${discount.toStringAsFixed(0)}',
+                  '-${cfg.formatPrice(discount)}',
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         color: AppColors.success,
                       ),
@@ -72,11 +74,11 @@ class TBillingAmountSection extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Order Total',
+                cfg.orderTotalLabel,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               Text(
-                '₹${orderTotal.toStringAsFixed(0)}',
+                cfg.formatPrice(orderTotal),
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: AppColors.primary,
                       fontWeight: FontWeight.w700,

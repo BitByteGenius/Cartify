@@ -1,7 +1,6 @@
 import 'package:cartify/common_widget/widgets/appbar/appbar.dart';
 import 'package:cartify/features/personalization/controllers/update_name_controller.dart';
 import 'package:cartify/utils/constants/sizes.dart';
-import 'package:cartify/utils/constants/text_string.dart';
 import 'package:cartify/utils/validators/validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -37,7 +36,7 @@ class ChangeName extends StatelessWidget {
                 validator: (value) => TValidator.validationEmptyText('FirstName', value),
                 expands: false,
                 decoration: const InputDecoration(
-                  labelText: TTexts.firstName,
+                  labelText: 'First Name',
                   prefixIcon: Icon(Iconsax.user),
                 ),
               ),
@@ -47,7 +46,7 @@ class ChangeName extends StatelessWidget {
                 validator: (value) => TValidator.validationEmptyText('LastName', value),
                 expands: false,
                 decoration: const InputDecoration(
-                  labelText: TTexts.lastName,
+                  labelText: 'Last Name',
                   prefixIcon: Icon(Iconsax.user),
                 ),
               ),

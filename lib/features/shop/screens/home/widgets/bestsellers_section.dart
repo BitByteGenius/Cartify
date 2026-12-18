@@ -1,17 +1,53 @@
+import 'package:cartify/features/shop/controllers/home_feed_controller.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_showcase_data.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class BestsellersSection extends StatelessWidget {
   const BestsellersSection({
     super.key,
+    this.title,
+    this.items,
     this.onItemTap,
   });
 
+  final String? title;
+  final List<BestsellerCollageItem>? items;
   final ValueChanged<BestsellerCollageItem>? onItemTap;
 
   @override
   Widget build(BuildContext context) {
-    const items = HomeShowcaseData.bestsellers;
+    if (items != null) {
+      final resolvedTitle = title ??
+          (Get.isRegistered<HomeFeedController>()
+              ? HomeFeedController.instance.feed.value.bestsellersTitle
+              : '');
+      return _buildContent(
+        resolvedTitle,
+        items!,
+      );
+    }
+
+    final feedCtrl = Get.isRegistered<HomeFeedController>()
+        ? HomeFeedController.instance
+        : Get.put(HomeFeedController());
+
+    return Obx(() {
+      final feed = feedCtrl.feed.value;
+      return _buildContent(
+        title ?? feed.bestsellersTitle,
+        feed.bestsellers,
+      );
+    });
+  }
+
+  Widget _buildContent(
+    String sectionTitle,
+    List<BestsellerCollageItem> resolvedItems,
+  ) {
+    if (resolvedItems.isEmpty) {
+      return const SizedBox.shrink();
+    }
 
     return Padding(
       key: const Key('bestsellers_section'),
@@ -19,9 +55,9 @@ class BestsellersSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Bestsellers',
-            style: TextStyle(
+          Text(
+            sectionTitle,
+            style: const TextStyle(
               fontSize: 19,
               fontWeight: FontWeight.w700,
               color: Color(0xFF111827),
@@ -29,7 +65,7 @@ class BestsellersSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          for (var row = 0; row < items.length; row += 3) ...[
+          for (var row = 0; row < resolvedItems.length; row += 3) ...[
             if (row > 0) const SizedBox(height: 12),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,16 +73,17 @@ class BestsellersSection extends StatelessWidget {
                 for (var col = 0; col < 3; col++) ...[
                   if (col > 0) const SizedBox(width: 10),
                   Expanded(
-                    child: (row + col) < items.length
+                    child: (row + col) < resolvedItems.length
                         ? _BestsellerCollageCard(
-                            item: items[row + col],
+                            item: resolvedItems[row + col],
                             onTap: () {
-                              final item = items[row + col];
+                              final item = resolvedItems[row + col];
                               if (onItemTap != null) {
                                 onItemTap!(item);
                               } else {
                                 HomeShowcaseData.navigateForSectionItem(
                                   item.title,
+                                  categoryId: item.categoryId,
                                 );
                               }
                             },

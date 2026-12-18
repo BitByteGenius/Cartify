@@ -1,5 +1,4 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:cartify/common_widget/widgets/shimmers/shimmer_effect.dart';
 import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
@@ -43,18 +42,25 @@ class TRoundedImage extends StatelessWidget {
         );
       }
       if (useNetwork) {
+        final dpr = MediaQuery.devicePixelRatioOf(context);
+        final cacheW = width != null && width!.isFinite
+            ? (width! * dpr).round().clamp(64, 1200)
+            : 960;
+        final cacheH = height != null && height!.isFinite
+            ? (height! * dpr).round().clamp(64, 1200)
+            : null;
         return CachedNetworkImage(
           imageUrl: imageUrl,
           fit: fit ?? BoxFit.cover,
           width: width,
           height: height,
-          memCacheWidth: 960,
+          memCacheWidth: cacheW,
+          memCacheHeight: cacheH,
           fadeInDuration: const Duration(milliseconds: 140),
           filterQuality: FilterQuality.medium,
-          placeholder: (_, _) => TShimmerEffect(
-            width: width ?? 120,
-            height: height ?? 120,
-            radius: applyImageRadius ? borderRadius : 0,
+          placeholder: (_, _) => ColoredBox(
+            color: AppColors.surfaceVariant,
+            child: SizedBox(width: width ?? 120, height: height ?? 120),
           ),
           errorWidget: (_, _, _) => Container(
             color: AppColors.primaryLight.withValues(alpha: 0.4),

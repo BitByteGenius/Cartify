@@ -1,5 +1,6 @@
 import 'package:cartify/common_widget/widgets/login_singup/loaders/loader.dart';
 import 'package:cartify/data/repositories/product_repository.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/models/brand_model.dart';
 import 'package:cartify/features/shop/models/category_model.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
@@ -12,6 +13,9 @@ class ProductController extends GetxController {
   final isLoading = false.obs;
   final allProductsLoading = false.obs;
   final brandsLoading = false.obs;
+  final hasError = false.obs;
+  final allProductsError = ''.obs;
+  final brandsError = ''.obs;
 
   final productRepository = Get.put(ProductRepository());
   final RxList<ProductModel> featuredProducts = <ProductModel>[].obs;
@@ -29,9 +33,11 @@ class ProductController extends GetxController {
   Future<void> fetchFeaturedProducts() async {
     try {
       isLoading.value = true;
+      hasError.value = false;
       final products = await productRepository.getFeaturedProducts(limit: 8);
       featuredProducts.assignAll(products);
     } catch (e) {
+      hasError.value = true;
       TLoaders.warningSnackBar(title: 'Oh Snap', message: e.toString());
     } finally {
       isLoading.value = false;
@@ -41,21 +47,27 @@ class ProductController extends GetxController {
   Future<void> fetchAllProducts() async {
     try {
       allProductsLoading.value = true;
+      allProductsError.value = '';
       final products = await productRepository.getAllProducts(limit: 50);
       allProducts.assignAll(products);
     } catch (e) {
+      allProductsError.value = e.toString();
       TLoaders.warningSnackBar(title: 'Oh Snap', message: e.toString());
     } finally {
       allProductsLoading.value = false;
     }
   }
 
-  Future<void> fetchBrands() async {
+  Future<void> fetchBrands({bool forceRefresh = false}) async {
     try {
       brandsLoading.value = true;
-      final result = await productRepository.getBrands();
+      brandsError.value = '';
+      final result = await productRepository.getBrands(
+        forceRefresh: forceRefresh,
+      );
       brands.assignAll(result);
     } catch (e) {
+      brandsError.value = e.toString();
       TLoaders.warningSnackBar(title: 'Oh Snap', message: e.toString());
     } finally {
       brandsLoading.value = false;
@@ -167,7 +179,8 @@ class ProductController extends GetxController {
     if (smallestPrice == largestPrice || smallestPrice == double.infinity) {
       return _formatAmount(largestPrice);
     }
-    return '${_formatAmount(smallestPrice)} - ₹${_formatAmount(largestPrice)}';
+    final currency = AppConfigController.orRegister.config.value.currencySymbol;
+    return '${_formatAmount(smallestPrice)} - $currency${_formatAmount(largestPrice)}';
   }
 
   String? calculateSalePercentage(double originalPrice, double? salePrice) {
@@ -178,6 +191,8 @@ class ProductController extends GetxController {
     return percentage.toStringAsFixed(0);
   }
 
-  String getProductStockStatus(int stock) =>
-      stock > 0 ? 'In Stock' : 'Out of Stock';
+  String getProductStockStatus(int stock) {
+    final cfg = AppConfigController.orRegister.config.value;
+    return stock > 0 ? cfg.inStockLabel : cfg.outOfStockLabel;
+  }
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:cartify/common_widget/widgets/images/t_rounded_image.dart';
 import 'package:cartify/common_widget/widgets/shimmers/shimmer_effect.dart';
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/banner_controller.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
@@ -66,8 +67,30 @@ class _TPromoSliderState extends State<TPromoSlider> {
         );
       }
 
+      if (controller.hasError.value && controller.banners.isEmpty) {
+        final cfg = AppConfigController.orRegister.config.value;
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(controller.errorMessage.value.isNotEmpty
+                  ? controller.errorMessage.value
+                  : cfg.errorGenericSubtitle),
+              const SizedBox(width: 10),
+              TextButton(
+                onPressed: () => controller.fetchBanners(forceRefresh: true),
+                child: Text(cfg.retryLabel),
+              ),
+            ],
+          ),
+        );
+      }
+
       if (controller.banners.isEmpty) {
-        return const Center(child: Text('No Banners Found'));
+        return Center(
+          child: Text(AppConfigController.orRegister.config.value.noBannersText),
+        );
       }
 
       return Column(

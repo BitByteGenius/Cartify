@@ -2,6 +2,7 @@ import 'package:cartify/common_widget/widgets/image_text_widgets/product_price_t
 import 'package:cartify/common_widget/widgets/products/cart/add_remove_button.dart';
 import 'package:cartify/common_widget/widgets/products/cart/cart_item.dart';
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +20,7 @@ class TCartItems extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cartController = CartController.instance;
+    final cfg = AppConfigController.orRegister.config.value;
 
     return Obx(() {
       if (cartController.cartItems.isEmpty) {
@@ -35,12 +37,12 @@ class TCartItems extends StatelessWidget {
                 ),
                 const SizedBox(height: TSizes.spaceBtwItems),
                 Text(
-                  'Your cart is empty',
+                  cfg.emptyCartTitle,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: TSizes.xs),
                 Text(
-                  'Browse daily essentials and add items to get started.',
+                  cfg.emptyCartSubtitle,
                   style: Theme.of(context).textTheme.bodyMedium,
                   textAlign: TextAlign.center,
                 ),
@@ -50,25 +52,33 @@ class TCartItems extends StatelessWidget {
         );
       }
 
+      if (!showAddRemoveButtons) {
+        // Non-scrollable compact checkout summary (typically 1-5 items inside parent scroll)
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < cartController.cartItems.length; i++) ...[
+              if (i > 0) const SizedBox(height: TSizes.spaceBtwSections),
+              TCartItem(cartItem: cartController.cartItems[i]),
+            ],
+          ],
+        );
+      }
+
       return ListView.separated(
-        shrinkWrap: true,
-        physics: showAddRemoveButtons
-            ? const AlwaysScrollableScrollPhysics()
-            : const NeverScrollableScrollPhysics(),
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
         separatorBuilder: (_, _) =>
             const SizedBox(height: TSizes.spaceBtwSections),
         itemCount: cartController.cartItems.length,
         itemBuilder: (_, index) {
           final item = cartController.cartItems[index];
-          return Column(
-            children: [
-              //----cart items---
-              TCartItem(cartItem: item),
-              if (showAddRemoveButtons)
+          return RepaintBoundary(
+            child: Column(
+              children: [
+                TCartItem(cartItem: item),
                 const SizedBox(height: TSizes.spaceBtwItems),
-
-              //----Add Remove Buttons with total price----
-              if (showAddRemoveButtons)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -89,7 +99,8 @@ class TCartItems extends StatelessWidget {
                     ),
                   ],
                 ),
-            ],
+              ],
+            ),
           );
         },
       );

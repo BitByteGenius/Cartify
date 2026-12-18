@@ -1,13 +1,20 @@
 import 'package:cartify/common_widget/widgets/login_singup/loaders/loader.dart';
+import 'package:cartify/data/repositories/cart_repository.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/models/cart_item_model.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/utils/constants/enums.dart';
 import 'package:cartify/utils/local_storage/hive_storage.dart';
 import 'package:get/get.dart';
 
-/// Manages guest and authenticated shopping cart state persisted via Hive.
+/// Manages guest and authenticated shopping cart state persisted via [CartRepository].
 class CartController extends GetxController {
+  CartController({CartRepository? repository})
+      : _repository = repository ?? CartRepositoryProvider.create();
+
   static CartController get instance => Get.find();
+
+  final CartRepository _repository;
 
   final RxList<CartItemModel> cartItems = <CartItemModel>[].obs;
   final RxInt productQuantityInCart = 1.obs;
@@ -123,7 +130,8 @@ class CartController extends GetxController {
 
     _persistCart();
     if (showToast) {
-      TLoaders.customToast(message: '${product.title} added to cart');
+      final cfg = AppConfigController.orRegister.config.value;
+      TLoaders.customToast(message: '${product.title} ${cfg.addedLabel}');
     }
   }
 
@@ -153,9 +161,10 @@ class CartController extends GetxController {
   Future<void> clearCart() async {
     cartItems.clear();
     await THiveStorage.clearCart();
+    await _repository.syncCart(const []);
   }
 
   void _persistCart() {
-    THiveStorage.saveCart(cartItems.map((e) => e.toJson()).toList());
+    _repository.syncCart(cartItems.toList(growable: false));
   }
 }

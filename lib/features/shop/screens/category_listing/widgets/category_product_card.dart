@@ -1,4 +1,5 @@
 import 'package:cartify/common_widget/widgets/animations/roll_up_counter_text.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/models/category_listing_models.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_showcase_data.dart';
@@ -26,7 +27,6 @@ class CategoryProductCard extends StatefulWidget {
 }
 
 class _CategoryProductCardState extends State<CategoryProductCard> {
-  int _activeImageIndex = 0;
   VariantOption? _selectedVariant;
 
   static const Color _green = Color(0xFF0C831F);
@@ -40,12 +40,8 @@ class _CategoryProductCardState extends State<CategoryProductCard> {
   static const Color _nutritionText = Color(0xFF5C5338);
   static const Color _starGold = Color(0xFFF5B400);
 
-  String _formatPrice(double value) {
-    if (value == value.truncateToDouble()) {
-      return '₹${value.toInt()}';
-    }
-    return '₹${value.toStringAsFixed(2)}';
-  }
+  String _formatPrice(double value) =>
+      AppConfigController.orRegister.formatPrice(value);
 
   Future<void> _openVariantPicker(BuildContext context) async {
     final variants = widget.product.variants;
@@ -147,9 +143,9 @@ class _CategoryProductCardState extends State<CategoryProductCard> {
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: _green, width: 1.1),
                             ),
-                            child: const Text(
-                              'ADD',
-                              style: TextStyle(
+                            child: Text(
+                              AppConfigController.orRegister.config.value.addCtaLabel,
+                              style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: _green,
@@ -192,83 +188,9 @@ class _CategoryProductCardState extends State<CategoryProductCard> {
           // 1. Rounded Image Container + Carousel Dots + Veg/Non-Veg Indicator
           AspectRatio(
             aspectRatio: 1.0,
-            child: Container(
-              decoration: BoxDecoration(
-                color: const Color(0xFFF6F7F9),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: const Color(0xFFECEEF2),
-                  width: 0.7,
-                ),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    PageView.builder(
-                      itemCount: item.images.isNotEmpty ? item.images.length : 1,
-                      physics: const BouncingScrollPhysics(),
-                      onPageChanged: (idx) =>
-                          setState(() => _activeImageIndex = idx),
-                      itemBuilder: (_, idx) {
-                        final img = item.images.isNotEmpty ? item.images[idx] : '';
-                        return ShowcaseCachedImage(
-                          imageUrl: img,
-                          fit: BoxFit.cover,
-                          memCacheWidth: 320,
-                        );
-                      },
-                    ),
-                    // Bottom-left Carousel Dots
-                    if (item.images.length > 1)
-                      Positioned(
-                        left: 6,
-                        bottom: 6,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 5,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.88),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: List.generate(
-                              item.images.length.clamp(1, 5),
-                              (dotIdx) {
-                                final active = dotIdx == _activeImageIndex;
-                                return Container(
-                                  width: active ? 5.5 : 4.5,
-                                  height: active ? 5.5 : 4.5,
-                                  margin: EdgeInsets.only(
-                                    right: dotIdx < item.images.length - 1
-                                        ? 3
-                                        : 0,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: active
-                                        ? const Color(0xFF374151)
-                                        : const Color(0xFFCBD5E1),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ),
-                      ),
-                    // Bottom-right Veg / Non-Veg Symbol
-                    Positioned(
-                      right: 6,
-                      bottom: 6,
-                      child: _VegNonVegBadge(isVeg: item.isVeg),
-                    ),
-                  ],
-                ),
-              ),
+            child: _ProductImageCarousel(
+              images: item.images,
+              isVeg: item.isVeg,
             ),
           ),
 
@@ -431,18 +353,18 @@ class _CategoryProductCardState extends State<CategoryProductCard> {
                       color: _frozenBg,
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.ac_unit_rounded,
                           size: 11,
                           color: _frozenText,
                         ),
-                        SizedBox(width: 3),
+                        const SizedBox(width: 3),
                         Text(
-                          'Frozen',
-                          style: TextStyle(
+                          AppConfigController.orRegister.config.value.frozenLabel,
+                          style: const TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
                             color: _frozenText,
@@ -659,10 +581,10 @@ class _CategoryAddButton extends StatelessWidget {
               padding: EdgeInsets.symmetric(
                 vertical: hasOptions ? 4.5 : 7,
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
-                  'ADD',
-                  style: TextStyle(
+                  AppConfigController.orRegister.config.value.addCtaLabel,
+                  style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w800,
                     color: _CategoryProductCardState._green,
@@ -758,4 +680,112 @@ class _NonVegTrianglePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _NonVegTrianglePainter oldDelegate) =>
       oldDelegate.color != color;
+}
+
+/// Isolated image carousel with localized [ValueNotifier] dot indicator
+/// so swiping images never triggers a parent [CategoryProductCard] rebuild.
+class _ProductImageCarousel extends StatefulWidget {
+  const _ProductImageCarousel({
+    required this.images,
+    required this.isVeg,
+  });
+
+  final List<String> images;
+  final bool isVeg;
+
+  @override
+  State<_ProductImageCarousel> createState() => _ProductImageCarouselState();
+}
+
+class _ProductImageCarouselState extends State<_ProductImageCarousel> {
+  final ValueNotifier<int> _activeIndex = ValueNotifier<int>(0);
+
+  @override
+  void dispose() {
+    _activeIndex.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final images = widget.images;
+    return RepaintBoundary(
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFFF6F7F9),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: const Color(0xFFECEEF2),
+            width: 0.7,
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              PageView.builder(
+                itemCount: images.isNotEmpty ? images.length : 1,
+                physics: const BouncingScrollPhysics(),
+                onPageChanged: (idx) => _activeIndex.value = idx,
+                itemBuilder: (_, idx) {
+                  final img = images.isNotEmpty ? images[idx] : '';
+                  return ShowcaseCachedImage(
+                    imageUrl: img,
+                    fit: BoxFit.cover,
+                    memCacheWidth: 320,
+                  );
+                },
+              ),
+              if (images.length > 1)
+                Positioned(
+                  left: 6,
+                  bottom: 6,
+                  child: ValueListenableBuilder<int>(
+                    valueListenable: _activeIndex,
+                    builder: (_, currentIdx, _) => Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.88),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: List.generate(
+                          images.length.clamp(1, 5),
+                          (dotIdx) {
+                            final active = dotIdx == currentIdx;
+                            return Container(
+                              width: active ? 5.5 : 4.5,
+                              height: active ? 5.5 : 4.5,
+                              margin: EdgeInsets.only(
+                                right: dotIdx < images.length - 1 ? 3 : 0,
+                              ),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: active
+                                    ? const Color(0xFF374151)
+                                    : const Color(0xFFCBD5E1),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              Positioned(
+                right: 6,
+                bottom: 6,
+                child: _VegNonVegBadge(isVeg: widget.isVeg),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

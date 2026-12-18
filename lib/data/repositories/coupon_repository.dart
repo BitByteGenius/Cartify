@@ -1,54 +1,97 @@
+import 'package:cartify/common/network/api_client.dart';
 import 'package:cartify/common/network/api_constants.dart';
-import 'package:cartify/common/network/api_exception.dart';
-import 'package:cartify/common/network/network_service.dart';
-import 'package:cartify/data/dummy/grocery_dummy_data.dart';
+import 'package:cartify/core/config/app_env.dart';
+import 'package:cartify/data/mock/mock_storefront_payload.dart';
 import 'package:cartify/features/shop/models/coupon_model.dart';
+import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 
-class CouponRepository extends GetxController {
-  static CouponRepository get instance => Get.find();
+/// Contract for validating and retrieving promotional coupons.
+abstract class CouponDataSource {
+  Future<CouponModel?> getCoupon(String code, {CancelToken? cancelToken});
+}
 
-  final NetworkService _networkService = NetworkService();
+class CouponRepositoryProvider {
+  CouponRepositoryProvider._();
 
-  /// Validate a coupon against `/api/coupons/:code`.
-  ///
-  /// Falls back to [GroceryDummyData] only on connectivity/network failure,
-  /// never masking real 4xx validation errors from a running backend.
-  Future<CouponModel?> getCoupon(String code) async {
+  static CouponDataSource create({ApiClient? apiClient}) {
+    if (AppEnv.useMockApi) {
+      return MockCouponRepository();
+    }
+    return RemoteCouponRepository(apiClient ?? ApiClient.instance);
+  }
+}
+
+class MockCouponRepository implements CouponDataSource {
+  MockCouponRepository({this.simulatedLatency = Duration.zero});
+
+  final Duration simulatedLatency;
+
+  static final List<CouponModel> _coupons = mockCouponsJson
+      .map((e) => CouponModel.fromJson(Map<String, dynamic>.from(e)))
+      .toList(growable: false);
+
+  @override
+  Future<CouponModel?> getCoupon(
+    String code, {
+    CancelToken? cancelToken,
+  }) async {
+    if (simulatedLatency > Duration.zero) {
+      await Future.delayed(simulatedLatency);
+    }
+    final normalized = code.trim().toUpperCase();
+    for (final coupon in _coupons) {
+      if (coupon.code.toUpperCase() == normalized && coupon.isActive) {
+        return coupon;
+      }
+    }
+    return null;
+  }
+}
+
+class RemoteCouponRepository implements CouponDataSource {
+  RemoteCouponRepository(this._client);
+
+  final ApiClient _client;
+
+  @override
+  Future<CouponModel?> getCoupon(
+    String code, {
+    CancelToken? cancelToken,
+  }) async {
     final normalized = code.trim().toUpperCase();
     if (normalized.isEmpty) return null;
 
-    try {
-      final response = await _networkService.get(
-        '${ApiConstants.coupons}/$normalized',
-      );
-      final dynamic responseData = response.data;
-      if (responseData == null) return null;
+    final response = await _client.get(
+      '${ApiConstants.coupons}/$normalized',
+      cancelToken: cancelToken,
+    );
+    final dynamic responseData = response.data;
+    if (responseData == null) return null;
 
-      final Map<String, dynamic> data;
-      if (responseData is Map && responseData['data'] != null) {
-        data = Map<String, dynamic>.from(responseData['data']);
-      } else if (responseData is Map) {
-        data = Map<String, dynamic>.from(responseData);
-      } else {
-        return null;
-      }
-
-      return CouponModel.fromJson(data);
-    } on ApiException catch (e) {
-      // Preserve explicit backend validation responses (400/404)
-      if (e.statusCode != null) {
-        throw e.message;
-      }
-      if (GroceryDummyData.enabled) {
-        return GroceryDummyData.findCoupon(normalized);
-      }
-      throw e.message;
-    } catch (e) {
-      if (GroceryDummyData.enabled) {
-        return GroceryDummyData.findCoupon(normalized);
-      }
-      throw 'Something went wrong while validating coupon: $e';
+    final Map<String, dynamic> data;
+    if (responseData is Map && responseData['data'] is Map) {
+      data = Map<String, dynamic>.from(responseData['data'] as Map);
+    } else if (responseData is Map) {
+      data = Map<String, dynamic>.from(responseData);
+    } else {
+      return null;
     }
+
+    return CouponModel.fromJson(data);
+  }
+}
+
+/// GetX facade kept for controller bindings; delegates to [CouponDataSource].
+class CouponRepository extends GetxController {
+  CouponRepository({CouponDataSource? dataSource})
+      : _dataSource = dataSource ?? CouponRepositoryProvider.create();
+
+  static CouponRepository get instance => Get.find();
+
+  final CouponDataSource _dataSource;
+
+  Future<CouponModel?> getCoupon(String code, {CancelToken? cancelToken}) {
+    return _dataSource.getCoupon(code, cancelToken: cancelToken);
   }
 }

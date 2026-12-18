@@ -1,24 +1,27 @@
-class ApiConstants {
-  static const String baseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'http://localhost:5000/api/',
-  );
+import 'package:cartify/core/config/app_env.dart';
 
-  // Authentication paths (v1 Phone OTP + Legacy Refresh/Logout)
+class ApiConstants {
+  static String get baseUrl => AppEnv.baseUrl;
+
+  // App Config & Storefront v1 paths
+  static const String appConfig = "v1/config";
+  static const String homeFeed = "v1/home/feed";
+  static const String homePromoConfig = "v1/home/promo-config";
+  static const String searchCatalog = "v1/search";
+  static const String searchSuggestions = "v1/search/suggestions";
+  static const String locationServiceability = "v1/locations/serviceability";
+
+  // Authentication paths (v1 Phone OTP + Refresh/Logout)
   static const String sendOtp = "v1/auth/send-otp";
   static const String verifyOtp = "v1/auth/verify-otp";
   static const String refreshToken = "v1/auth/refresh-token";
   static const String refresh = "auth/refresh";
   static const String logout = "auth/logout";
   static const String logoutAll = "auth/logout-all";
-  // Legacy paths retained only for backend compatibility if needed
+  // Legacy auth endpoints kept only for backend compatibility
   static const String register = "auth/register";
   static const String login = "auth/login";
-  static const String verifyEmail = "auth/verify-email";
-  static const String verificationStatus = "auth/verification-status";
-  static const String resendVerification = "auth/resend-verification";
   static const String forgotPassword = "auth/forgot-password";
-  static const String resetPassword = "auth/reset-password";
 
   // User paths
   static const String userProfile = "users/profile";
@@ -32,11 +35,15 @@ class ApiConstants {
 
   // Catalog, Cart & Order paths
   static const String banners = "banners";
-  static const String homePromoConfig = "home/promo-config";
   static const String categories = "categories";
+  static String categorySubCategories(String id) => "v1/categories/$id/subcategories";
+  static String categoryProducts(String id) => "v1/categories/$id/products";
+  static String categoryFilters(String id) => "v1/categories/$id/filters";
   static const String products = "products";
   static String productById(String id) => "products/$id";
+  static String productReviews(String id) => "v1/products/$id/reviews";
   static const String brands = "brands";
+  static const String cartSync = "v1/cart/sync";
   static const String coupons = "coupons";
   static const String orders = "orders";
   static String orderById(String id) => "orders/$id";

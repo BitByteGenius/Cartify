@@ -7,6 +7,8 @@ class BannerController extends GetxController {
   static BannerController get instance => Get.find();
 
   final isLoading = false.obs;
+  final hasError = false.obs;
+  final errorMessage = ''.obs;
   final carousalCurrentIndex = 0.obs;
   final RxList<BannerModel> banners = <BannerModel>[].obs;
 
@@ -20,16 +22,20 @@ class BannerController extends GetxController {
     carousalCurrentIndex.value = index;
   }
 
-  /// Fetch active promotional banners from API (with dummy fallback when enabled).
-  Future<void> fetchBanners() async {
+  /// Fetch active promotional banners from [BannerRepository].
+  Future<void> fetchBanners({bool forceRefresh = false}) async {
     try {
       isLoading.value = true;
+      hasError.value = false;
+      errorMessage.value = '';
       final bannerRepo = Get.isRegistered<BannerRepository>()
           ? BannerRepository.instance
           : Get.put(BannerRepository());
-      final fetched = await bannerRepo.fetchBanners();
+      final fetched = await bannerRepo.fetchBanners(forceRefresh: forceRefresh);
       banners.assignAll(fetched);
     } catch (e) {
+      hasError.value = true;
+      errorMessage.value = e.toString();
       TLoaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
     } finally {
       isLoading.value = false;

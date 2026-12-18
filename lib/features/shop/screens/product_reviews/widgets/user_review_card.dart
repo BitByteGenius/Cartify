@@ -1,85 +1,122 @@
 import 'package:cartify/common_widget/widgets/products/ratings/rating_indicator.dart';
 import 'package:cartify/common_widget/widgets/rounded_container.dart';
 import 'package:cartify/core/theme/app_colors.dart';
-import 'package:cartify/utils/constants/image_string.dart';
+import 'package:cartify/features/shop/models/product_review_model.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
 import 'package:readmore/readmore.dart';
 
 class UserReviewCard extends StatelessWidget {
-  const UserReviewCard({super.key});
+  const UserReviewCard({super.key, required this.review});
+
+  final ProductReviewModel review;
 
   @override
   Widget build(BuildContext context) {
     final dark = THelperFunction.isDarkMode(context);
+    final isNetworkAvatar = review.avatarUrl.startsWith('http');
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Row(
               children: [
-
-                const CircleAvatar(backgroundImage: AssetImage(TImage.userProfieImage1)),
+                CircleAvatar(
+                  backgroundImage: isNetworkAvatar
+                      ? NetworkImage(review.avatarUrl)
+                      : AssetImage(review.avatarUrl) as ImageProvider,
+                ),
                 const SizedBox(width: TSizes.spaceBtwItems),
-                Text('Rahul Singh', style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                  review.userName,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ],
             ),
-            IconButton(onPressed: (){}, icon: const Icon(Icons.more_vert)),
+            IconButton(
+              onPressed: () {},
+              icon: const Icon(Icons.more_vert),
+            ),
           ],
         ),
-        //---- Reviews----
         Row(
           children: [
-            const TRtingBarIndicator(rating: 4),
+            TRtingBarIndicator(rating: review.rating),
             const SizedBox(width: TSizes.spaceBtwItems),
-            Text('01 Nov, 2023', style: Theme.of(context).textTheme.bodyMedium),
+            Text(
+              review.dateLabel,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
           ],
         ),
-
         const SizedBox(height: TSizes.spaceBtwItems),
-
         ReadMoreText(
-          'The user interface of the app is quit intuitive. I was able to nevigate and make purchases seamlessly. Great job!',
-        trimLines: 1,
-        trimMode: TrimMode.Line,
-        trimExpandedText: 'Show less',
-        trimCollapsedText: 'Show more',
-        moreStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primary),
-        lessStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primary),
+          review.comment,
+          trimLines: 2,
+          trimMode: TrimMode.Line,
+          trimExpandedText: ' Show less',
+          trimCollapsedText: ' Show more',
+          moreStyle: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: AppColors.primary,
+          ),
+          lessStyle: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: AppColors.primary,
+          ),
         ),
         const SizedBox(height: TSizes.spaceBtwItems),
-        
-        //--Company Reviews-----
-        TRoundedContainer(
-          showBorder: true,
-          borderColor: dark ? AppColors.darkBorder : AppColors.border,
-          backgroundColor: dark ? AppColors.darkSurface : AppColors.surface,
-          child: Padding(padding: const EdgeInsets.all(TSizes.md),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        if (review.hasStoreReply)
+          TRoundedContainer(
+            showBorder: true,
+            borderColor: dark ? AppColors.darkBorder : AppColors.border,
+            backgroundColor: dark ? AppColors.darkSurface : AppColors.surface,
+            child: Padding(
+              padding: const EdgeInsets.all(TSizes.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("Certify Store", style: Theme.of(context).textTheme.titleMedium),
-                  Text("02 Nov, 2023", style: Theme.of(context).textTheme.bodyMedium),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        review.storeReplyAuthor,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      Text(
+                        review.storeReplyDate,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: TSizes.spaceBtwItems),
+                  ReadMoreText(
+                    review.storeReplyText,
+                    trimLines: 2,
+                    trimMode: TrimMode.Line,
+                    trimExpandedText: ' Show less',
+                    trimCollapsedText: ' Show more',
+                    moreStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primary,
+                    ),
+                    lessStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primary,
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: TSizes.spaceBtwItems),
-              
-        ReadMoreText('The user interface of the app is quit intuitive. I was able to nevigate and make purchases seamlessly. Great job!',
-        trimLines: 1,
-        trimMode: TrimMode.Line,
-        trimExpandedText: 'Show less',
-        trimCollapsedText: 'Show more',
-        moreStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primary),
-        lessStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primary),
-        ),
-            ],
+            ),
           ),
-          ),
-        ),
         const SizedBox(height: TSizes.spaceBtwItems),
       ],
     );

@@ -1,5 +1,6 @@
 import 'package:cartify/common_widget/widgets/appbar/appbar.dart';
 import 'package:cartify/data/repositories/authentication.repo.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/screens/Cart/widgets/cart_items.dart';
 import 'package:cartify/features/shop/screens/checkout/checkout.dart';
@@ -13,19 +14,20 @@ class CartScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cartController = CartController.instance;
+    final cfg = AppConfigController.orRegister.config.value;
 
     return Scaffold(
       appBar: TAppBar(
         showBackArrow: true,
-        title: Text('Cart', style: Theme.of(context).textTheme.headlineSmall),
+        title: Text(
+          cfg.cartTitle,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
       ),
       body: const Padding(
         padding: EdgeInsets.all(TSizes.defaultSpace),
-        //-----Cart items----
         child: TCartItems(),
       ),
-
-      //--- Checkout Button----
       bottomNavigationBar: Obx(() {
         if (cartController.cartItems.isEmpty) {
           return const SizedBox.shrink();
@@ -40,7 +42,7 @@ class CartScreen extends StatelessWidget {
                 );
               },
               child: Text(
-                'Checkout ₹${cartController.totalCartPrice.toStringAsFixed(0)}',
+                '${cfg.checkoutLabel} ${AppConfigController.orRegister.formatPrice(cartController.totalCartPrice)}',
               ),
             ),
           ),
@@ -49,4 +51,3 @@ class CartScreen extends StatelessWidget {
     );
   }
 }
-

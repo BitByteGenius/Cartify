@@ -105,7 +105,7 @@ class SubCategoriesScreen extends StatelessWidget {
                 Column(
                   children: [
                     TSectionHeading(
-                      title: 'Fresh Selection',
+                      title: resolvedCategory.name,
                       onPressed: () => Get.to(
                         () => AllProducts(
                           title: resolvedCategory.name,

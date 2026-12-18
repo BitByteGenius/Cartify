@@ -3,6 +3,7 @@ import 'package:cartify/common_widget/widgets/animations/roll_up_counter_text.da
 import 'package:cartify/common_widget/widgets/images/t_rounded_image.dart';
 import 'package:cartify/common_widget/widgets/texts/t_brand_title_text_with_verified_icon.dart';
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/controllers/product/product_controller.dart';
 import 'package:cartify/features/shop/controllers/wishlist_controller.dart';
@@ -182,7 +183,9 @@ class TProductCardVertical extends StatelessWidget {
                       children: [
                         if (showMrp)
                           Text(
-                            '₹${product.price.toStringAsFixed(0)}',
+                            AppConfigController.orRegister.formatPrice(
+                              product.price,
+                            ),
                             style: Theme.of(context)
                                 .textTheme
                                 .labelSmall
@@ -194,7 +197,7 @@ class TProductCardVertical extends StatelessWidget {
                                 ),
                           ),
                         Text(
-                          '₹${controller.getProductPrice(product)}',
+                          '${AppConfigController.orRegister.config.value.currencySymbol}${controller.getProductPrice(product)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style:
@@ -270,7 +273,7 @@ class _InlineAddButton extends StatelessWidget {
           ),
           child: Center(
             child: Text(
-              'ADD',
+              AppConfigController.orRegister.config.value.addCtaLabel,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w800,

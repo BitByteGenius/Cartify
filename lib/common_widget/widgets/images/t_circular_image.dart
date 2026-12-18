@@ -1,5 +1,4 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:cartify/common_widget/widgets/shimmers/shimmer_effect.dart';
 import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
@@ -30,6 +29,9 @@ class TCircularImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final useNetwork = isNetworkImage || image.startsWith('http');
     final dark = THelperFunction.isDarkMode(context);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final cacheW = (width * dpr).round().clamp(32, 512);
+    final cacheH = (height * dpr).round().clamp(32, 512);
 
     Widget buildChild() {
       if (image.isEmpty) {
@@ -45,8 +47,14 @@ class TCircularImage extends StatelessWidget {
           fit: fit ?? BoxFit.cover,
           width: width,
           height: height,
-          progressIndicatorBuilder: (context, url, downloadProgress) =>
-              TShimmerEffect(width: width, height: height, radius: 100),
+          memCacheWidth: cacheW,
+          memCacheHeight: cacheH,
+          fadeInDuration: const Duration(milliseconds: 140),
+          placeholder: (_, _) => ColoredBox(
+            color: dark
+                ? AppColors.darkSurfaceVariant
+                : AppColors.surfaceVariant,
+          ),
           errorWidget: (context, url, error) => Icon(
             Iconsax.shop,
             size: width * 0.45,

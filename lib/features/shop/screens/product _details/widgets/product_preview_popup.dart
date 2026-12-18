@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cartify/common_widget/widgets/animations/liquid_heart_button.dart';
 import 'package:cartify/common_widget/widgets/animations/roll_up_counter_text.dart';
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/controllers/product/product_controller.dart';
 import 'package:cartify/features/shop/controllers/wishlist_controller.dart';
@@ -224,6 +225,12 @@ class _ProductPreviewPopupState extends State<ProductPreviewPopup> {
                               ? CachedNetworkImage(
                                   imageUrl: image,
                                   fit: BoxFit.contain,
+                                  memCacheWidth:
+                                      (MediaQuery.sizeOf(context).width *
+                                              MediaQuery.devicePixelRatioOf(
+                                                context,
+                                              ))
+                                          .round(),
                                   errorWidget: (_, _, _) => const Icon(
                                     Iconsax.box,
                                     size: 64,
@@ -254,7 +261,7 @@ class _ProductPreviewPopupState extends State<ProductPreviewPopup> {
                         textBaseline: TextBaseline.alphabetic,
                         children: [
                           Text(
-                            '₹${productCtrl.getProductPrice(product)}',
+                            '${AppConfigController.orRegister.config.value.currencySymbol}${productCtrl.getProductPrice(product)}',
                             style: Theme.of(context)
                                 .textTheme
                                 .headlineSmall
@@ -266,7 +273,9 @@ class _ProductPreviewPopupState extends State<ProductPreviewPopup> {
                           if (showMrp) ...[
                             const SizedBox(width: 8),
                             Text(
-                              '₹${product.price.toStringAsFixed(0)}',
+                              AppConfigController.orRegister.formatPrice(
+                                product.price,
+                              ),
                               style: Theme.of(context)
                                   .textTheme
                                   .bodyMedium
@@ -284,7 +293,11 @@ class _ProductPreviewPopupState extends State<ProductPreviewPopup> {
                       Text(
                         (product.description ?? '').isNotEmpty
                             ? product.description!
-                            : 'Farm-fresh organic produce carefully packed for rapid doorstep delivery.',
+                            : AppConfigController
+                                .orRegister
+                                .config
+                                .value
+                                .defaultProductFallbackDescription,
                         maxLines: 4,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -315,7 +328,11 @@ class _ProductPreviewPopupState extends State<ProductPreviewPopup> {
                               const SizedBox(width: 6),
                               Flexible(
                                 child: Text(
-                                  'Scroll down for full details',
+                                  AppConfigController
+                                      .orRegister
+                                      .config
+                                      .value
+                                      .scrollForDetailsLabel,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: Theme.of(context)
@@ -357,7 +374,10 @@ class _ProductPreviewPopupState extends State<ProductPreviewPopup> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text('Full Details'),
+                      child: Text(
+                        AppConfigController
+                            .orRegister.config.value.fullDetailsLabel,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -375,7 +395,10 @@ class _ProductPreviewPopupState extends State<ProductPreviewPopup> {
                               ),
                             ),
                             icon: const Icon(Iconsax.shopping_bag, size: 18),
-                            label: const Text('Add to Cart'),
+                            label: Text(
+                              AppConfigController
+                                  .orRegister.config.value.addToCartLabel,
+                            ),
                           );
                         }
                         return Container(

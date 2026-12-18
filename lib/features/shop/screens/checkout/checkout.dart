@@ -2,6 +2,7 @@ import 'package:cartify/common_widget/widgets/appbar/appbar.dart';
 import 'package:cartify/common_widget/widgets/products/cart/coupon_widget.dart';
 import 'package:cartify/common_widget/widgets/rounded_container.dart';
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/controllers/checkout_controller.dart';
 import 'package:cartify/features/shop/screens/Cart/widgets/cart_items.dart';
@@ -23,12 +24,13 @@ class CheckoutScreen extends StatelessWidget {
     final checkoutController = Get.isRegistered<CheckoutController>()
         ? CheckoutController.instance
         : Get.put(CheckoutController());
+    final cfg = AppConfigController.orRegister.config.value;
 
     return Scaffold(
       appBar: TAppBar(
         showBackArrow: true,
         title: Text(
-          'Order Review',
+          cfg.orderReviewTitle,
           style: Theme.of(context).textTheme.headlineSmall,
         ),
       ),
@@ -82,7 +84,7 @@ class CheckoutScreen extends StatelessWidget {
                         color: AppColors.onPrimary,
                       ),
                     )
-                  : Text('Pay ₹${total.toStringAsFixed(0)}'),
+                  : Text('${cfg.payLabel} ${cfg.formatPrice(total)}'),
             );
           }),
         ),

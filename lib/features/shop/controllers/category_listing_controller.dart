@@ -1,5 +1,6 @@
 import 'package:cartify/data/repositories/category_product_repository.dart';
 import 'package:cartify/features/shop/models/category_listing_models.dart';
+import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 
 /// Production GetX state controller for [CategoryProductListingScreen].
@@ -45,10 +46,29 @@ class CategoryListingController extends GetxController {
   final RxBool hasMore = false.obs;
   final RxInt currentPage = 1.obs;
 
+  CancelToken? _activeToken;
+
+  CancelToken _resetActiveToken() {
+    if (_activeToken != null && !(_activeToken!.isCancelled)) {
+      _activeToken!.cancel('Superseded by newer category filter/sub-category request');
+    }
+    _activeToken = CancelToken();
+    return _activeToken!;
+  }
+
+  @override
+  void onClose() {
+    if (_activeToken != null && !(_activeToken!.isCancelled)) {
+      _activeToken!.cancel('CategoryListingController closed');
+    }
+    super.onClose();
+  }
+
   Future<void> loadCategory({
     required String categoryId,
     required String categoryName,
   }) async {
+    final token = _resetActiveToken();
     this.categoryId.value = categoryId;
     this.categoryName.value = categoryName;
     filterState.value = FilterState.empty;
@@ -62,6 +82,7 @@ class CategoryListingController extends GetxController {
       final brandsFuture = _repository.fetchShopByBrands(categoryId);
       final subs = await subsFuture;
       final brands = await brandsFuture;
+      if (token.isCancelled) return;
 
       subCategories.assignAll(subs);
       shopByBrands.assignAll(brands);
@@ -80,17 +101,22 @@ class CategoryListingController extends GetxController {
         filters: filterState.value,
         page: 1,
         limit: pageSize,
+        cancelToken: token,
       );
 
       filtersMetadata.value = await metaFuture;
       final pageResponse = await productsFuture;
+      if (token.isCancelled) return;
       products.assignAll(pageResponse.items);
       hasMore.value = pageResponse.hasMore;
     } catch (e) {
+      if (token.isCancelled) return;
       hasError.value = true;
       errorMessage.value = e.toString();
     } finally {
-      isInitialLoading.value = false;
+      if (!token.isCancelled) {
+        isInitialLoading.value = false;
+      }
     }
   }
 
@@ -159,6 +185,7 @@ class CategoryListingController extends GetxController {
   }
 
   Future<void> _reloadFilteredProducts({bool refreshMetadata = false}) async {
+    final token = _resetActiveToken();
     isInitialLoading.value = true;
     hasError.value = false;
     errorMessage.value = '';
@@ -170,6 +197,7 @@ class CategoryListingController extends GetxController {
           categoryId.value,
           subCategoryId: selectedSubCategoryId.value,
         );
+        if (token.isCancelled) return;
       }
       final pageResponse = await _repository.fetchCategoryProducts(
         categoryId: categoryId.value,
@@ -178,14 +206,19 @@ class CategoryListingController extends GetxController {
         filters: filterState.value,
         page: 1,
         limit: pageSize,
+        cancelToken: token,
       );
+      if (token.isCancelled) return;
       products.assignAll(pageResponse.items);
       hasMore.value = pageResponse.hasMore;
     } catch (e) {
+      if (token.isCancelled) return;
       hasError.value = true;
       errorMessage.value = e.toString();
     } finally {
-      isInitialLoading.value = false;
+      if (!token.isCancelled) {
+        isInitialLoading.value = false;
+      }
     }
   }
 }

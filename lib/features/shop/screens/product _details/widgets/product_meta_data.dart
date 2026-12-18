@@ -4,6 +4,7 @@ import 'package:cartify/common_widget/widgets/rounded_container.dart';
 import 'package:cartify/common_widget/widgets/texts/product_title_text.dart';
 import 'package:cartify/common_widget/widgets/texts/t_brand_title_text_with_verified_icon.dart';
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/product/product_controller.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/utils/constants/enums.dart';
@@ -19,7 +20,8 @@ class TProductMetaData extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = ProductController.instance;
-     final salePercentage = controller.calculateSalePercentage(
+    final cfg = AppConfigController.orRegister.config.value;
+    final salePercentage = controller.calculateSalePercentage(
        product.price,
        product.salePrice,
      );
@@ -57,7 +59,7 @@ class TProductMetaData extends StatelessWidget {
             //---Price---
             if (isSingleProduct && (product.salePrice ?? 0) > 0)
               Text(
-                '₹${product.price}',
+                cfg.formatPrice(product.price),
                 style: Theme.of(context).textTheme.titleSmall!.apply(
                   decoration: TextDecoration.lineThrough,
                 ),
@@ -74,7 +76,7 @@ class TProductMetaData extends StatelessWidget {
         //--- Stock Status----
         Row(
           children: [
-            const TProductTitleText(title: 'status'),
+            TProductTitleText(title: cfg.statusLabel),
             const SizedBox(width: TSizes.spaceBtwItems),
             Text(controller.getProductStockStatus(product.stock), style: Theme.of(context).textTheme.titleMedium),
           ],

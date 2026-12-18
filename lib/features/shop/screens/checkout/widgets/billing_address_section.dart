@@ -2,6 +2,7 @@ import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
 import 'package:cartify/core/theme/app_colors.dart';
 import 'package:cartify/features/personalization/controllers/address_controller.dart';
 import 'package:cartify/features/personalization/screens/address/widgets/address.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/checkout_controller.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
@@ -23,6 +24,7 @@ class TBillingAddressSection extends StatelessWidget {
       return;
     }
 
+    final cfg = AppConfigController.orRegister.config.value;
     showModalBottomSheet<void>(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -38,7 +40,7 @@ class TBillingAddressSection extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Delivery Address',
+                  cfg.deliveryAddressTitle,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 TextButton(
@@ -46,7 +48,7 @@ class TBillingAddressSection extends StatelessWidget {
                     Navigator.pop(context);
                     Get.to(() => const UserAddressScreen());
                   },
-                  child: const Text('Manage'),
+                  child: Text(cfg.manageLabel),
                 ),
               ],
             ),
@@ -87,18 +89,19 @@ class TBillingAddressSection extends StatelessWidget {
     return Obx(() {
       final _ = addressController.addresses.length;
       final selected = checkoutController.activeAddress;
+      final cfg = AppConfigController.orRegister.config.value;
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TSectionHeading(
-            title: 'Shipping Address',
-            buttonTitle: selected == null ? 'Add' : 'Change',
+            title: cfg.shippingAddressTitle,
+            buttonTitle: selected == null ? cfg.addCtaLabel : cfg.changeLabel,
             onPressed: () => _selectOrAddAddress(context),
           ),
           if (selected == null)
             Text(
-              'Tap Add to select a delivery address',
+              cfg.tapAddAddressHint,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.hint,
                   ),

@@ -61,20 +61,22 @@ class _WavySuccessBadgeState extends State<WavySuccessBadge>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (_, _) => Transform.scale(
-        scale: _scaleAnim.value.clamp(0.0, 1.15),
-        child: SizedBox(
-          width: widget.size,
-          height: widget.size,
-          child: CustomPaint(
-            painter: _WavyBadgePainter(
-              tickProgress: _tickAnim.value,
-              badgeColor: widget.badgeColor,
-              secondaryColor: widget.secondaryColor,
-              tickColor: widget.tickColor,
-              scallopCount: widget.scallopCount,
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (_, _) => Transform.scale(
+          scale: _scaleAnim.value.clamp(0.0, 1.15),
+          child: SizedBox(
+            width: widget.size,
+            height: widget.size,
+            child: CustomPaint(
+              painter: _WavyBadgePainter(
+                tickProgress: _tickAnim.value,
+                badgeColor: widget.badgeColor,
+                secondaryColor: widget.secondaryColor,
+                tickColor: widget.tickColor,
+                scallopCount: widget.scallopCount,
+              ),
             ),
           ),
         ),

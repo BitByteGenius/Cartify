@@ -1,5 +1,7 @@
 import 'package:cartify/common_widget/widgets/animations/roll_up_counter_text.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
+import 'package:cartify/features/shop/controllers/home_feed_controller.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_showcase_data.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/product_preview_popup.dart';
 import 'package:flutter/material.dart';
@@ -12,25 +14,65 @@ import 'package:get/get.dart';
 class TrendingDishesSection extends StatelessWidget {
   const TrendingDishesSection({
     super.key,
-    this.items = HomeShowcaseData.trendingDishes,
+    this.title,
+    this.items,
   });
 
-  final List<TrendingDishItem> items;
+  final String? title;
+  final List<TrendingDishItem>? items;
 
   static const Color _titleColor = Color(0xFF111827);
 
   @override
   Widget build(BuildContext context) {
+    final currencySymbol =
+        AppConfigController.orRegister.config.value.currencySymbol;
+
+    if (items != null) {
+      final resolvedTitle = title ??
+          (Get.isRegistered<HomeFeedController>()
+              ? HomeFeedController.instance.feed.value.trendingDishesTitle
+              : '');
+      return _buildContent(
+        resolvedTitle,
+        items!,
+        currencySymbol,
+      );
+    }
+
+    final feedCtrl = Get.isRegistered<HomeFeedController>()
+        ? HomeFeedController.instance
+        : Get.put(HomeFeedController());
+
+    return Obx(() {
+      final feed = feedCtrl.feed.value;
+      return _buildContent(
+        title ?? feed.trendingDishesTitle,
+        feed.trendingDishes,
+        currencySymbol,
+      );
+    });
+  }
+
+  Widget _buildContent(
+    String sectionTitle,
+    List<TrendingDishItem> resolvedItems,
+    String currencySymbol,
+  ) {
+    if (resolvedItems.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return Padding(
       padding: const EdgeInsets.only(top: 18, bottom: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
-              'Trending dishes near you',
-              style: TextStyle(
+              sectionTitle,
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 color: _titleColor,
@@ -48,10 +90,11 @@ class TrendingDishesSection extends StatelessWidget {
                 parent: AlwaysScrollableScrollPhysics(),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: items.length,
+              itemCount: resolvedItems.length,
               separatorBuilder: (_, _) => const SizedBox(width: 12),
               itemBuilder: (context, index) => _TrendingDishCard(
-                dish: items[index],
+                dish: resolvedItems[index],
+                currencySymbol: currencySymbol,
               ),
             ),
           ),
@@ -62,9 +105,13 @@ class TrendingDishesSection extends StatelessWidget {
 }
 
 class _TrendingDishCard extends StatelessWidget {
-  const _TrendingDishCard({required this.dish});
+  const _TrendingDishCard({
+    required this.dish,
+    required this.currencySymbol,
+  });
 
   final TrendingDishItem dish;
+  final String currencySymbol;
 
   static const Color _cardTitleColor = Color(0xFF1F2937);
   static const Color _mrpColor = Color(0xFF4B5563);
@@ -76,9 +123,9 @@ class _TrendingDishCard extends StatelessWidget {
 
   String _formatPrice(double value) {
     if (value == value.truncateToDouble()) {
-      return '₹${value.toInt()}';
+      return '$currencySymbol${value.toInt()}';
     }
-    return '₹${value.toStringAsFixed(2)}';
+    return '$currencySymbol${value.toStringAsFixed(2)}';
   }
 
   String _formatRating(double rating) {

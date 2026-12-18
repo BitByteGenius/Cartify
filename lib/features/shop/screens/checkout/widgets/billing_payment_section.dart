@@ -1,6 +1,7 @@
 import 'package:cartify/common_widget/widgets/rounded_container.dart';
 import 'package:cartify/common_widget/widgets/texts/section_heading.dart';
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/checkout_controller.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
@@ -15,6 +16,7 @@ class TBillingPaymentSection extends StatelessWidget {
     CheckoutController controller,
   ) {
     final dark = THelperFunction.isDarkMode(context);
+    final cfg = AppConfigController.orRegister.config.value;
     showModalBottomSheet<void>(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -27,11 +29,11 @@ class TBillingPaymentSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Select Payment Method',
+              cfg.selectPaymentTitle,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: TSizes.spaceBtwItems),
-            for (final option in CheckoutController.paymentOptions)
+            for (final option in controller.paymentOptions)
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                 leading: TRoundedContainer(
@@ -41,7 +43,9 @@ class TBillingPaymentSection extends StatelessWidget {
                       ? AppColors.darkSurfaceVariant
                       : AppColors.surfaceVariant,
                   padding: const EdgeInsets.all(6),
-                  child: Image.asset(option.image, fit: BoxFit.contain),
+                  child: option.image.isNotEmpty
+                      ? Image.asset(option.image, fit: BoxFit.contain)
+                      : const Icon(Icons.payments_outlined),
                 ),
                 title: Text(option.name),
                 trailing: Obx(
@@ -71,12 +75,13 @@ class TBillingPaymentSection extends StatelessWidget {
     final controller = Get.isRegistered<CheckoutController>()
         ? CheckoutController.instance
         : Get.put(CheckoutController());
+    final cfg = AppConfigController.orRegister.config.value;
 
     return Column(
       children: [
         TSectionHeading(
-          title: 'Payment Method',
-          buttonTitle: 'Change',
+          title: cfg.paymentMethodTitle,
+          buttonTitle: cfg.changeLabel,
           onPressed: () => _showPaymentPicker(context, controller),
         ),
         const SizedBox(height: TSizes.spaceBtwItems / 2),
@@ -91,10 +96,12 @@ class TBillingPaymentSection extends StatelessWidget {
                     ? AppColors.darkSurfaceVariant
                     : AppColors.surfaceVariant,
                 padding: const EdgeInsets.all(TSizes.sm),
-                child: Image(
-                  image: AssetImage(method.image),
-                  fit: BoxFit.contain,
-                ),
+                child: method.image.isNotEmpty
+                    ? Image(
+                        image: AssetImage(method.image),
+                        fit: BoxFit.contain,
+                      )
+                    : const Icon(Icons.payments_outlined, size: 18),
               ),
               const SizedBox(width: TSizes.spaceBtwItems / 2),
               Text(method.name, style: Theme.of(context).textTheme.bodyLarge),

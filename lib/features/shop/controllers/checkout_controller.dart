@@ -6,8 +6,10 @@ import 'package:cartify/data/repositories/order_repository.dart';
 import 'package:cartify/features/personalization/controllers/address_controller.dart';
 import 'package:cartify/features/personalization/controllers/user_controller.dart';
 import 'package:cartify/features/personalization/models/address_model.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/controllers/order_controller.dart';
+import 'package:cartify/features/shop/models/app_config_model.dart';
 import 'package:cartify/features/shop/models/cart_item_model.dart';
 import 'package:cartify/features/shop/models/coupon_model.dart';
 import 'package:cartify/features/shop/models/order_model.dart';
@@ -24,18 +26,42 @@ class PaymentMethodOption {
 class CheckoutController extends GetxController {
   static CheckoutController get instance => Get.find();
 
-  static const List<PaymentMethodOption> paymentOptions = [
-    PaymentMethodOption(name: 'Google Pay', image: TImage.googlePay),
-    PaymentMethodOption(name: 'Paytm UPI', image: TImage.paytm),
-    PaymentMethodOption(name: 'Visa / Card', image: TImage.visa),
-    PaymentMethodOption(name: 'Cash on Delivery', image: TImage.creditCard),
-  ];
+  List<PaymentMethodOption> get paymentOptions {
+    final configured = AppConfigController.orRegister.config.value.paymentOptions;
+    if (configured.isEmpty) {
+      return const [PaymentMethodOption(name: '', image: TImage.googlePay)];
+    }
+    return configured
+        .map((e) => PaymentMethodOption(name: e.name, image: e.image))
+        .toList(growable: false);
+  }
 
-  final Rx<PaymentMethodOption> selectedPayment = paymentOptions.first.obs;
+  final Rx<PaymentMethodOption> selectedPayment =
+      const PaymentMethodOption(name: '', image: '').obs;
   final Rxn<CouponModel> appliedCoupon = Rxn<CouponModel>();
   final RxBool isApplyingCoupon = false.obs;
   final RxBool isProcessingOrder = false.obs;
   final Rxn<AddressModel> overrideAddress = Rxn<AddressModel>();
+
+  @override
+  void onInit() {
+    super.onInit();
+    _syncDefaultPayment(AppConfigController.orRegister.config.value);
+    ever<AppConfigModel>(
+      AppConfigController.orRegister.config,
+      _syncDefaultPayment,
+    );
+  }
+
+  void _syncDefaultPayment(AppConfigModel cfg) {
+    if (selectedPayment.value.name.isEmpty && cfg.paymentOptions.isNotEmpty) {
+      final first = cfg.paymentOptions.first;
+      selectedPayment.value = PaymentMethodOption(
+        name: first.name,
+        image: first.image,
+      );
+    }
+  }
 
   AddressModel? get activeAddress {
     if (overrideAddress.value != null) return overrideAddress.value;
@@ -64,8 +90,9 @@ class CheckoutController extends GetxController {
   }
 
   double shippingFee(double subtotal) {
-    if (subtotal <= 0 || subtotal >= 499) return 0.0;
-    return 40.0;
+    final cfg = AppConfigController.orRegister.config.value;
+    if (subtotal <= 0 || subtotal >= cfg.freeDeliveryThreshold) return 0.0;
+    return cfg.standardDeliveryFee;
   }
 
   double orderTotal(double subtotal) {
@@ -75,11 +102,12 @@ class CheckoutController extends GetxController {
   }
 
   Future<void> applyCoupon(String rawCode, double subtotal) async {
+    final cfg = AppConfigController.orRegister.config.value;
     final code = rawCode.trim().toUpperCase();
     if (code.isEmpty) {
       TLoaders.warningSnackBar(
-        title: 'Enter Promo Code',
-        message: 'Try FRESH10, GROCERY50, or CARTIFY100.',
+        title: cfg.enterPromoTitle,
+        message: cfg.enterPromoMessage,
       );
       return;
     }
@@ -103,7 +131,7 @@ class CheckoutController extends GetxController {
         TLoaders.warningSnackBar(
           title: 'Minimum Order Not Met',
           message:
-              'Add ₹${(coupon.minAmount - subtotal).toStringAsFixed(0)} more to unlock ${coupon.code}.',
+              'Add ${cfg.formatPrice(coupon.minAmount - subtotal)} more to unlock ${coupon.code}.',
         );
         return;
       }
@@ -112,7 +140,7 @@ class CheckoutController extends GetxController {
       TLoaders.successSnackBar(
         title: 'Coupon Applied',
         message:
-            'Saved ₹${coupon.discountAmount.toStringAsFixed(0)} with ${coupon.code}!',
+            'Saved ${cfg.formatPrice(coupon.discountAmount)} with ${coupon.code}!',
       );
     } catch (e) {
       TLoaders.errorSnackBar(
@@ -129,11 +157,12 @@ class CheckoutController extends GetxController {
   }
 
   Future<void> processOrder() async {
+    final cfg = AppConfigController.orRegister.config.value;
     final cartController = CartController.instance;
     if (cartController.cartItems.isEmpty) {
       TLoaders.warningSnackBar(
-        title: 'Empty Cart',
-        message: 'Add grocery items before placing an order.',
+        title: cfg.emptyCartTitle,
+        message: cfg.emptyCartSubtitle,
       );
       return;
     }
@@ -155,7 +184,9 @@ class CheckoutController extends GetxController {
           totalAmount: total,
           orderDate: DateTime.now(),
           deliveryDate: DateTime.now().add(const Duration(days: 1)),
-          paymentMethod: selectedPayment.value.name,
+          paymentMethod: selectedPayment.value.name.isEmpty
+              ? (paymentOptions.isNotEmpty ? paymentOptions.first.name : '')
+              : selectedPayment.value.name,
           address: activeAddress,
           items: CartItemModel(
             cartId: 'cart_${DateTime.now().millisecondsSinceEpoch}',
@@ -178,9 +209,8 @@ class CheckoutController extends GetxController {
         Get.off(
           () => SuccessScreen(
             image: TImage.successfulPaymentIcon,
-            title: 'Order Placed!',
-            subTitle:
-                'Fresh groceries are being packed and will arrive soon.',
+            title: cfg.orderPlacedTitle,
+            subTitle: cfg.orderPlacedSubtitle,
             onPressed: () => Get.offAll(() => const NavigationMenu()),
           ),
         );

@@ -43,6 +43,10 @@ class TProductImageSlider extends StatelessWidget {
                       child: image.startsWith('http')
                           ? CachedNetworkImage(
                               imageUrl: image,
+                              memCacheWidth:
+                                  (MediaQuery.sizeOf(context).width *
+                                          MediaQuery.devicePixelRatioOf(context))
+                                      .round(),
                               progressIndicatorBuilder:
                                   (_, _, downloadProgress) =>
                                       CircularProgressIndicator(
@@ -66,7 +70,6 @@ class TProductImageSlider extends StatelessWidget {
               child: SizedBox(
                 height: 80,
                 child: ListView.separated(
-                  shrinkWrap: true,
                   scrollDirection: Axis.horizontal,
                   separatorBuilder: (_, _) =>
                       const SizedBox(width: TSizes.spaceBtwItems),

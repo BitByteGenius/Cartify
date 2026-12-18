@@ -1,21 +1,27 @@
+import 'package:cartify/data/repositories/location_repository.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 class LocationController extends GetxController {
-  LocationController({this.autoInitialize = true});
+  LocationController({
+    this.autoInitialize = true,
+    LocationRepository? repository,
+  }) : _repository = repository ?? LocationRepositoryProvider.create();
 
   static LocationController get instance => Get.find();
 
   final bool autoInitialize;
+  final LocationRepository _repository;
 
-  static const List<String> locationTypes = ['Home', 'Office', 'Other'];
+  final RxList<String> availableLocationTypes = <String>[].obs;
   static const String _typeStorageKey = 'OJIKART_LOCATION_TYPE';
   static const String _addressStorageKey = 'OJIKART_LOCATION_ADDRESS';
 
-  final RxString selectedLocationType = 'Home'.obs;
-  final RxString currentAddress = 'Fetching current location...'.obs;
+  final RxString selectedLocationType = ''.obs;
+  final RxString currentAddress = ''.obs;
   final RxnDouble latitude = RxnDouble();
   final RxnDouble longitude = RxnDouble();
   final RxBool isFetchingLocation = false.obs;
@@ -33,10 +39,28 @@ class LocationController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    final cfg = AppConfigController.orRegister.config.value;
+    if (cfg.locationTypes.isNotEmpty) {
+      availableLocationTypes.assignAll(cfg.locationTypes);
+      selectedLocationType.value = cfg.locationTypes.first;
+    }
+    if (cfg.fetchingLocationText.isNotEmpty) {
+      currentAddress.value = cfg.fetchingLocationText;
+    }
     _loadCachedLocation();
     if (autoInitialize) {
+      _syncLocationTypes();
       fetchCurrentLocation(promptPermission: true);
     }
+  }
+
+  Future<void> _syncLocationTypes() async {
+    try {
+      final types = await _repository.fetchLocationTypes();
+      if (types.isNotEmpty) {
+        availableLocationTypes.assignAll(types);
+      }
+    } catch (_) {}
   }
 
   void _loadCachedLocation() {
@@ -44,7 +68,7 @@ class LocationController extends GetxController {
     if (storage == null) return;
     try {
       final cachedType = storage.read(_typeStorageKey)?.toString();
-      if (cachedType != null && locationTypes.contains(cachedType)) {
+      if (cachedType != null && availableLocationTypes.contains(cachedType)) {
         selectedLocationType.value = cachedType;
       } else {
         needsTypePrompt.value = true;
@@ -67,7 +91,7 @@ class LocationController extends GetxController {
   }
 
   void setLocationType(String type) {
-    if (!locationTypes.contains(type)) return;
+    if (!availableLocationTypes.contains(type)) return;
     selectedLocationType.value = type;
     needsTypePrompt.value = false;
     _saveCachedLocation();
@@ -77,7 +101,7 @@ class LocationController extends GetxController {
     required String type,
     required String address,
   }) {
-    if (locationTypes.contains(type)) {
+    if (availableLocationTypes.contains(type)) {
       selectedLocationType.value = type;
     }
     final cleaned = address.trim();
@@ -131,7 +155,9 @@ class LocationController extends GetxController {
         _saveCachedLocation();
       }
     } catch (_) {
-      _applyFallbackAddress('Select delivery location');
+      _applyFallbackAddress(
+        AppConfigController.orRegister.config.value.selectDeliveryAreaLabel,
+      );
     } finally {
       isFetchingLocation.value = false;
     }
@@ -182,7 +208,9 @@ class LocationController extends GetxController {
   }
 
   void _applyFallbackAddress(String fallback) {
-    if (currentAddress.value == 'Fetching current location...' ||
+    final fetchingText =
+        AppConfigController.orRegister.config.value.fetchingLocationText;
+    if (currentAddress.value == fetchingText ||
         currentAddress.value.isEmpty) {
       currentAddress.value = fallback;
     }

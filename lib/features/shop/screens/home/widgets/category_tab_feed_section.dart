@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/category_controller.dart';
 import 'package:cartify/features/shop/controllers/home_promo_controller.dart';
 import 'package:cartify/features/shop/controllers/product/product_controller.dart';
@@ -83,18 +84,18 @@ class CategoryTabFeedSection extends StatelessWidget {
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'View all',
-                        style: TextStyle(
+                        AppConfigController.orRegister.config.value.viewAllLabel,
+                        style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
                         ),
                       ),
-                      SizedBox(width: 2),
-                      Icon(Icons.arrow_forward_ios_rounded, size: 12),
+                      const SizedBox(width: 2),
+                      const Icon(Icons.arrow_forward_ios_rounded, size: 12),
                     ],
                   ),
                 ),
@@ -154,7 +155,7 @@ class CategoryTabFeedSection extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Tap "View all" to browse fresh ${activeTab.title} picks.',
+                        '${activeTab.title} — ${AppConfigController.orRegister.config.value.emptyCategorySubtitle}',
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
@@ -251,7 +252,7 @@ class _MiniFilteredProductCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '₹${displayPrice.toStringAsFixed(0)}',
+                    AppConfigController.orRegister.formatPrice(displayPrice),
                     style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w800,

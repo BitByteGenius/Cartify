@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
 
@@ -8,23 +9,16 @@ class TRotatingSearchBar extends StatefulWidget {
     super.key,
     required this.onTap,
     this.onVoiceTap,
-    this.categories = defaultCategories,
+    this.prefixText,
+    this.categories = const [],
     this.rotationInterval = const Duration(seconds: 2),
     this.height = 50,
     this.padding = const EdgeInsets.symmetric(horizontal: 16),
   });
 
-  static const List<String> defaultCategories = [
-    'Groceries',
-    'Fruits',
-    'Dairy',
-    'Vegetables',
-    'Snacks',
-    'Beverages',
-  ];
-
   final VoidCallback onTap;
   final VoidCallback? onVoiceTap;
+  final String? prefixText;
   final List<String> categories;
   final Duration rotationInterval;
   final double height;
@@ -41,11 +35,33 @@ class _TRotatingSearchBarState extends State<TRotatingSearchBar> {
   @override
   void initState() {
     super.initState();
-    if (widget.categories.length > 1) {
+    _restartTimer();
+  }
+
+  @override
+  void didUpdateWidget(covariant TRotatingSearchBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.categories.length != widget.categories.length ||
+        oldWidget.rotationInterval != widget.rotationInterval) {
+      _currentIndex = 0;
+      _restartTimer();
+    }
+  }
+
+  List<String> get _effectiveCategories {
+    if (widget.categories.isNotEmpty) return widget.categories;
+    return AppConfigController.orRegister.config.value.rotatingSearchHints;
+  }
+
+  void _restartTimer() {
+    _timer?.cancel();
+    final items = _effectiveCategories;
+    if (items.length > 1) {
       _timer = Timer.periodic(widget.rotationInterval, (_) {
-        if (!mounted) return;
+        final active = _effectiveCategories;
+        if (!mounted || active.isEmpty) return;
         setState(() {
-          _currentIndex = (_currentIndex + 1) % widget.categories.length;
+          _currentIndex = (_currentIndex + 1) % active.length;
         });
       });
     }
@@ -64,9 +80,12 @@ class _TRotatingSearchBarState extends State<TRotatingSearchBar> {
     final borderColor = dark ? AppColors.darkBorder : AppColors.border;
     final dividerColor = dark ? AppColors.darkBorder : const Color(0xFFE5E7EB);
     final hintColor = dark ? AppColors.darkHint : AppColors.hint;
-    final currentCategory = widget.categories.isNotEmpty
-        ? widget.categories[_currentIndex % widget.categories.length]
-        : 'Groceries';
+    final cfg = AppConfigController.orRegister.config.value;
+    final effectivePrefix = widget.prefixText ?? cfg.searchPrefix;
+    final categories = _effectiveCategories;
+    final currentCategory = categories.isNotEmpty
+        ? categories[_currentIndex % categories.length]
+        : '';
 
     return Padding(
       padding: widget.padding,
@@ -101,7 +120,7 @@ class _TRotatingSearchBarState extends State<TRotatingSearchBar> {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  'Search ',
+                  effectivePrefix,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: hintColor,
                         fontSize: 14,
@@ -109,10 +128,11 @@ class _TRotatingSearchBarState extends State<TRotatingSearchBar> {
                       ),
                 ),
                 Expanded(
-                  child: ClipRect(
-                    child: SizedBox(
-                      height: 22,
-                      child: AnimatedSwitcher(
+                  child: RepaintBoundary(
+                    child: ClipRect(
+                      child: SizedBox(
+                        height: 22,
+                        child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 380),
                         switchInCurve: Curves.easeOutCubic,
                         switchOutCurve: Curves.easeInCubic,
@@ -161,6 +181,7 @@ class _TRotatingSearchBarState extends State<TRotatingSearchBar> {
                       ),
                     ),
                   ),
+                ),
                 ),
                 Container(
                   key: const Key('home_search_mic_divider'),

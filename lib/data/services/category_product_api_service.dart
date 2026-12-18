@@ -1,6 +1,34 @@
-import 'package:cartify/common/network/dio_client.dart';
+import 'package:cartify/common/network/api_client.dart';
+import 'package:cartify/common/network/api_constants.dart';
 import 'package:cartify/features/shop/models/category_listing_models.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+
+PaginatedCategoryProductsResponse _parseCategoryProductsInIsolate(
+  Map<String, dynamic> args,
+) {
+  final rawItems = args['rawItems'] as List<dynamic>;
+  final items = rawItems
+      .whereType<Map>()
+      .map(
+        (e) => CategoryProductItem.fromJson(
+          Map<String, dynamic>.from(e),
+        ),
+      )
+      .toList();
+  final totalCount = (args['totalCount'] as num?)?.toInt() ?? items.length;
+  final currentPage = (args['currentPage'] as num?)?.toInt() ?? 1;
+  final limit = (args['limit'] as num?)?.toInt() ?? 12;
+  final hasMore = args['hasMore'] as bool? ?? (currentPage * limit < totalCount);
+
+  return PaginatedCategoryProductsResponse(
+    items: items,
+    page: currentPage,
+    limit: limit,
+    totalCount: totalCount,
+    hasMore: hasMore,
+  );
+}
 
 /// REST API client for category product listings, sub-categories, and filter facets.
 /// Mirrors the production backend routes:
@@ -8,18 +36,10 @@ import 'package:dio/dio.dart';
 /// - `GET /api/v1/categories/{id}/subcategories`
 /// - `GET /api/v1/categories/{id}/filters`
 class CategoryProductApiService {
-  CategoryProductApiService({Dio? dio}) : _dio = dio ?? DioClient.dio;
+  CategoryProductApiService({ApiClient? apiClient})
+      : _client = apiClient ?? ApiClient.instance;
 
-  final Dio _dio;
-
-  static String categoryProductsEndpoint(String categoryId) =>
-      'v1/categories/$categoryId/products';
-
-  static String categorySubCategoriesEndpoint(String categoryId) =>
-      'v1/categories/$categoryId/subcategories';
-
-  static String categoryFiltersEndpoint(String categoryId) =>
-      'v1/categories/$categoryId/filters';
+  final ApiClient _client;
 
   Future<PaginatedCategoryProductsResponse> getCategoryProducts({
     required String categoryId,
@@ -27,6 +47,7 @@ class CategoryProductApiService {
     FilterState filters = FilterState.empty,
     int page = 1,
     int limit = 12,
+    CancelToken? cancelToken,
   }) async {
     final queryParameters = filters.toQueryParameters(
       subCategoryId: subCategoryId,
@@ -34,49 +55,46 @@ class CategoryProductApiService {
       limit: limit,
     );
 
-    final response = await _dio.get<Map<String, dynamic>>(
-      categoryProductsEndpoint(categoryId),
+    final response = await _client.get(
+      ApiConstants.categoryProducts(categoryId),
       queryParameters: queryParameters,
+      cancelToken: cancelToken,
     );
 
-    final payload = response.data ?? const <String, dynamic>{};
-    final data = payload['data'] is Map<String, dynamic>
-        ? payload['data'] as Map<String, dynamic>
+    final raw = response.data;
+    final payload = raw is Map ? Map<String, dynamic>.from(raw) : const <String, dynamic>{};
+    final data = payload['data'] is Map
+        ? Map<String, dynamic>.from(payload['data'] as Map)
         : payload;
-    final rawItems = data['products'] ?? data['items'] ?? const [];
-    final items = rawItems is List
-        ? rawItems
-            .whereType<Map>()
-            .map(
-              (e) => CategoryProductItem.fromJson(
-                Map<String, dynamic>.from(e),
-              ),
-            )
-            .toList()
-        : <CategoryProductItem>[];
+    final rawItems = data['products'] ?? data['items'];
+    final itemsList = rawItems is List<dynamic> ? rawItems : const <dynamic>[];
 
-    final totalCount = (data['totalCount'] as num?)?.toInt() ?? items.length;
-    final currentPage = (data['page'] as num?)?.toInt() ?? page;
-    final hasMore =
-        data['hasMore'] as bool? ?? (currentPage * limit < totalCount);
+    final isolateArgs = <String, dynamic>{
+      'rawItems': itemsList,
+      'totalCount': data['totalCount'],
+      'currentPage': data['page'] ?? page,
+      'limit': limit,
+      'hasMore': data['hasMore'],
+    };
 
-    return PaginatedCategoryProductsResponse(
-      items: items,
-      page: currentPage,
-      limit: limit,
-      totalCount: totalCount,
-      hasMore: hasMore,
-    );
+    if (kIsWeb || itemsList.length < 15) {
+      return _parseCategoryProductsInIsolate(isolateArgs);
+    }
+    return compute(_parseCategoryProductsInIsolate, isolateArgs);
   }
 
   Future<List<SubCategoryModel>> getCategorySubCategories({
     required String categoryId,
+    CancelToken? cancelToken,
   }) async {
-    final response = await _dio.get<Map<String, dynamic>>(
-      categorySubCategoriesEndpoint(categoryId),
+    final response = await _client.get(
+      ApiConstants.categorySubCategories(categoryId),
+      cancelToken: cancelToken,
     );
-    final payload = response.data ?? const <String, dynamic>{};
-    final raw = payload['data'] ?? payload['subCategories'] ?? const [];
+    final rawBody = response.data;
+    final payload =
+        rawBody is Map ? Map<String, dynamic>.from(rawBody) : const <String, dynamic>{};
+    final raw = payload['data'] ?? payload['subCategories'];
     if (raw is! List) return const [];
     return raw
         .whereType<Map>()
@@ -87,17 +105,21 @@ class CategoryProductApiService {
   Future<CategoryFiltersMetadata> getCategoryFilters({
     required String categoryId,
     String? subCategoryId,
+    CancelToken? cancelToken,
   }) async {
-    final response = await _dio.get<Map<String, dynamic>>(
-      categoryFiltersEndpoint(categoryId),
+    final response = await _client.get(
+      ApiConstants.categoryFilters(categoryId),
       queryParameters: {
         if (subCategoryId != null && subCategoryId.isNotEmpty)
           'subCategoryId': subCategoryId,
       },
+      cancelToken: cancelToken,
     );
-    final payload = response.data ?? const <String, dynamic>{};
-    final data = payload['data'] is Map<String, dynamic>
-        ? payload['data'] as Map<String, dynamic>
+    final rawBody = response.data;
+    final payload =
+        rawBody is Map ? Map<String, dynamic>.from(rawBody) : const <String, dynamic>{};
+    final data = payload['data'] is Map
+        ? Map<String, dynamic>.from(payload['data'] as Map)
         : payload;
     return CategoryFiltersMetadata.fromJson(data);
   }

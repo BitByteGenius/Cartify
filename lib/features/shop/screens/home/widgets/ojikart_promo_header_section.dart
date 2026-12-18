@@ -29,9 +29,6 @@ class OjiKartPromoHeaderSection extends StatelessWidget {
 
     return Obx(() {
       final hero = controller.heroConfig.value;
-      final tabs = controller.tabs.toList();
-      final selectedIndex = controller.selectedTabIndex.value;
-      final banners = controller.bentoBanners.toList();
 
       return Container(
         key: const Key('ojikart_promo_header_container'),
@@ -59,15 +56,21 @@ class OjiKartPromoHeaderSection extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (includeTabBar)
-                DynamicCategoryTabBar(
-                  tabs: tabs,
-                  selectedIndex: selectedIndex,
-                  onTabSelected: controller.selectTab,
+                Obx(
+                  () => DynamicCategoryTabBar(
+                    tabs: controller.tabs.toList(),
+                    selectedIndex: controller.selectedTabIndex.value,
+                    onTabSelected: controller.selectTab,
+                  ),
                 ),
-              WelcomeHeroBanner(config: hero),
-              BentoPromoGrid(
-                banners: banners,
-                onBannerTap: controller.handleBannerTap,
+              RepaintBoundary(child: WelcomeHeroBanner(config: hero)),
+              RepaintBoundary(
+                child: Obx(
+                  () => BentoPromoGrid(
+                    banners: controller.bentoBanners.toList(),
+                    onBannerTap: controller.handleBannerTap,
+                  ),
+                ),
               ),
             ],
           ),

@@ -8,7 +8,7 @@ import 'package:cartify/features/authentication/screens/login/widgets/oji_kart_b
 import 'package:cartify/features/authentication/screens/login/widgets/phone_auth_input_row.dart';
 import 'package:cartify/features/authentication/screens/login/widgets/product_marquee_wall.dart';
 import 'package:cartify/features/authentication/screens/otp/otp_verification_screen.dart';
-import 'package:cartify/utils/constants/text_string.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -62,19 +62,27 @@ class _OjiKartLoginScreenState extends State<OjiKartLoginScreen> {
       _ownsController = true;
     }
 
+    if (!Get.isRegistered<AppConfigController>()) {
+      Get.put(AppConfigController());
+    }
+
     _phoneFocusNode = FocusNode()..addListener(_handleFocusChange);
     _termsRecognizer = TapGestureRecognizer()
-      ..onTap = () => _showLegalSheet(
-            title: 'Terms of service',
-            body:
-                'By using OjiKart, you agree to receive order updates, SMS OTPs for secure account access, and doorstep delivery terms applicable to your service PIN code.',
-          );
+      ..onTap = () {
+        final cfg = AppConfigController.instance.config.value;
+        _showLegalSheet(
+          title: cfg.termsTitle,
+          body: cfg.termsBody,
+        );
+      };
     _privacyRecognizer = TapGestureRecognizer()
-      ..onTap = () => _showLegalSheet(
-            title: 'Privacy policy',
-            body:
-                'OjiKart uses your mobile number strictly to authenticate your account, coordinate deliveries, and protect your order history. We never sell personal contact details.',
-          );
+      ..onTap = () {
+        final cfg = AppConfigController.instance.config.value;
+        _showLegalSheet(
+          title: cfg.privacyTitle,
+          body: cfg.privacyBody,
+        );
+      };
   }
 
   void _handleFocusChange() {
@@ -256,34 +264,42 @@ class _OjiKartLoginScreenState extends State<OjiKartLoginScreen> {
                                     ),
                                     SizedBox(height: isCompactScreen ? 10 : 14),
 
-                                    // Official OjiKart Tagline Heading
-                                    Text(
-                                      widget.isCheckoutGate
-                                          ? 'Sign in to complete checkout'
-                                          : TTexts.appTagline,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontFamily: 'Poppins',
-                                        fontSize: isNarrowWidth ? 21 : 23,
-                                        fontWeight: FontWeight.w800,
-                                        color: const Color(0xFF111827),
-                                        letterSpacing: -0.4,
-                                        height: 1.2,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 7),
-
-                                    // Subtitle: Log In or Sign Up
-                                    const Text(
-                                      TTexts.logInOrSignUp,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontFamily: 'Poppins',
-                                        fontSize: 14.5,
-                                        fontWeight: FontWeight.w500,
-                                        color: Color(0xFF4B5563),
-                                      ),
-                                    ),
+                                    // Official Tagline Heading from AppConfig
+                                    Obx(() {
+                                      final cfg = AppConfigController
+                                          .instance.config.value;
+                                      return Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            widget.isCheckoutGate
+                                                ? cfg.checkoutGateTitle
+                                                : cfg.appTagline,
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              fontFamily: 'Poppins',
+                                              fontSize:
+                                                  isNarrowWidth ? 21 : 23,
+                                              fontWeight: FontWeight.w800,
+                                              color: const Color(0xFF111827),
+                                              letterSpacing: -0.4,
+                                              height: 1.2,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 7),
+                                          Text(
+                                            cfg.loginSubtitle,
+                                            textAlign: TextAlign.center,
+                                            style: const TextStyle(
+                                              fontFamily: 'Poppins',
+                                              fontSize: 14.5,
+                                              fontWeight: FontWeight.w500,
+                                              color: Color(0xFF4B5563),
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    }),
                                     SizedBox(height: isCompactScreen ? 16 : 22),
 
                                     // C. Phone Number Input Row
@@ -359,9 +375,13 @@ class _OjiKartLoginScreenState extends State<OjiKartLoginScreen> {
                                                         color: Colors.white,
                                                       ),
                                                     )
-                                                  : const Text(
-                                                      TTexts.tcontinue,
-                                                      style: TextStyle(
+                                                  : Text(
+                                                      AppConfigController
+                                                          .orRegister
+                                                          .config
+                                                          .value
+                                                          .continueCtaLabel,
+                                                      style: const TextStyle(
                                                         fontFamily: 'Poppins',
                                                         fontSize: 16,
                                                         fontWeight:
@@ -386,42 +406,46 @@ class _OjiKartLoginScreenState extends State<OjiKartLoginScreen> {
                                   24,
                                   math.max(16.0, bottomSafe + 14.0),
                                 ),
-                                child: Text.rich(
-                                  TextSpan(
-                                    style: const TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w400,
-                                      color: Color(0xFF6B7280),
-                                      height: 1.4,
+                                child: Obx(() {
+                                  final cfg = AppConfigController
+                                      .orRegister.config.value;
+                                  return Text.rich(
+                                    TextSpan(
+                                      style: const TextStyle(
+                                        fontFamily: 'Poppins',
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w400,
+                                        color: Color(0xFF6B7280),
+                                        height: 1.4,
+                                      ),
+                                      children: [
+                                        TextSpan(text: '${cfg.byContinuingAgree} '),
+                                        TextSpan(
+                                          text: cfg.termsTitle,
+                                          recognizer: _termsRecognizer,
+                                          style: const TextStyle(
+                                            decoration:
+                                                TextDecoration.underline,
+                                            decorationColor: Color(0xFF6B7280),
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                        const TextSpan(text: ' & '),
+                                        TextSpan(
+                                          text: cfg.privacyTitle,
+                                          recognizer: _privacyRecognizer,
+                                          style: const TextStyle(
+                                            decoration:
+                                                TextDecoration.underline,
+                                            decorationColor: Color(0xFF6B7280),
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    children: [
-                                      const TextSpan(
-                                        text: TTexts.byContinuingAgree,
-                                      ),
-                                      TextSpan(
-                                        text: TTexts.termsOfService,
-                                        recognizer: _termsRecognizer,
-                                        style: const TextStyle(
-                                          decoration: TextDecoration.underline,
-                                          decorationColor: Color(0xFF6B7280),
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                      const TextSpan(text: ' & '),
-                                      TextSpan(
-                                        text: TTexts.privacyPolicyLink,
-                                        recognizer: _privacyRecognizer,
-                                        style: const TextStyle(
-                                          decoration: TextDecoration.underline,
-                                          decorationColor: Color(0xFF6B7280),
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
+                                    textAlign: TextAlign.center,
+                                  );
+                                }),
                               ),
                             ],
                           ),
@@ -492,18 +516,21 @@ class _OjiKartLoginScreenState extends State<OjiKartLoginScreen> {
                     key: const Key('skip_login_pill_button'),
                     borderRadius: BorderRadius.circular(24),
                     onTap: _handleSkipLogin,
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 7,
                       ),
-                      child: Text(
-                        TTexts.skipLogin,
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF1F2937),
+                      child: Obx(
+                        () => Text(
+                          AppConfigController
+                              .orRegister.config.value.skipLoginLabel,
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF1F2937),
+                          ),
                         ),
                       ),
                     ),

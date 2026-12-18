@@ -1,5 +1,6 @@
 import 'package:cartify/common_widget/widgets/rounded_container.dart';
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/controllers/checkout_controller.dart';
 import 'package:cartify/utils/constants/sizes.dart';
@@ -54,9 +55,10 @@ class _TCouponCodeState extends State<TCouponCode> {
                   child: TextFormField(
                     controller: _codeController,
                     textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       filled: false,
-                      hintText: 'Promo code (e.g. FRESH10)',
+                      hintText: AppConfigController
+                          .orRegister.config.value.promoHint,
                       border: InputBorder.none,
                       focusedBorder: InputBorder.none,
                       enabledBorder: InputBorder.none,
@@ -92,7 +94,10 @@ class _TCouponCodeState extends State<TCouponCode> {
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Apply'),
+                        : Text(
+                            AppConfigController
+                                .orRegister.config.value.applyLabel,
+                          ),
                   ),
                 ),
               ],
@@ -116,7 +121,7 @@ class _TCouponCodeState extends State<TCouponCode> {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    '${applied.code} (-₹${applied.discountAmount.toStringAsFixed(0)})',
+                    '${applied.code} (-${AppConfigController.orRegister.formatPrice(applied.discountAmount)})',
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                           color: AppColors.primaryDark,
                         ),

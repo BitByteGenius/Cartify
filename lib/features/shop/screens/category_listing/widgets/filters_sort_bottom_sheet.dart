@@ -1,3 +1,4 @@
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/models/category_listing_models.dart';
 import 'package:flutter/material.dart';
 
@@ -147,9 +148,9 @@ class _FiltersSortBottomSheetState extends State<FiltersSortBottomSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Filters & Sort',
-                        style: TextStyle(
+                      Text(
+                        AppConfigController.orRegister.config.value.filtersTitle,
+                        style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                           color: _titleColor,
@@ -184,15 +185,16 @@ class _FiltersSortBottomSheetState extends State<FiltersSortBottomSheet> {
                                   color: _titleColor,
                                   fontWeight: FontWeight.w500,
                                 ),
-                                decoration: const InputDecoration(
+                                decoration: InputDecoration(
                                   isDense: true,
                                   border: InputBorder.none,
                                   enabledBorder: InputBorder.none,
                                   focusedBorder: InputBorder.none,
                                   filled: false,
                                   fillColor: Colors.transparent,
-                                  hintText: 'Search across filters...',
-                                  hintStyle: TextStyle(
+                                  hintText: AppConfigController
+                                      .orRegister.config.value.searchFiltersHint,
+                                  hintStyle: const TextStyle(
                                     fontSize: 14.5,
                                     color: Color(0xFF6B7280),
                                     fontWeight: FontWeight.w400,
@@ -296,7 +298,8 @@ class _FiltersSortBottomSheetState extends State<FiltersSortBottomSheet> {
                                 ),
                                 child: Center(
                                   child: Text(
-                                    'Clear Filter',
+                                    AppConfigController
+                                        .orRegister.config.value.clearFilterLabel,
                                     style: TextStyle(
                                       fontSize: 14.5,
                                       fontWeight: FontWeight.w600,
@@ -326,10 +329,11 @@ class _FiltersSortBottomSheetState extends State<FiltersSortBottomSheet> {
                                       : const Color(0xFFD1D5DB),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: const Center(
+                                child: Center(
                                   child: Text(
-                                    'Apply',
-                                    style: TextStyle(
+                                    AppConfigController
+                                        .orRegister.config.value.applyLabel,
+                                    style: const TextStyle(
                                       fontSize: 14.5,
                                       fontWeight: FontWeight.w700,
                                       color: Colors.white,
@@ -598,13 +602,13 @@ class _FiltersSortBottomSheetState extends State<FiltersSortBottomSheet> {
   }
 
   Widget _emptyFilterSearchPlaceholder() {
-    return const Center(
+    return Center(
       child: Padding(
-        padding: EdgeInsets.all(20),
+        padding: const EdgeInsets.all(20),
         child: Text(
-          'No matching filter options found.',
+          AppConfigController.orRegister.config.value.noMatchingFiltersText,
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 13.5,
             color: Color(0xFF6B7280),
             fontWeight: FontWeight.w500,

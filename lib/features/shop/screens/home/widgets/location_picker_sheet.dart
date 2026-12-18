@@ -1,4 +1,5 @@
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/location_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -63,6 +64,12 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final sheetBg = isDark ? AppColors.darkSurface : AppColors.surface;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final cfg = AppConfigController.orRegister.config.value;
+    final types = widget.controller.availableLocationTypes.isNotEmpty
+        ? widget.controller.availableLocationTypes.toList()
+        : cfg.locationTypes;
+    final sheetTitle = cfg.locationSheetTitle;
+    final sheetSubtitle = cfg.locationSheetSubtitle;
 
     return Padding(
       padding: EdgeInsets.only(bottom: bottomInset),
@@ -90,33 +97,33 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Select Delivery Location',
+                sheetTitle,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
               ),
               const SizedBox(height: 6),
               Text(
-                'Assign a label to your current address for faster checkout.',
+                sheetSubtitle,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: isDark ? AppColors.darkBody : AppColors.body,
                     ),
               ),
               const SizedBox(height: 16),
               Text(
-                'Save As',
+                cfg.saveAsLabel,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
               ),
               const SizedBox(height: 10),
               Row(
-                children: LocationController.locationTypes.map((type) {
+                children: types.map((type) {
                   final selected = _selectedType == type;
                   return Expanded(
                     child: Padding(
                       padding: EdgeInsets.only(
-                        right: type != LocationController.locationTypes.last
+                        right: type != types.last
                             ? 10
                             : 0,
                       ),
@@ -210,9 +217,7 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
                         )
                       : const Icon(Icons.my_location_rounded, size: 18),
                   label: Text(
-                    loading
-                        ? 'Detecting Current GPS Location...'
-                        : 'Use Current GPS Location',
+                    loading ? cfg.detectingGpsLabel : cfg.useCurrentGpsLabel,
                   ),
                 );
               }),
@@ -220,8 +225,8 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
               TextField(
                 controller: _addressController,
                 decoration: InputDecoration(
-                  labelText: 'Street / Area Address',
-                  hintText: 'e.g., Boring Road, Patna',
+                  labelText: cfg.addressFieldLabel,
+                  hintText: cfg.addressFieldHint,
                   prefixIcon: const Icon(Iconsax.location),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -247,7 +252,7 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text('Confirm Location'),
+                  child: Text(cfg.confirmLocationLabel),
                 ),
               ),
             ],
