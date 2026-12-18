@@ -30,7 +30,18 @@ class _BrandMarqueeTickerState extends State<BrandMarqueeTicker>
     _animController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 18),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final disableAnims = MediaQuery.disableAnimationsOf(context);
+    if (disableAnims) {
+      _animController.stop();
+    } else if (!_animController.isAnimating) {
+      _animController.repeat();
+    }
   }
 
   @override

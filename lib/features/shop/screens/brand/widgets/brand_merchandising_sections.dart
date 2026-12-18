@@ -116,29 +116,35 @@ class _BrandHeroDropCardState extends State<BrandHeroDropCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: palette.accent,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        widget.drop.badgeText.isNotEmpty
-                            ? widget.drop.badgeText
-                            : widget.title,
-                        style: TextStyle(
-                          color: palette.onAccent,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w800,
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: palette.accent,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          widget.drop.badgeText.isNotEmpty
+                              ? widget.drop.badgeText
+                              : widget.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: palette.onAccent,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ),
-                    const Spacer(),
-                    if (widget.drop.endsAt != null && _remaining > Duration.zero)
+                    if (widget.drop.endsAt != null &&
+                        _remaining > Duration.zero) ...[
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -172,6 +178,7 @@ class _BrandHeroDropCardState extends State<BrandHeroDropCard> {
                           ],
                         ),
                       ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -230,32 +237,39 @@ class _BrandHeroDropCardState extends State<BrandHeroDropCard> {
                           const SizedBox(height: 8),
                           Row(
                             children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    pCard.formattedSellingPrice,
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w800,
-                                      color: palette.heading,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  ),
-                                  if (pCard.showMrp)
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
                                     Text(
-                                      pCard.formattedMrpPrice,
+                                      pCard.formattedSellingPrice,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: 11.5,
-                                        color: palette.muted,
-                                        decoration: TextDecoration.lineThrough,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w800,
+                                        color: palette.heading,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
                                       ),
                                     ),
-                                ],
+                                    if (pCard.showMrp)
+                                      Text(
+                                        pCard.formattedMrpPrice,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          color: palette.muted,
+                                          decoration:
+                                              TextDecoration.lineThrough,
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
-                              const Spacer(),
+                              const SizedBox(width: 8),
                               Obx(() {
                                 final qty = cartController.quantityForProduct(
                                   pCard.product.id,
@@ -324,11 +338,13 @@ class BrandComboPairingDeck extends StatelessWidget {
   Widget build(BuildContext context) {
     if (combos.isEmpty) return const SizedBox.shrink();
     final dpr = MediaQuery.devicePixelRatioOf(context);
+    final screenW = MediaQuery.sizeOf(context).width;
     final textScale =
         (MediaQuery.textScalerOf(context).scale(14.0) / 14.0).clamp(1.0, 1.5);
     final comboHeight =
-        (154.0 + ((textScale - 1.0) * 24.0)).clamp(154.0, 170.0);
-    final circleCache = (44 * dpr).round().clamp(72, 160);
+        (166.0 + ((textScale - 1.0) * 34.0)).clamp(166.0, 192.0);
+    final cardWidth = (screenW - 44.0).clamp(292.0, 326.0);
+    final circleCache = (40 * dpr).round().clamp(72, 160);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -369,7 +385,7 @@ class BrandComboPairingDeck extends StatelessWidget {
                 final combo = combos[idx];
                 return RepaintBoundary(
                   child: Container(
-                    width: 284,
+                    width: cardWidth,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: palette.cardSurface,
@@ -431,56 +447,77 @@ class BrandComboPairingDeck extends StatelessWidget {
                         ),
                         Row(
                           children: [
-                            for (var i = 0; i < combo.items.length; i++) ...[
-                              if (i > 0)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 3,
-                                  ),
-                                  child: Icon(
-                                    Icons.add_rounded,
-                                    size: 13,
-                                    color: palette.muted,
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      for (var i = 0;
+                                          i < combo.items.length;
+                                          i++) ...[
+                                        if (i > 0)
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 2.5,
+                                            ),
+                                            child: Icon(
+                                              Icons.add_rounded,
+                                              size: 12,
+                                              color: palette.muted,
+                                            ),
+                                          ),
+                                        Container(
+                                          width: 38,
+                                          height: 38,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: palette.softSurface,
+                                            border: Border.all(
+                                              color: palette.hairline,
+                                              width: 0.8,
+                                            ),
+                                          ),
+                                          clipBehavior: Clip.antiAlias,
+                                          child: combo.items[i].thumbnail
+                                                  .startsWith('http')
+                                              ? CachedNetworkImage(
+                                                  imageUrl:
+                                                      combo.items[i].thumbnail,
+                                                  fit: BoxFit.cover,
+                                                  memCacheWidth: circleCache,
+                                                  memCacheHeight: circleCache,
+                                                  fadeInDuration: Duration.zero,
+                                                  placeholder: (_, _) =>
+                                                      ColoredBox(
+                                                    color: palette.softSurface,
+                                                  ),
+                                                  errorWidget: (_, _, _) =>
+                                                      Icon(
+                                                    Icons.eco_rounded,
+                                                    size: 15,
+                                                    color: palette.accent,
+                                                  ),
+                                                )
+                                              : Icon(
+                                                  Icons.eco_rounded,
+                                                  size: 15,
+                                                  color: palette.accent,
+                                                ),
+                                        ),
+                                      ],
+                                    ],
                                   ),
                                 ),
-                              Container(
-                                width: 42,
-                                height: 42,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: palette.softSurface,
-                                  border: Border.all(
-                                    color: palette.hairline,
-                                    width: 0.8,
-                                  ),
-                                ),
-                                clipBehavior: Clip.antiAlias,
-                                child: combo.items[i].thumbnail.startsWith('http')
-                                    ? CachedNetworkImage(
-                                        imageUrl: combo.items[i].thumbnail,
-                                        fit: BoxFit.cover,
-                                        memCacheWidth: circleCache,
-                                        memCacheHeight: circleCache,
-                                        fadeInDuration: Duration.zero,
-                                        placeholder: (_, _) => ColoredBox(
-                                          color: palette.softSurface,
-                                        ),
-                                        errorWidget: (_, _, _) => Icon(
-                                          Icons.eco_rounded,
-                                          size: 16,
-                                          color: palette.accent,
-                                        ),
-                                      )
-                                    : Icon(
-                                        Icons.eco_rounded,
-                                        size: 16,
-                                        color: palette.accent,
-                                      ),
                               ),
-                            ],
-                            const Spacer(),
+                            ),
+                            const SizedBox(width: 8),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
                                   '$currencySymbol${combo.comboPrice.round()}',
@@ -515,17 +552,19 @@ class BrandComboPairingDeck extends StatelessWidget {
                                 backgroundColor: palette.accent,
                                 foregroundColor: palette.onAccent,
                                 elevation: 0,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 11,
-                                  vertical: 8,
+                                  horizontal: 10,
+                                  vertical: 6,
                                 ),
-                                minimumSize: const Size(0, 36),
+                                minimumSize: const Size(0, 34),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                               ),
                               child: Text(
                                 combo.ctaLabel,
+                                maxLines: 1,
                                 style: const TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w800,
@@ -568,7 +607,7 @@ class BrandDealBucketsRow extends StatelessWidget {
     final textScale =
         (MediaQuery.textScalerOf(context).scale(14.0) / 14.0).clamp(1.0, 1.5);
     final bucketHeight =
-        (74.0 + ((textScale - 1.0) * 18.0)).clamp(74.0, 84.0);
+        (80.0 + ((textScale - 1.0) * 20.0)).clamp(80.0, 96.0);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
@@ -691,7 +730,7 @@ class BrandTopRatedRail extends StatelessWidget {
     final textScale =
         (MediaQuery.textScalerOf(context).scale(14.0) / 14.0).clamp(1.0, 1.5);
     final railHeight =
-        (214.0 + ((textScale - 1.0) * 38.0)).clamp(214.0, 236.0);
+        (222.0 + ((textScale - 1.0) * 44.0)).clamp(222.0, 252.0);
     final cachePx = (120 * dpr).round().clamp(160, 360);
     final cartController = Get.isRegistered<CartController>()
         ? CartController.instance
@@ -769,7 +808,7 @@ class _RankedMiniCard extends StatelessWidget {
     return GestureDetector(
       onTap: () => Get.to(() => ProductDetailScreen(product: card.product)),
       child: Container(
-        width: 138,
+        width: 146,
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: palette.cardSurface,
@@ -855,16 +894,20 @@ class _RankedMiniCard extends StatelessWidget {
             const Spacer(),
             Row(
               children: [
-                Text(
-                  card.formattedSellingPrice,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
-                    color: palette.heading,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                Expanded(
+                  child: Text(
+                    card.formattedSellingPrice,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: palette.heading,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 4),
                 Obx(() {
                   final qty =
                       cartController.quantityForProduct(card.product.id);

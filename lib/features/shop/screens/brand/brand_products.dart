@@ -228,9 +228,12 @@ class _BrandProductsState extends State<BrandProducts>
         final currency = appCfg.currencySymbol;
         final textScale =
             (MediaQuery.textScalerOf(context).scale(14.0) / 14.0).clamp(1.0, 1.5);
+        final screenW = MediaQuery.sizeOf(context).width;
         final bottomInset = MediaQuery.paddingOf(context).bottom;
+        final gridCardW = ((screenW - 28.0 - 12.0) / 2.0).clamp(140.0, 220.0);
+        final gridImgH = (gridCardW - 18.0) / 1.15;
         final gridCardExtent =
-            (276.0 + ((textScale - 1.0) * 58.0)).clamp(276.0, 318.0);
+            (gridImgH + 152.0 + ((textScale - 1.0) * 60.0)).ceilToDouble();
 
         return ColoredBox(
           color: palette.canvas,

@@ -367,7 +367,7 @@ void _showBrandSortSheet(
     builder: (sheetCtx) {
       return SafeArea(
         top: false,
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,

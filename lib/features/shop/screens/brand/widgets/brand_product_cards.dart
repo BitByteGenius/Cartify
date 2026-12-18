@@ -73,7 +73,7 @@ class BrandGridProductCard extends StatelessWidget {
               children: [
                 // Curated Image Canvas
                 AspectRatio(
-                  aspectRatio: 1.08,
+                  aspectRatio: 1.15,
                   child: Stack(
                     children: [
                       Positioned.fill(
@@ -527,46 +527,55 @@ class BrandMagazineProductCard extends StatelessWidget {
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    card.formattedSellingPrice,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w800,
-                                      color: palette.heading,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  ),
-                                  if (card.showMrp) ...[
-                                    const SizedBox(width: 5),
-                                    Text(
-                                      card.formattedMrpPrice,
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        color: palette.muted,
-                                        decoration: TextDecoration.lineThrough,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        card.formattedSellingPrice,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w800,
+                                          color: palette.heading,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
                                       ),
                                     ),
+                                    if (card.showMrp) ...[
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        card.formattedMrpPrice,
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          color: palette.muted,
+                                          decoration:
+                                              TextDecoration.lineThrough,
+                                        ),
+                                      ),
+                                    ],
                                   ],
-                                ],
-                              ),
-                              if (card.unitComparisonLabel.isNotEmpty)
-                                Text(
-                                  card.unitComparisonLabel,
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: palette.muted,
-                                  ),
                                 ),
-                            ],
+                                if (card.unitComparisonLabel.isNotEmpty)
+                                  Text(
+                                    card.unitComparisonLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: palette.muted,
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
-                          const Spacer(),
+                          const SizedBox(width: 8),
                           Obx(() {
                             final qty =
                                 cartController.quantityForProduct(product.id);

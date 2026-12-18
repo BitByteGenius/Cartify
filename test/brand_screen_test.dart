@@ -48,6 +48,12 @@ void _registerBaseControllers() {
   Get.put<WishlistController>(_TestWishlistController());
 }
 
+Future<void> _pumpSettled(WidgetTester tester, {int steps = 8}) async {
+  for (var i = 0; i < steps; i++) {
+    await tester.pump(const Duration(milliseconds: 80));
+  }
+}
+
 void main() {
   tearDown(() {
     Get.reset();
@@ -83,7 +89,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await _pumpSettled(tester);
 
       expect(tester.takeException(), isNull);
 
@@ -106,7 +112,36 @@ void main() {
       expect(find.byKey(const Key('brand_hero_drop_card')), findsOneWidget);
       expect(find.byKey(const Key('brand_combo_add_combo_farmtobucket_1')), findsOneWidget);
 
-      // Strict brandId isolation across all loaded cards
+      // Follow button toggles optimistically
+      await tester.tap(find.byKey(const Key('brand_follow_btn')));
+      await _pumpSettled(tester);
+      expect(find.text('Following ✓'), findsOneWidget);
+
+      // Combo Add All updates cart & reveals SafeArea-protected floating View Cart bar
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('brand_combo_add_combo_farmtobucket_1')),
+        180,
+        scrollable: find.descendant(
+          of: find.byKey(const Key('brand_custom_scroll_view')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('brand_combo_add_combo_farmtobucket_1')));
+      await _pumpSettled(tester);
+      expect(CartController.instance.totalCartItems, greaterThanOrEqualTo(3));
+      expect(find.byKey(const Key('brand_floating_view_cart')), findsOneWidget);
+      expect(find.byType(RollUpCounterText), findsWidgets);
+
+      // Scroll to lazy Catalog Feed SliverGrid and verify strict brandId isolation
+      await tester.scrollUntilVisible(
+        find.byType(BrandGridProductCard).first,
+        240,
+        scrollable: find.descendant(
+          of: find.byKey(const Key('brand_custom_scroll_view')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await _pumpSettled(tester);
       final gridCards =
           tester.widgetList<BrandGridProductCard>(find.byType(BrandGridProductCard));
       expect(gridCards, isNotEmpty);
@@ -115,21 +150,9 @@ void main() {
         expect(c.card.product.brand?.id, 'farmtobucket');
       }
 
-      // Follow button toggles optimistically
-      await tester.tap(find.byKey(const Key('brand_follow_btn')));
-      await tester.pumpAndSettle();
-      expect(find.text('Following ✓'), findsOneWidget);
-
-      // Combo Add All updates cart & reveals SafeArea-protected floating View Cart bar
-      await tester.tap(find.byKey(const Key('brand_combo_add_combo_farmtobucket_1')));
-      await tester.pumpAndSettle();
-      expect(CartController.instance.totalCartItems, greaterThanOrEqualTo(3));
-      expect(find.byKey(const Key('brand_floating_view_cart')), findsOneWidget);
-      expect(find.byType(RollUpCounterText), findsWidgets);
-
       // Switch Grid <-> Magazine Spotlight
       await tester.tap(find.byKey(const Key('brand_view_toggle_btn')));
-      await tester.pumpAndSettle();
+      await _pumpSettled(tester);
       expect(find.byType(BrandMagazineProductCard), findsWidgets);
     },
   );
@@ -157,37 +180,36 @@ void main() {
           home: BrandProducts(brand: brand, repository: repo),
         ),
       );
-      await tester.pumpAndSettle();
+      await _pumpSettled(tester);
       expect(tester.takeException(), isNull);
       expect(find.text('Amul Gold'), findsWidgets);
 
       // Filters & Sort sheet hides Brand facet when brandMode == true
       await tester.tap(find.byKey(const Key('brand_filters_btn')));
-      await tester.pumpAndSettle();
+      await _pumpSettled(tester);
       expect(find.text('Brand'), findsNothing);
       await tester.tap(find.byKey(const Key('filters_modal_close_btn')));
-      await tester.pumpAndSettle();
+      await _pumpSettled(tester);
 
       // Open Sort bottom sheet & pick Price: Low -> High
       await tester.tap(find.byKey(const Key('brand_sort_btn')));
-      await tester.pumpAndSettle();
+      await _pumpSettled(tester);
       await tester.tap(find.byKey(const Key('brand_sort_opt_price_asc')));
-      await tester.pumpAndSettle();
+      await _pumpSettled(tester);
       expect(tester.takeException(), isNull);
 
       // Search inside brand with unmatched query -> Empty state + View all picks
       await tester.tap(find.byKey(const Key('brand_search_toggle_btn')));
-      await tester.pumpAndSettle();
+      await _pumpSettled(tester);
       await tester.enterText(
         find.byKey(const Key('brand_search_input')),
         'zzzznonexistent',
       );
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.pumpAndSettle();
+      await _pumpSettled(tester, steps: 6);
       expect(find.byKey(const Key('brand_empty_state')), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('brand_clear_filters_btn')));
-      await tester.pumpAndSettle();
+      await _pumpSettled(tester);
       expect(find.byType(BrandGridProductCard), findsWidgets);
 
       // Tap wishlist heart & navigate 1-tap directly to full ProductDetailScreen
@@ -195,11 +217,11 @@ void main() {
           tester.widget<BrandGridProductCard>(find.byType(BrandGridProductCard).first);
       expect(find.byType(LiquidHeartButton), findsWidgets);
       await tester.tap(find.byKey(Key('brand_grid_card_${firstCard.card.product.id}')));
-      await tester.pumpAndSettle();
+      await _pumpSettled(tester);
       expect(find.byType(ProductDetailScreen), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('pdp_back_btn')));
-      await tester.pumpAndSettle();
+      await _pumpSettled(tester);
       expect(find.byType(BrandProducts), findsOneWidget);
     },
   );
