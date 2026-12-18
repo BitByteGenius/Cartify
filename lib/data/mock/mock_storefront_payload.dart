@@ -56,7 +56,15 @@ const List<Map<String, dynamic>> mockBrandsJson = [
     'Image':
         'https://images.unsplash.com/photo-1599599810769-bcde5a160d32?w=200&q=80&auto=format&fit=crop',
     'IsFeatured': false,
-    'ProductsCount': 3,
+    'ProductsCount': 2,
+  },
+  {
+    'Id': 'purehome',
+    'Name': 'PureHome Eco',
+    'Image':
+        'https://images.unsplash.com/photo-1585421514738-01798e348b17?w=200&q=80&auto=format&fit=crop',
+    'IsFeatured': false,
+    'ProductsCount': 2,
   },
 ];
 
@@ -456,9 +464,9 @@ const List<Map<String, dynamic>> mockProductsJson = [
       'ProductsCount': 3,
     },
     'Thumbnail':
-        'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800&q=80&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=800&q=80&auto=format&fit=crop',
     'Images': [
-      'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800&q=80&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=800&q=80&auto=format&fit=crop',
     ],
     'Description':
         'Slow-simmered traditional Bilona A2 ghee with rich nutty aroma and granular texture.',
@@ -474,7 +482,7 @@ const List<Map<String, dynamic>> mockProductsJson = [
         'Id': 'v_ghee_500ml',
         'SKU': 'GR-DAI-006-500',
         'Image':
-            'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800&q=80&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=800&q=80&auto=format&fit=crop',
         'Description': '500ml glass jar',
         'Price': 760.0,
         'SalePrice': 649.0,
@@ -485,7 +493,7 @@ const List<Map<String, dynamic>> mockProductsJson = [
         'Id': 'v_ghee_1l',
         'SKU': 'GR-DAI-006-1L',
         'Image':
-            'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800&q=80&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=800&q=80&auto=format&fit=crop',
         'Description': '1 Litre value family jar',
         'Price': 1450.0,
         'SalePrice': 1249.0,
@@ -854,17 +862,17 @@ const List<Map<String, dynamic>> mockProductsJson = [
     'IsFeatured': false,
     'CategoryId': 'cat_household',
     'Brand': {
-      'Id': 'nutricrunch',
-      'Name': 'NutriCrunch',
+      'Id': 'purehome',
+      'Name': 'PureHome Eco',
       'Image':
-          'https://images.unsplash.com/photo-1599599810769-bcde5a160d32?w=200&q=80&auto=format&fit=crop',
+          'https://images.unsplash.com/photo-1585421514738-01798e348b17?w=200&q=80&auto=format&fit=crop',
       'IsFeatured': false,
-      'ProductsCount': 3,
+      'ProductsCount': 2,
     },
     'Thumbnail':
-        'https://images.unsplash.com/photo-1584813470613-5b1c1cad3d69?w=800&q=80&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1585421514738-01798e348b17?w=800&q=80&auto=format&fit=crop',
     'Images': [
-      'https://images.unsplash.com/photo-1584813470613-5b1c1cad3d69?w=800&q=80&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1585421514738-01798e348b17?w=800&q=80&auto=format&fit=crop',
     ],
     'Description':
         'Biodegradable grease-cutting kitchen cleanser infused with natural lemon essential oils.',

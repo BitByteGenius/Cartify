@@ -187,6 +187,25 @@ const Map<String, Map<String, dynamic>> mockBrandThemePresetsJson = {
     'originStory':
         'Lab-tested residue-free pantry staples stone-milled and cold-pressed under strict temperature controls to preserve natural micronutrients.',
   },
+  'purehome': {
+    'mood': 'clean_botanical',
+    'heroGradient': ['#0F766E', '#0D9488'],
+    'accentHex': '#0D9488',
+    'onAccentHex': '#FFFFFF',
+    'tintSurfaceHex': '#F0FDFA',
+    'marqueeBgHex': '#115E59',
+    'marqueeTextHex': '#FFFFFF',
+    'badgeBgHex': '#0D9488',
+    'badgeTextHex': '#FFFFFF',
+    'imageStyle': 'photo',
+    'patternOpacity': 0.08,
+    'tagline': 'Plant-powered botanical home & dish care gentle on hands',
+    'etaMinutes': 14,
+    'rating': 4.8,
+    'totalRatingsCount': 6840,
+    'originStory':
+        'Formulated with biodegradable citrus enzymes and essential oils — zero phosphates, chlorine, or harsh synthetic residue.',
+  },
 };
 
 String _normalizeBrandKey(String rawId, String rawName) {
@@ -206,6 +225,9 @@ String _normalizeBrandKey(String rawId, String rawName) {
   }
   if (lowerId.contains('organic') || lowerName.contains('organic')) {
     return 'organicharvest';
+  }
+  if (lowerId.contains('purehome') || lowerName.contains('purehome')) {
+    return 'purehome';
   }
   return lowerId.isNotEmpty ? lowerId : 'farmtobucket';
 }

@@ -49,6 +49,13 @@ class ApiConstants {
   static String reviewHelpful(String reviewId) =>
       "v1/reviews/$reviewId/helpful";
   static const String wishlistToggle = "v1/wishlist/toggle";
+  static const String wishlistCollections = "v1/wishlist/collections";
+  static String wishlistCollectionById(String id) =>
+      "v1/wishlist/collections/$id";
+  static const String wishlistItems = "v1/wishlist/items";
+  static const String wishlistItemsMove = "v1/wishlist/items/move";
+  static const String wishlistBulkAddToCart = "v1/wishlist/bulk-add-to-cart";
+  static const String wishlistSuggestions = "v1/wishlist/suggestions";
   static const String brands = "brands";
   static String brandStorefront(String id) => "v1/brands/$id/storefront";
   static String brandProducts(String id) => "v1/brands/$id/products";

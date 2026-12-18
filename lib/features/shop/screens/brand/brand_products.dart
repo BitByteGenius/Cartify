@@ -16,6 +16,48 @@ import 'package:cartify/features/shop/screens/brand/widgets/brand_theme_resolver
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+/// Route arguments for unified [BrandScreen] launches across Wishlist, PDP & Store.
+class BrandPreviewArgs {
+  const BrandPreviewArgs({
+    required this.brandId,
+    required this.brandName,
+    this.logoUrl = '',
+    this.isFeatured = true,
+  });
+
+  final String brandId;
+  final String brandName;
+  final String logoUrl;
+  final bool isFeatured;
+
+  BrandModel toBrandModel() => BrandModel(
+        id: brandId,
+        name: brandName,
+        image: logoUrl,
+        isFeatured: isFeatured,
+      );
+}
+
+/// Unified Brand Storefront route alias accepting [BrandPreviewArgs].
+class BrandScreen extends StatelessWidget {
+  const BrandScreen(
+    this.args, {
+    super.key,
+    this.repository,
+  });
+
+  final BrandPreviewArgs args;
+  final BrandRepository? repository;
+
+  @override
+  Widget build(BuildContext context) {
+    return BrandProducts(
+      brand: args.toBrandModel(),
+      repository: repository,
+    );
+  }
+}
+
 /// Flagship Brand Storefront ("Brand-Chameleon" Blinkit-level experience):
 /// - Multi-layer Parallax Hero + Collapsing Top Bar + In-Brand Search & Cart Bag
 /// - Kinetic Brand Marquee Ticker
