@@ -135,6 +135,8 @@ const Map<String, dynamic> mockAppConfigJson = {
   'statusLabel': 'Status',
   'cartTitle': 'Cart',
   'checkoutLabel': 'Checkout',
+  'viewCartLabel': 'View Cart',
+  'itemsSuffix': 'items',
   'emptyCartTitle': 'Your cart is empty',
   'emptyCartSubtitle':
       'Browse daily essentials and add items to get started.',

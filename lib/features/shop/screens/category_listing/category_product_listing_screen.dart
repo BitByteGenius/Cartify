@@ -1,4 +1,5 @@
 import 'package:cartify/common_widget/widgets/products/cart/cart_menu_icon.dart';
+import 'package:cartify/common_widget/widgets/products/cart/floating_view_cart_capsule.dart';
 import 'package:cartify/data/repositories/category_product_repository.dart';
 import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/category_listing_controller.dart';
@@ -106,32 +107,48 @@ class _CategoryProductListingScreenState
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            // A. Top App Bar
-            _buildTopAppBar(context, cleanTitle, locationController),
+      body: Stack(
+        children: [
+          SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                // A. Top App Bar
+                _buildTopAppBar(context, cleanTitle, locationController),
 
-            // B. Split Body: Left Sub-Category Rail + Right Filter/Grid Pane
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildLeftSubCategoryRail(),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        _buildHorizontalFilterChips(),
-                        Expanded(child: _buildRightProductPane()),
-                      ],
-                    ),
+                // B. Split Body: Left Sub-Category Rail + Right Filter/Grid Pane
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildLeftSubCategoryRail(),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            _buildHorizontalFilterChips(),
+                            Expanded(child: _buildRightProductPane()),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
+              ],
+            ),
+          ),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Center(
+              child: FloatingViewCartCapsule(
+                pillKey: Key('category_floating_view_cart'),
+                includeBottomSafeArea: true,
+                bottomPadding: 12,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -409,7 +426,7 @@ class _CategoryProductListingScreenState
               ),
             ),
 
-          const SliverToBoxAdapter(child: SizedBox(height: 28)),
+          const SliverToBoxAdapter(child: SizedBox(height: 88)),
         ],
       );
     });

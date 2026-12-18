@@ -1,3 +1,4 @@
+import 'package:cartify/common_widget/widgets/products/cart/floating_view_cart_capsule.dart';
 import 'package:cartify/data/repositories/product_detail_repository.dart';
 import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/product/product_detail_controller.dart';
@@ -222,17 +223,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     );
                   },
                 ),
-                const SliverToBoxAdapter(child: SizedBox(height: 64)),
+                const SliverToBoxAdapter(child: SizedBox(height: 76)),
               ],
             ),
 
-            // Floating `View Cart ->` overlay pill cleanly docked above footer
+            // Unified `View Cart ->` capsule cleanly docked above footer
             Positioned(
               left: 0,
               right: 0,
-              bottom: 12,
+              bottom: 10,
               child: Center(
-                child: PdpFloatingViewCartPill(labels: detail.uiLabels),
+                child: FloatingViewCartCapsule(
+                  pillKey: const Key('pdp_view_cart_pill'),
+                  includeBottomSafeArea: false,
+                  bottomPadding: 0,
+                ),
               ),
             ),
 

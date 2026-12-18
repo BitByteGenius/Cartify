@@ -2,109 +2,10 @@ import 'package:cartify/common_widget/widgets/animations/roll_up_counter_text.da
 import 'package:cartify/common_widget/widgets/animations/wavy_success_badge.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/models/product_detail_model.dart';
-import 'package:cartify/features/shop/screens/Cart/cart.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/pdp_theme_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-
-/// Compact floating `View Cart ->` cue docked cleanly above the sticky
-/// footer inside the PDP body Stack whenever totalCartItems >= 1.
-class PdpFloatingViewCartPill extends StatelessWidget {
-  const PdpFloatingViewCartPill({
-    super.key,
-    required this.labels,
-  });
-
-  final PdpUiLabels labels;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = PdpThemeTokens.of(context);
-    final cartController = Get.isRegistered<CartController>()
-        ? CartController.instance
-        : Get.put(CartController());
-
-    return Obx(() {
-      final totalCount = cartController.totalCartItems;
-      final visible = totalCount > 0;
-      return IgnorePointer(
-        ignoring: !visible,
-        child: AnimatedSlide(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
-          offset: visible ? Offset.zero : const Offset(0, 0.35),
-          child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 180),
-            opacity: visible ? 1.0 : 0.0,
-            child: GestureDetector(
-              key: const Key('pdp_view_cart_pill'),
-              onTap: visible ? () => Get.to(() => const CartScreen()) : null,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 9,
-                ),
-                decoration: BoxDecoration(
-                  color: tokens.buttonBg,
-                  borderRadius: BorderRadius.circular(999),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x2E000000),
-                      blurRadius: 12,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: tokens.onButtonBg.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: RepaintBoundary(
-                        child: RollUpCounterText(
-                          count: totalCount,
-                          style: TextStyle(
-                            color: tokens.onButtonBg,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      labels.viewCartLabel,
-                      style: TextStyle(
-                        color: tokens.onButtonBg,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 16,
-                      color: tokens.onButtonBg,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    });
-  }
-}
 
 /// SafeArea-protected sticky bottom Buy Bar displaying selected unit/price/savings
 /// on the left and Add to Cart / Roll-Up Counter / Notify Me + See Similar on

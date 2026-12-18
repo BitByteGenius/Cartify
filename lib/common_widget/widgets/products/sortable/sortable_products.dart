@@ -102,7 +102,7 @@ class _TShortableProductsState extends State<TShortableProducts> {
               TSizes.defaultSpace,
               0,
               TSizes.defaultSpace,
-              TSizes.defaultSpace,
+              TSizes.defaultSpace + 72,
             ),
             sliver: TSliverGridLayout(
               itemCount: sorted.length,

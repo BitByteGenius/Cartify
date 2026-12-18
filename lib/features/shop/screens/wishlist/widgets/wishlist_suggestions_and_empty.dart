@@ -1,11 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cartify/common_widget/widgets/animations/liquid_heart_button.dart';
-import 'package:cartify/common_widget/widgets/animations/roll_up_counter_text.dart';
+import 'package:cartify/common_widget/widgets/products/cart/floating_view_cart_capsule.dart';
 import 'package:cartify/common_widget/widgets/shimmers/shimmer_effect.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/controllers/wishlist_controller.dart';
 import 'package:cartify/features/shop/models/wishlist_model.dart';
-import 'package:cartify/features/shop/screens/Cart/cart.dart';
 import 'package:cartify/features/shop/screens/product%20_details/product_detail.dart';
 import 'package:cartify/features/shop/screens/wishlist/widgets/wishlist_item_cards.dart';
 import 'package:cartify/features/shop/screens/wishlist/widgets/wishlist_sheets.dart';
@@ -349,288 +348,108 @@ class WishlistFloatingBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cartController = Get.isRegistered<CartController>()
-        ? CartController.instance
-        : Get.put(CartController());
-    final dpr = MediaQuery.devicePixelRatioOf(context);
-    final thumbCache = (28 * dpr).round().clamp(48, 112);
-
     return Obx(() {
       final selecting = controller.isSelectMode.value;
       final selectedIds = controller.selectedProductIds.toList(growable: false);
       final labels = controller.uiLabels.value;
-      final totalItems = cartController.totalCartItems;
-      final items = cartController.cartItems.toList(growable: false);
-      final subtotal = items.fold<double>(
-        0.0,
-        (sum, e) => sum + ((e.price ?? 0.0) * e.quantity),
-      );
-      final showSelectBar = selecting;
-      final showCartBar = !selecting && totalItems > 0;
-      final visible = showSelectBar || showCartBar;
-      final thumbs = items
-          .map((e) => e.image ?? '')
-          .where((u) => u.isNotEmpty)
-          .toSet()
-          .take(3)
-          .toList(growable: false);
 
-      return IgnorePointer(
-        ignoring: !visible,
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: AnimatedSlide(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOutCubic,
-              offset: visible ? Offset.zero : const Offset(0, 0.5),
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 170),
-                opacity: visible ? 1.0 : 0.0,
-                child: showSelectBar
-                    ? RepaintBoundary(
-                        child: Container(
-                          key: const Key('wishlist_multi_select_bar'),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: tokens.cardSurface,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: tokens.hairline),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x28000000),
-                                blurRadius: 16,
-                                offset: Offset(0, 5),
-                              ),
-                            ],
-                          ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                ElevatedButton(
-                                  key: const Key('wishlist_bulk_add_sel_btn'),
-                                  onPressed: selectedIds.isNotEmpty
-                                      ? () => controller.bulkAddToCart(
-                                            selectedOnly: true,
-                                          )
-                                      : null,
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: tokens.accent,
-                                    foregroundColor: tokens.onAccent,
-                                    elevation: 0,
-                                    minimumSize: const Size(0, 36),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    '${labels.addSelectedPrefix} (${selectedIds.length})',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                OutlinedButton(
-                                  key: const Key('wishlist_bulk_move_btn'),
-                                  onPressed: selectedIds.isNotEmpty
-                                      ? () => showMoveToListSheet(
-                                            context,
-                                            controller: controller,
-                                            tokens: tokens,
-                                            productIds: selectedIds,
-                                          )
-                                      : null,
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: tokens.heading,
-                                    side: BorderSide(color: tokens.hairline),
-                                    minimumSize: const Size(0, 36),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    labels.moveToListLabel,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                IconButton(
-                                  key: const Key('wishlist_bulk_remove_btn'),
-                                  onPressed: selectedIds.isNotEmpty
-                                      ? controller.removeSelectedItems
-                                      : null,
-                                  icon: Icon(
-                                    Icons.delete_outline_rounded,
-                                    color: tokens.dangerFg,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      )
-                    : RepaintBoundary(
-                        child: GestureDetector(
-                          key: const Key('wishlist_floating_view_cart'),
-                          onTap: showCartBar
-                              ? () => Get.to(() => const CartScreen())
-                              : null,
-                          child: Container(
-                            padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),
-                            decoration: BoxDecoration(
-                              color: tokens.accent,
-                              borderRadius: BorderRadius.circular(999),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x33000000),
-                                  blurRadius: 14,
-                                  offset: Offset(0, 5),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (thumbs.isNotEmpty) ...[
-                                  SizedBox(
-                                    width: 28.0 + (thumbs.length - 1) * 14.0,
-                                    height: 28,
-                                    child: Stack(
-                                      children: [
-                                        for (var i = 0;
-                                            i < thumbs.length;
-                                            i++)
-                                          Positioned(
-                                            left: i * 14.0,
-                                            child: Container(
-                                              width: 28,
-                                              height: 28,
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color: Colors.white,
-                                                border: Border.all(
-                                                  color: tokens.accent,
-                                                  width: 1.5,
-                                                ),
-                                              ),
-                                              clipBehavior: Clip.antiAlias,
-                                              child: thumbs[i]
-                                                      .startsWith('http')
-                                                  ? CachedNetworkImage(
-                                                      imageUrl: thumbs[i],
-                                                      fit: BoxFit.cover,
-                                                      memCacheWidth: thumbCache,
-                                                      memCacheHeight:
-                                                          thumbCache,
-                                                      fadeInDuration:
-                                                          Duration.zero,
-                                                      placeholder: (_, _) =>
-                                                          Icon(
-                                                        Icons
-                                                            .shopping_bag_outlined,
-                                                        size: 13,
-                                                        color: tokens.accent,
-                                                      ),
-                                                      errorWidget: (_, _, _) =>
-                                                          Icon(
-                                                        Icons
-                                                            .shopping_bag_outlined,
-                                                        size: 13,
-                                                        color: tokens.accent,
-                                                      ),
-                                                    )
-                                                  : Icon(
-                                                      Icons
-                                                          .shopping_bag_outlined,
-                                                      size: 13,
-                                                      color: tokens.accent,
-                                                    ),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                ],
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    RollUpCounterText(
-                                      count: totalItems,
-                                      style: TextStyle(
-                                        color: tokens.onAccent,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w800,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
-                                    Text(
-                                      ' ${labels.itemsSuffix} • $currencySymbol${subtotal.round()}',
-                                      style: TextStyle(
-                                        color: tokens.onAccent,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w800,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(width: 12),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.2),
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        labels.viewCartLabel,
-                                        style: TextStyle(
-                                          color: tokens.onAccent,
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Icon(
-                                        Icons.arrow_forward_rounded,
-                                        size: 14,
-                                        color: tokens.onAccent,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+      if (!selecting) {
+        return const FloatingViewCartCapsule(
+          pillKey: Key('wishlist_floating_view_cart'),
+          includeBottomSafeArea: true,
+          bottomPadding: 12,
+        );
+      }
+
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: RepaintBoundary(
+            child: Container(
+              key: const Key('wishlist_multi_select_bar'),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: tokens.cardSurface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: tokens.hairline),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x28000000),
+                    blurRadius: 16,
+                    offset: Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ElevatedButton(
+                      key: const Key('wishlist_bulk_add_sel_btn'),
+                      onPressed: selectedIds.isNotEmpty
+                          ? () => controller.bulkAddToCart(selectedOnly: true)
+                          : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: tokens.accent,
+                        foregroundColor: tokens.onAccent,
+                        elevation: 0,
+                        minimumSize: const Size(0, 36),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
+                      child: Text(
+                        '${labels.addSelectedPrefix} (${selectedIds.length})',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    OutlinedButton(
+                      key: const Key('wishlist_bulk_move_btn'),
+                      onPressed: selectedIds.isNotEmpty
+                          ? () => showMoveToListSheet(
+                                context,
+                                controller: controller,
+                                tokens: tokens,
+                                productIds: selectedIds,
+                              )
+                          : null,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: tokens.heading,
+                        side: BorderSide(color: tokens.hairline),
+                        minimumSize: const Size(0, 36),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: Text(
+                        labels.moveToListLabel,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    IconButton(
+                      key: const Key('wishlist_bulk_remove_btn'),
+                      onPressed: selectedIds.isNotEmpty
+                          ? controller.removeSelectedItems
+                          : null,
+                      icon: Icon(
+                        Icons.delete_outline_rounded,
+                        color: tokens.dangerFg,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

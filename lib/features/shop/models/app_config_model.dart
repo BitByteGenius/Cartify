@@ -316,6 +316,8 @@ class AppConfigModel {
     required this.paymentOptions,
     required this.catalogSortOptions,
     required this.marqueeRows,
+    this.viewCartLabel = 'View Cart',
+    this.itemsSuffix = 'items',
   });
 
   final String appName;
@@ -415,6 +417,8 @@ class AppConfigModel {
 
   final String cartTitle;
   final String checkoutLabel;
+  final String viewCartLabel;
+  final String itemsSuffix;
   final String emptyCartTitle;
   final String emptyCartSubtitle;
   final String emptyOrdersTitle;
@@ -714,6 +718,8 @@ class AppConfigModel {
       statusLabel: str('statusLabel'),
       cartTitle: str('cartTitle'),
       checkoutLabel: str('checkoutLabel'),
+      viewCartLabel: str('viewCartLabel', 'View Cart'),
+      itemsSuffix: str('itemsSuffix', 'items'),
       emptyCartTitle: str('emptyCartTitle'),
       emptyCartSubtitle: str('emptyCartSubtitle'),
       emptyOrdersTitle: str('emptyOrdersTitle'),
@@ -864,6 +870,8 @@ class AppConfigModel {
         'statusLabel': statusLabel,
         'cartTitle': cartTitle,
         'checkoutLabel': checkoutLabel,
+        'viewCartLabel': viewCartLabel,
+        'itemsSuffix': itemsSuffix,
         'emptyCartTitle': emptyCartTitle,
         'emptyCartSubtitle': emptyCartSubtitle,
         'emptyOrdersTitle': emptyOrdersTitle,

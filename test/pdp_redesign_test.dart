@@ -253,6 +253,8 @@ void main() {
       expect(find.byKey(const Key('pdp_bottom_counter')), findsOneWidget);
       expect(find.byType(RollUpCounterText), findsWidgets);
       expect(find.byKey(const Key('pdp_view_cart_pill')), findsOneWidget);
+      expect(find.textContaining('items • ₹'), findsOneWidget);
+      expect(find.text('View Cart'), findsOneWidget);
       expect(CartController.instance.totalCartItems, greaterThanOrEqualTo(1));
 
       // Increment variant counter inside bottom bar
