@@ -266,9 +266,6 @@ class AppConfigModel {
     required this.addCtaLabel,
     required this.addedLabel,
     required this.addToCartLabel,
-    required this.fullDetailsLabel,
-    required this.expressCheckoutLabel,
-    required this.scrollForDetailsLabel,
     required this.frozenLabel,
     required this.inStockLabel,
     required this.outOfStockLabel,
@@ -407,9 +404,6 @@ class AppConfigModel {
   final String addCtaLabel;
   final String addedLabel;
   final String addToCartLabel;
-  final String fullDetailsLabel;
-  final String expressCheckoutLabel;
-  final String scrollForDetailsLabel;
   final String frozenLabel;
   final String inStockLabel;
   final String outOfStockLabel;
@@ -545,9 +539,6 @@ class AppConfigModel {
     addCtaLabel: '',
     addedLabel: '',
     addToCartLabel: '',
-    fullDetailsLabel: '',
-    expressCheckoutLabel: '',
-    scrollForDetailsLabel: '',
     frozenLabel: '',
     inStockLabel: '',
     outOfStockLabel: '',
@@ -713,9 +704,6 @@ class AppConfigModel {
       addCtaLabel: str('addCtaLabel'),
       addedLabel: str('addedLabel'),
       addToCartLabel: str('addToCartLabel'),
-      fullDetailsLabel: str('fullDetailsLabel'),
-      expressCheckoutLabel: str('expressCheckoutLabel'),
-      scrollForDetailsLabel: str('scrollForDetailsLabel'),
       frozenLabel: str('frozenLabel'),
       inStockLabel: str('inStockLabel'),
       outOfStockLabel: str('outOfStockLabel'),
@@ -866,9 +854,6 @@ class AppConfigModel {
         'addCtaLabel': addCtaLabel,
         'addedLabel': addedLabel,
         'addToCartLabel': addToCartLabel,
-        'fullDetailsLabel': fullDetailsLabel,
-        'expressCheckoutLabel': expressCheckoutLabel,
-        'scrollForDetailsLabel': scrollForDetailsLabel,
         'frozenLabel': frozenLabel,
         'inStockLabel': inStockLabel,
         'outOfStockLabel': outOfStockLabel,

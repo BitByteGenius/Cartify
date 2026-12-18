@@ -13,7 +13,7 @@ import 'package:cartify/features/shop/controllers/wishlist_controller.dart';
 import 'package:cartify/features/shop/models/brand_model.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/features/shop/screens/product%20_details/product_detail.dart';
-import 'package:cartify/features/shop/screens/product%20_details/widgets/product_preview_popup.dart';
+import 'package:cartify/features/shop/screens/home/widgets/trending_dishes_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -336,7 +336,7 @@ void main() {
   );
 
   testWidgets(
-    'ProductPreviewPopup maintains 20/20/10/10 margins and transitions to full-page ProductDetailScreen',
+    'Tapping a TrendingDishCard navigates directly to full ProductDetailScreen and Back returns cleanly',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
@@ -344,38 +344,29 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       _registerTestControllers();
-      final product = _sampleProduct();
 
       await tester.pumpWidget(
         GetMaterialApp(
           theme: AppTheme.lightTheme,
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => Center(
-                child: ElevatedButton(
-                  onPressed: () => ProductPreviewPopup.show(context, product),
-                  child: const Text('Open Popup'),
-                ),
-              ),
-            ),
+          home: const Scaffold(
+            body: TrendingDishesSection(),
           ),
         ),
       );
+      await tester.pump();
 
-      await tester.tap(find.text('Open Popup'));
+      await tester.tap(find.textContaining('Sweet Corn Pizza 7 Inch'));
       await tester.pumpAndSettle();
 
-      final cardRect = tester.getRect(find.byKey(const Key('product_preview_popup_card')));
-      expect(cardRect.left, closeTo(10, 1.5));
-      expect(cardRect.right, closeTo(380, 1.5));
-      expect(cardRect.top, closeTo(20, 1.5));
-      expect(cardRect.bottom, closeTo(824, 1.5));
-
-      await tester.tap(find.text('Full Details'));
-      await tester.pumpAndSettle();
-
+      expect(find.byKey(const Key('product_preview_popup_card')), findsNothing);
       expect(find.byType(ProductDetailScreen), findsOneWidget);
       expect(find.byKey(const Key('pdp_sticky_bottom_bar')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('pdp_back_btn')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProductDetailScreen), findsNothing);
+      expect(find.byType(TrendingDishesSection), findsOneWidget);
     },
   );
 }

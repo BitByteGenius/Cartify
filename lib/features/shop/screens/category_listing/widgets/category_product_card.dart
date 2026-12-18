@@ -3,7 +3,7 @@ import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/models/category_listing_models.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_showcase_data.dart';
-import 'package:cartify/features/shop/screens/product%20_details/widgets/product_preview_popup.dart';
+import 'package:cartify/features/shop/screens/product%20_details/product_detail.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -181,7 +181,7 @@ class _CategoryProductCardState extends State<CategoryProductCard> {
       key: Key('category_product_card_${item.id}'),
       behavior: HitTestBehavior.opaque,
       onTap: widget.onTap ??
-          () => ProductPreviewPopup.show(context, product: bridgedModel),
+          () => Get.to(() => ProductDetailScreen(product: bridgedModel)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -249,9 +249,8 @@ class _CategoryProductCardState extends State<CategoryProductCard> {
                       productId: item.id,
                       quantity: 0,
                       optionsCount: item.variants.length,
-                      onAdd: () => ProductPreviewPopup.show(
-                        context,
-                        product: bridgedModel,
+                      onAdd: () => Get.to(
+                        () => ProductDetailScreen(product: bridgedModel),
                       ),
                       onRemove: () {},
                       onOptionsTap: () => _openVariantPicker(context),

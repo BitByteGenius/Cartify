@@ -11,7 +11,7 @@ import 'package:cartify/features/shop/screens/category_listing/widgets/shop_by_b
 import 'package:cartify/features/shop/screens/category_listing/widgets/sub_category_rail.dart';
 import 'package:cartify/features/shop/screens/home/widgets/location_picker_sheet.dart';
 import 'package:cartify/features/shop/screens/home/widgets/search_overlay_sheet.dart';
-import 'package:cartify/features/shop/screens/product%20_details/widgets/product_preview_popup.dart';
+import 'package:cartify/features/shop/screens/product%20_details/product_detail.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -234,9 +234,8 @@ class _CategoryProductListingScreenState
                 .orRegister.config.value.searchScreenTitle,
             onTap: () => SearchOverlaySheet.show(
               context,
-              onProductTap: (product) => ProductPreviewPopup.show(
-                context,
-                product: product,
+              onProductTap: (product) => Get.to(
+                () => ProductDetailScreen(product: product),
               ),
               onCategoryTap: (cat) => Navigator.of(context).pushReplacement(
                 MaterialPageRoute<void>(

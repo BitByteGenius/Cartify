@@ -6,7 +6,7 @@ import 'package:cartify/features/shop/controllers/home_promo_controller.dart';
 import 'package:cartify/features/shop/controllers/product/product_controller.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/features/shop/screens/category_listing/category_product_listing_screen.dart';
-import 'package:cartify/features/shop/screens/product%20_details/widgets/product_preview_popup.dart';
+import 'package:cartify/features/shop/screens/product%20_details/product_detail.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -200,7 +200,7 @@ class _MiniFilteredProductCard extends StatelessWidget {
     final displayPrice = salePrice > 0 ? salePrice : product.price;
 
     return GestureDetector(
-      onTap: () => ProductPreviewPopup.show(context, product: product),
+      onTap: () => Get.to(() => ProductDetailScreen(product: product)),
       child: Container(
         width: 124,
         decoration: BoxDecoration(

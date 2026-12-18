@@ -3,7 +3,7 @@ import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/controllers/home_feed_controller.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home_showcase_data.dart';
-import 'package:cartify/features/shop/screens/product%20_details/widgets/product_preview_popup.dart';
+import 'package:cartify/features/shop/screens/product%20_details/product_detail.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -142,7 +142,7 @@ class _TrendingDishCard extends StatelessWidget {
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => ProductPreviewPopup.show(context, product: productModel),
+      onTap: () => Get.to(() => ProductDetailScreen(product: productModel)),
       child: SizedBox(
         width: 148,
         child: Column(
@@ -189,9 +189,8 @@ class _TrendingDishCard extends StatelessWidget {
                         : _FloatingAddButton(
                             dishId: dish.id,
                             quantity: 0,
-                            onIncrement: () => ProductPreviewPopup.show(
-                              context,
-                              product: productModel,
+                            onIncrement: () => Get.to(
+                              () => ProductDetailScreen(product: productModel),
                             ),
                             onDecrement: () {},
                           ),

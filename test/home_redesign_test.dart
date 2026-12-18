@@ -321,7 +321,7 @@ void main() {
     expect(stickyPos.dy, closeTo(32.0, 2.0));
   });
 
-  testWidgets('Product card updates inline to Added with roll-up counter, and floating popup (20/20/10/10) transitions to true full page',
+  testWidgets('Product card updates inline to Added with roll-up counter, and tapping card navigates directly to full ProductDetailScreen',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
@@ -365,27 +365,20 @@ void main() {
     expect(CartController.instance.quantityForProduct(product.id), 2);
     expect(find.text('2'), findsOneWidget);
 
-    // Tap card -> opens floating modal pop-up with exact margins (top 20, bottom 20, left 10, right 10)
+    // Tap card -> navigates directly to full-page ProductDetailScreen with zero intermediate popup
     await tester.tap(find.text(product.title));
     await tester.pumpAndSettle();
 
-    final popupFinder = find.byKey(const Key('product_floating_popup_container'));
-    expect(popupFinder, findsOneWidget);
-    final popupRect = tester.getRect(popupFinder);
-    expect(popupRect.left, closeTo(10.0, 0.5));
-    expect(390.0 - popupRect.right, closeTo(10.0, 0.5));
-    expect(popupRect.top, closeTo(20.0, 0.5));
-    expect(844.0 - popupRect.bottom, closeTo(20.0, 0.5));
-
-    // Scroll down inside floating pop-up -> navigates into genuine full-page ProductDetailScreen
-    await tester.drag(
-      find.byKey(const Key('product_floating_popup_scroll')),
-      const Offset(0, -140),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byType(ProductDetailScreen), findsOneWidget);
     expect(find.byKey(const Key('product_floating_popup_container')), findsNothing);
+    expect(find.byKey(const Key('product_preview_popup_card')), findsNothing);
+    expect(find.byType(ProductDetailScreen), findsOneWidget);
+    expect(find.byKey(const Key('pdp_sticky_bottom_bar')), findsOneWidget);
+
+    // Back returns directly to originating screen with card intact
+    await tester.tap(find.byKey(const Key('pdp_back_btn')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductDetailScreen), findsNothing);
+    expect(find.byType(TProductCardVertical), findsOneWidget);
   });
 
   testWidgets('HomeScreen replaces Popular Products with exact showcase sections & floating Back to top pill',

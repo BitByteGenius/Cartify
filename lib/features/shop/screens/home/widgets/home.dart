@@ -19,7 +19,7 @@ import 'package:cartify/features/shop/screens/home/widgets/rotating_search_bar.d
 import 'package:cartify/features/shop/screens/home/widgets/search_overlay_sheet.dart';
 import 'package:cartify/features/shop/screens/home/widgets/standard_category_grid_section.dart';
 import 'package:cartify/features/shop/screens/home/widgets/trending_dishes_section.dart';
-import 'package:cartify/features/shop/screens/product%20_details/widgets/product_preview_popup.dart';
+import 'package:cartify/features/shop/screens/product%20_details/product_detail.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -176,10 +176,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 categories: cfg.rotatingSearchHints,
                                 onTap: () => SearchOverlaySheet.show(
                                   context,
-                                  onProductTap: (product) =>
-                                      ProductPreviewPopup.show(
-                                    context,
-                                    product: product,
+                                  onProductTap: (product) => Get.to(
+                                    () => ProductDetailScreen(product: product),
                                   ),
                                   onCategoryTap: (category) => Get.to(
                                     () => CategoryProductListingScreen(
@@ -191,10 +189,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 onVoiceTap: () => SearchOverlaySheet.show(
                                   context,
                                   startVoiceImmediately: true,
-                                  onProductTap: (product) =>
-                                      ProductPreviewPopup.show(
-                                    context,
-                                    product: product,
+                                  onProductTap: (product) => Get.to(
+                                    () => ProductDetailScreen(product: product),
                                   ),
                                   onCategoryTap: (category) => Get.to(
                                     () => CategoryProductListingScreen(

@@ -16,7 +16,7 @@ import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/features/shop/screens/Cart/cart.dart';
 import 'package:cartify/features/shop/screens/category_listing/category_product_listing_screen.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home.dart';
-import 'package:cartify/features/shop/screens/product%20_details/widgets/product_preview_popup.dart';
+import 'package:cartify/features/shop/screens/product%20_details/product_detail.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -115,7 +115,7 @@ void main() {
     expect(find.text('Delivering to'), findsOneWidget);
   });
 
-  testWidgets('CategoryProductListingScreen renders rail, products, brands, ADD stepper & opens ProductPreviewPopup',
+  testWidgets('CategoryProductListingScreen renders rail, products, brands, ADD stepper & navigates directly to ProductDetailScreen',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
@@ -184,12 +184,18 @@ void main() {
       findsOneWidget,
     );
 
-    // Tap product card -> opens ProductPreviewPopup
+    // Tap product card -> navigates directly to full ProductDetailScreen & Back restores CategoryProductListingScreen
     await tester.tap(
       find.text('Licious Rich Goat Curry Cut (Tender Pieces)'),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(ProductPreviewPopup), findsOneWidget);
+    expect(find.byType(ProductDetailScreen), findsOneWidget);
+    expect(find.byKey(const Key('pdp_sticky_bottom_bar')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('pdp_back_btn')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductDetailScreen), findsNothing);
+    expect(find.byType(CategoryProductListingScreen), findsOneWidget);
   });
 
   testWidgets('Filters & Sort modal supports all 9 tabs, search, sorting, multi-select brand filter & Clear Filter',

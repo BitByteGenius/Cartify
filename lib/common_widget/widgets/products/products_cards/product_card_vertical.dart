@@ -8,7 +8,7 @@ import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/controllers/product/product_controller.dart';
 import 'package:cartify/features/shop/controllers/wishlist_controller.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
-import 'package:cartify/features/shop/screens/product%20_details/widgets/product_preview_popup.dart';
+import 'package:cartify/features/shop/screens/product%20_details/product_detail.dart';
 import 'package:cartify/utils/constants/enums.dart';
 import 'package:cartify/utils/constants/image_string.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
@@ -62,10 +62,7 @@ class TProductCardVertical extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap ??
-            () => ProductPreviewPopup.show(
-                  context,
-                  product: product,
-                ),
+            () => Get.to(() => ProductDetailScreen(product: product)),
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
