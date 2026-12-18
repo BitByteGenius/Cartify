@@ -1,4 +1,5 @@
 import 'package:cartify/common_widget/widgets/animations/roll_up_counter_text.dart';
+import 'package:cartify/common_widget/widgets/products/cart/cart_menu_icon.dart';
 import 'package:cartify/core/theme/app_theme.dart';
 import 'package:cartify/data/repositories/category_product_repository.dart';
 import 'package:cartify/features/shop/controllers/banner_controller.dart';
@@ -12,6 +13,7 @@ import 'package:cartify/features/shop/models/brand_model.dart';
 import 'package:cartify/features/shop/models/category_listing_models.dart';
 import 'package:cartify/features/shop/models/category_model.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
+import 'package:cartify/features/shop/screens/Cart/cart.dart';
 import 'package:cartify/features/shop/screens/category_listing/category_product_listing_screen.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/product_preview_popup.dart';
@@ -136,11 +138,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Header + location + action icons
+    // Header + location + action icons (Search + unified Cart Bag button)
     expect(find.text('Chicken, Meat & Fish'), findsOneWidget);
     expect(find.text('Delivering to'), findsOneWidget);
     expect(find.byKey(const Key('category_listing_search_btn')), findsOneWidget);
-    expect(find.byKey(const Key('category_listing_share_btn')), findsOneWidget);
+    expect(find.byKey(const Key('category_listing_cart_btn')), findsOneWidget);
+    expect(find.byKey(const Key('category_listing_share_btn')), findsNothing);
+    expect(find.byType(TCartCounterIcon), findsOneWidget);
+    expect(find.byKey(const Key('cart_bag_badge')), findsNothing);
 
     // Left sub-category rail items
     expect(find.byKey(const Key('subcat_rail_chicken')), findsOneWidget);
@@ -168,7 +173,8 @@ void main() {
       CartController.instance.quantityForProduct('cmf_total_frozen_curry_cut'),
       1,
     );
-    expect(find.byType(RollUpCounterText), findsOneWidget);
+    expect(find.byType(RollUpCounterText), findsWidgets);
+    expect(find.byKey(const Key('cart_bag_badge')), findsOneWidget);
 
     // Switch sub-category to Mutton -> updates grid to Mutton product
     await tester.tap(find.byKey(const Key('subcat_rail_mutton')));
@@ -254,5 +260,65 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Total Frozen Chicken Curry Cut'), findsOneWidget);
+  });
+
+  testWidgets('Cart bag button opens CartScreen and scroll-synced green vertical bar tracks product scroll & tap',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    _registerControllers();
+    final repo = MockCategoryProductRepository(simulatedLatency: Duration.zero);
+
+    await tester.pumpWidget(
+      GetMaterialApp(
+        theme: AppTheme.lightTheme,
+        home: CategoryProductListingScreen(
+          categoryId: 'chicken_meat_fish',
+          categoryName: 'Chicken, Meat & Fish',
+          repository: repo,
+          autoInitLocation: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Exactly one green vertical bar is rendered on the left rail
+    final indicatorFinder = find.byKey(const Key('subcat_rail_active_indicator'));
+    expect(indicatorFinder, findsOneWidget);
+    final initialIndicatorY = tester.getTopLeft(indicatorFinder).dy;
+
+    // Scrolling the right product list glides the single green indicator downward continuously
+    await tester.drag(
+      find.byKey(const Key('category_products_scroll')),
+      const Offset(0, -240),
+    );
+    await tester.pump(const Duration(milliseconds: 32));
+    final scrolledIndicatorY = tester.getTopLeft(indicatorFinder).dy;
+    expect(scrolledIndicatorY, greaterThan(initialIndicatorY));
+
+    // Scrolling the left rail itself keeps indicator moving cleanly with its tile
+    await tester.drag(
+      find.byKey(const Key('subcat_rail_list')),
+      const Offset(0, -40),
+    );
+    await tester.pump(const Duration(milliseconds: 32));
+    final afterRailScrollY = tester.getTopLeft(indicatorFinder).dy;
+    expect(afterRailScrollY, lessThan(scrolledIndicatorY));
+
+    // Tapping a sub-category smoothly moves indicator onto that tile
+    await tester.tap(find.byKey(const Key('subcat_rail_mutton')));
+    await tester.pumpAndSettle();
+    final muttonTileTop =
+        tester.getTopLeft(find.byKey(const Key('subcat_rail_mutton'))).dy;
+    final snappedIndicatorY = tester.getTopLeft(indicatorFinder).dy;
+    expect((snappedIndicatorY - muttonTileTop).abs(), lessThan(20));
+
+    // Tapping top-right Cart Bag button navigates directly to CartScreen
+    await tester.tap(find.byKey(const Key('category_listing_cart_btn')));
+    await tester.pumpAndSettle();
+    expect(find.byType(CartScreen), findsOneWidget);
   });
 }

@@ -1,3 +1,4 @@
+import 'package:cartify/common_widget/widgets/products/cart/cart_menu_icon.dart';
 import 'package:cartify/data/repositories/category_product_repository.dart';
 import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/category_listing_controller.dart';
@@ -7,17 +8,16 @@ import 'package:cartify/features/shop/screens/category_listing/widgets/category_
 import 'package:cartify/features/shop/screens/category_listing/widgets/category_product_card.dart';
 import 'package:cartify/features/shop/screens/category_listing/widgets/filters_sort_bottom_sheet.dart';
 import 'package:cartify/features/shop/screens/category_listing/widgets/shop_by_brands_strip.dart';
-import 'package:cartify/features/shop/screens/home/widgets/home_showcase_data.dart';
+import 'package:cartify/features/shop/screens/category_listing/widgets/sub_category_rail.dart';
 import 'package:cartify/features/shop/screens/home/widgets/location_picker_sheet.dart';
 import 'package:cartify/features/shop/screens/home/widgets/search_overlay_sheet.dart';
 import 'package:cartify/features/shop/screens/product%20_details/widgets/product_preview_popup.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 /// Production Category Product Listing Screen featuring:
-/// - 2-line Top App Bar with delivery location selector, Search & Share actions
-/// - Left Sub-Category vertical rail (~74dp) with active green edge indicator
+/// - 2-line Top App Bar with delivery location selector, Search & Cart Bag actions
+/// - Left Sub-Category vertical rail (~74dp) with single scroll-synced green edge bar
 /// - Sticky Horizontal Filter Chips bar (`Filters`, `Sort`, `Quantity`, `Brand`)
 /// - 2-column Blinkit-style product grid with inline `Shop by brands` strip
 ///   inserted cleanly after the first 2 rows (4 products)
@@ -97,23 +97,6 @@ class _CategoryProductListingScreenState
     }
   }
 
-  void _handleShare() {
-    final cleanName = widget.categoryName.replaceAll('\n', ' ').trim();
-    Clipboard.setData(
-      ClipboardData(
-        text: 'Shop $cleanName on OjiKart — express doorstep delivery!',
-      ),
-    );
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Link for $cleanName copied to clipboard'),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final locationController = Get.isRegistered<LocationController>()
@@ -159,7 +142,7 @@ class _CategoryProductListingScreenState
     LocationController locationController,
   ) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(6, 8, 12, 10),
+      padding: const EdgeInsets.fromLTRB(6, 8, 9, 10),
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(
@@ -243,10 +226,12 @@ class _CategoryProductListingScreenState
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 5),
           _TopCircleIconButton(
             key: const Key('category_listing_search_btn'),
             icon: Icons.search_rounded,
+            tooltip: AppConfigController
+                .orRegister.config.value.searchScreenTitle,
             onTap: () => SearchOverlaySheet.show(
               context,
               onProductTap: (product) => ProductPreviewPopup.show(
@@ -265,11 +250,12 @@ class _CategoryProductListingScreenState
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          _TopCircleIconButton(
-            key: const Key('category_listing_share_btn'),
-            icon: Icons.ios_share_rounded,
-            onTap: _handleShare,
+          const SizedBox(width: 2),
+          const TCartCounterIcon(
+            key: Key('category_listing_cart_btn'),
+            circularWrapper: true,
+            iconColor: _titleColor,
+            counterBgColor: _green,
           ),
         ],
       ),
@@ -277,108 +263,16 @@ class _CategoryProductListingScreenState
   }
 
   Widget _buildLeftSubCategoryRail() {
-    return Container(
-      width: 74,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(
-          right: BorderSide(color: Color(0xFFECEEF2), width: 1),
-        ),
-      ),
-      child: Obx(() {
-        final subs = _controller.subCategories;
-        final activeId = _controller.selectedSubCategoryId.value;
-
-        return ListView.builder(
-          physics: const BouncingScrollPhysics(
-            parent: AlwaysScrollableScrollPhysics(),
-          ),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          itemCount: subs.length,
-          itemBuilder: (_, idx) {
-            final sub = subs[idx];
-            final selected = sub.id == activeId;
-
-            return GestureDetector(
-              key: Key('subcat_rail_${sub.id}'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () => _controller.selectSubCategory(sub.id),
-              child: Container(
-                color: selected ? const Color(0xFFF7FCF8) : Colors.white,
-                child: Stack(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 10,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: const Color(0xFFF3F4F6),
-                              border: selected
-                                  ? Border.all(
-                                      color: _green.withValues(alpha: 0.35),
-                                      width: 1.2,
-                                    )
-                                  : null,
-                            ),
-                            child: ClipOval(
-                              child: ShowcaseCachedImage(
-                                imageUrl: sub.imageUrl,
-                                fallbackIcon: sub.fallbackIcon,
-                                fit: BoxFit.cover,
-                                memCacheWidth: 160,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            sub.name,
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight:
-                                  selected ? FontWeight.w700 : FontWeight.w500,
-                              color: selected
-                                  ? _titleColor
-                                  : const Color(0xFF4B5563),
-                              height: 1.15,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (selected)
-                      Positioned(
-                        right: 0,
-                        top: 8,
-                        bottom: 8,
-                        child: Container(
-                          width: 3.5,
-                          decoration: const BoxDecoration(
-                            color: _green,
-                            borderRadius: BorderRadius.horizontal(
-                              left: Radius.circular(4),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      }),
-    );
+    return Obx(() {
+      final subs = _controller.subCategories.toList(growable: false);
+      final activeId = _controller.selectedSubCategoryId.value;
+      return SubCategoryRail(
+        subCategories: subs,
+        selectedSubCategoryId: activeId,
+        productScrollController: _gridScrollController,
+        onSelectSubCategory: _controller.selectSubCategory,
+      );
+    });
   }
 
   Widget _buildHorizontalFilterChips() {
@@ -677,36 +571,51 @@ class _TopCircleIconButton extends StatelessWidget {
     super.key,
     required this.icon,
     required this.onTap,
+    this.tooltip,
   });
 
   final IconData icon;
   final VoidCallback onTap;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    final button = InkResponse(
       onTap: onTap,
-      child: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          shape: BoxShape.circle,
-          border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x0D000000),
-              blurRadius: 4,
-              offset: Offset(0, 1.5),
-            ),
-          ],
-        ),
+      radius: 24,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
         child: Center(
-          child: Icon(icon, size: 19, color: const Color(0xFF111827)),
+          child: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x0D000000),
+                  blurRadius: 4,
+                  offset: Offset(0, 1.5),
+                ),
+              ],
+            ),
+            child: Center(
+              child: Icon(icon, size: 19, color: const Color(0xFF111827)),
+            ),
+          ),
         ),
       ),
     );
+    if (tooltip != null && tooltip!.isNotEmpty) {
+      return Semantics(
+        button: true,
+        label: tooltip,
+        child: Tooltip(message: tooltip!, child: button),
+      );
+    }
+    return button;
   }
 }
 

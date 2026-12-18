@@ -73,7 +73,7 @@ class SettingsScreen extends StatelessWidget {
             ),
 
             TSettingsMenuTile(
-              icon: Iconsax.shopping_cart,
+              icon: Iconsax.shopping_bag,
               title: 'My Cart',
               subTittle: 'Add, remove product and move to checkout',
               onTap: () => Get.to(() => const CartScreen()),

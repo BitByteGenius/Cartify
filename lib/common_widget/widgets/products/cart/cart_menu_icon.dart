@@ -1,4 +1,6 @@
+import 'package:cartify/common_widget/widgets/animations/roll_up_counter_text.dart';
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/screens/Cart/cart.dart';
 import 'package:cartify/utils/helpers/helper_function.dart';
@@ -6,19 +8,35 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
+/// Unified reusable OjiKart Cart Bag button with an optional circular outlined
+/// wrapper and a granular, roll-up animated live item count badge.
 class TCartCounterIcon extends StatelessWidget {
   const TCartCounterIcon({
     super.key,
-    required this.onPressed,
+    this.onPressed,
     this.iconColor,
     this.counterBgColor,
     this.counterTextColor,
+    this.circularWrapper = false,
+    this.circleDiameter = 38.0,
+    this.iconSize,
   });
 
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final Color? iconColor;
   final Color? counterBgColor;
   final Color? counterTextColor;
+  final bool circularWrapper;
+  final double circleDiameter;
+  final double? iconSize;
+
+  void _handleTap() {
+    if (onPressed != null) {
+      onPressed!();
+    } else {
+      Get.to(() => const CartScreen());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,43 +44,125 @@ class TCartCounterIcon extends StatelessWidget {
     final cartController = Get.isRegistered<CartController>()
         ? CartController.instance
         : Get.put(CartController());
+    final resolvedIconColor =
+        iconColor ?? (dark ? AppColors.darkHeading : AppColors.heading);
+    final cartLabel = AppConfigController.orRegister.config.value.cartTitle;
+    final tooltipText = cartLabel.isNotEmpty ? cartLabel : 'Cart';
+    final resolvedIconSize = iconSize ?? (circularWrapper ? 19.0 : 22.0);
 
-    return Stack(
-      children: [
-        IconButton(
-          onPressed: () => Get.to(() => const CartScreen()),
-          icon: Icon(
-            Iconsax.shopping_bag,
-            color: iconColor ?? (dark ? AppColors.darkHeading : AppColors.heading),
+    final badge = Obx(() {
+      final count = cartController.totalCartItems;
+      if (count <= 0) return const SizedBox.shrink();
+      final bg = counterBgColor ?? AppColors.secondary;
+      final fg = counterTextColor ?? AppColors.onPrimary;
+      return RepaintBoundary(
+        child: Container(
+          key: const Key('cart_bag_badge'),
+          constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(100),
+            border: circularWrapper
+                ? Border.all(color: Colors.white, width: 1.2)
+                : null,
           ),
+          alignment: Alignment.center,
+          child: count > 99
+              ? Text(
+                  '99+',
+                  style: TextStyle(
+                    color: fg,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 9.5,
+                    height: 1.0,
+                  ),
+                )
+              : RollUpCounterText(
+                  count: count,
+                  style: TextStyle(
+                    color: fg,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 10,
+                    height: 1.0,
+                  ),
+                ),
         ),
-        Positioned(
-          right: 4,
-          top: 4,
-          child: Obx(() {
-            final count = cartController.totalCartItems;
-            if (count <= 0) return const SizedBox.shrink();
-            return Container(
-              width: 18,
-              height: 18,
-              decoration: BoxDecoration(
-                color: counterBgColor ?? AppColors.secondary,
-                borderRadius: BorderRadius.circular(100),
-              ),
+      );
+    });
+
+    if (circularWrapper) {
+      return Semantics(
+        button: true,
+        label: tooltipText,
+        child: Tooltip(
+          message: tooltipText,
+          child: InkResponse(
+            onTap: _handleTap,
+            radius: circleDiameter * 0.65,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
               child: Center(
-                child: Text(
-                  count > 99 ? '99+' : count.toString(),
-                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
-                        color: counterTextColor ?? AppColors.onPrimary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 10,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: circleDiameter,
+                      height: circleDiameter,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: const Color(0xFFE5E7EB),
+                          width: 1,
+                        ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x0D000000),
+                            blurRadius: 4,
+                            offset: Offset(0, 1.5),
+                          ),
+                        ],
                       ),
+                      child: Center(
+                        child: Icon(
+                          Iconsax.shopping_bag,
+                          size: resolvedIconSize,
+                          color: resolvedIconColor,
+                        ),
+                      ),
+                    ),
+                    Positioned(right: -3, top: -3, child: badge),
+                  ],
                 ),
               ),
-            );
-          }),
+            ),
+          ),
         ),
-      ],
+      );
+    }
+
+    return Semantics(
+      button: true,
+      label: tooltipText,
+      child: Tooltip(
+        message: tooltipText,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            IconButton(
+              onPressed: _handleTap,
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              icon: Icon(
+                Iconsax.shopping_bag,
+                size: resolvedIconSize,
+                color: resolvedIconColor,
+              ),
+            ),
+            Positioned(right: 4, top: 4, child: badge),
+          ],
+        ),
+      ),
     );
   }
 }
