@@ -30,7 +30,7 @@ class TBrandCard extends StatelessWidget {
     final count = brand?.productsCount ?? 0;
     final image = brand?.image ?? '';
     final subtitleText = count > 0 ? '$count Products' : 'Fresh Selection';
-    final avatarSize = compact ? 42.0 : 52.0;
+    final avatarSize = compact ? 40.0 : 52.0;
 
     return Semantics(
       button: onTap != null,
@@ -54,7 +54,7 @@ class TBrandCard extends StatelessWidget {
                 TCircularImage(
                   width: avatarSize,
                   height: avatarSize,
-                  padding: compact ? 6.0 : TSizes.sm,
+                  padding: compact ? 5.0 : TSizes.sm,
                   isNetworkImage: image.startsWith('http'),
                   image: image,
                   backgroundColor: dark
@@ -69,6 +69,7 @@ class TBrandCard extends StatelessWidget {
                     children: [
                       TBrandTitleWithVerifiedIcon(
                         title: displayName,
+                        maxLines: compact ? 2 : 1,
                         textAlign: TextAlign.start,
                         brandTextSize:
                             compact ? TextSizes.medium : TextSizes.large,

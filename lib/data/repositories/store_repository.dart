@@ -7,6 +7,14 @@ import 'package:cartify/features/shop/models/brand_model.dart';
 import 'package:cartify/features/shop/models/category_model.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+
+List<ProductModel> _parseStoreProductsInIsolate(List<dynamic> rawList) {
+  return rawList
+      .whereType<Map>()
+      .map((e) => ProductModel.fromJson(Map<String, dynamic>.from(e)))
+      .toList(growable: false);
+}
 
 /// Immutable showcase card payload pairing a brand with category-appropriate
 /// 3-thumbnail preview image URLs.
@@ -279,7 +287,7 @@ class RemoteStoreRepository implements StoreRepository {
       },
       forceRefresh: forceRefresh,
       cancelToken: cancelToken,
-      parser: (data) {
+      parser: (data) async {
         final rawList = data is List
             ? data
             : (data is Map && data['data'] is List)
@@ -287,10 +295,10 @@ class RemoteStoreRepository implements StoreRepository {
                 : (data is Map && data['products'] is List)
                     ? data['products'] as List<dynamic>
                     : const <dynamic>[];
-        return rawList
-            .whereType<Map>()
-            .map((e) => ProductModel.fromJson(Map<String, dynamic>.from(e)))
-            .toList();
+        if (rawList.length >= 15) {
+          return compute(_parseStoreProductsInIsolate, rawList);
+        }
+        return _parseStoreProductsInIsolate(rawList);
       },
     );
 

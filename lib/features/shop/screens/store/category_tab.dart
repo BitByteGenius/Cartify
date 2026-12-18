@@ -79,7 +79,7 @@ class _TCategoryTabState extends State<TCategoryTab> {
     final textScale =
         MediaQuery.textScalerOf(context).scale(14.0) / 14.0;
     final cardExtent =
-        (266.0 + ((textScale - 1.0).clamp(0.0, 0.5) * 44.0)).clamp(266.0, 296.0);
+        (268.0 + ((textScale - 1.0).clamp(0.0, 0.5) * 64.0)).clamp(268.0, 310.0);
 
     return NotificationListener<ScrollNotification>(
       onNotification: _onScrollNotification,

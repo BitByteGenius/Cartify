@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cartify/common/network/api_exception.dart';
 import 'package:cartify/common/network/dio_client.dart';
 import 'package:cartify/common/network/response_cache.dart';
@@ -38,7 +39,7 @@ class ApiClient {
   Future<T> getCached<T>({
     required String cacheKey,
     required String path,
-    required T Function(dynamic data) parser,
+    required FutureOr<T> Function(dynamic data) parser,
     Map<String, dynamic>? queryParameters,
     Duration ttl = AppEnv.defaultCacheTtl,
     bool forceRefresh = false,
@@ -54,7 +55,7 @@ class ApiClient {
           queryParameters: queryParameters,
           cancelToken: cancelToken,
         );
-        return parser(response.data);
+        return await parser(response.data);
       },
     );
   }

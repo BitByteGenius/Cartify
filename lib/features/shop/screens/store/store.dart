@@ -226,6 +226,12 @@ class _StoreTabShellState extends State<_StoreTabShell>
     final dark = THelperFunction.isDarkMode(context);
     final surfaceBg = dark ? AppColors.darkSurface : AppColors.surface;
 
+    final textScale =
+        (MediaQuery.textScalerOf(context).scale(14.0) / 14.0).clamp(1.0, 1.5);
+    final tabHeight =
+        (TDeviceUtils.getAppBarHeight() + ((textScale - 1.0) * 18.0))
+            .clamp(52.0, 68.0);
+
     return Scaffold(
       appBar: _StoreAppBar(
         title: cfg.storeTitle,
@@ -250,7 +256,7 @@ class _StoreTabShellState extends State<_StoreTabShell>
               sliver: SliverPersistentHeader(
                 pinned: true,
                 delegate: _PinnedStoreTabBarDelegate(
-                  height: TDeviceUtils.getAppBarHeight(),
+                  height: tabHeight,
                   tabBar: TTabBar(
                     controller: _tabController,
                     tabs: [

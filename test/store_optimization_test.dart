@@ -224,4 +224,36 @@ void main() {
       expect(StoreController.instance.stateForTab('cat_fruits_veg').hasContent, isTrue);
     },
   );
+
+  testWidgets(
+    'StoreScreen renders cleanly at 430px width & 1.3x text scale without overflows or pagination failures',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(430, 932);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      _registerControllers();
+      final repo = _CountingMockStoreRepository();
+
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: AppTheme.lightTheme,
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(430, 932),
+              textScaler: TextScaler.linear(1.3),
+              padding: EdgeInsets.only(top: 24, bottom: 24),
+            ),
+            child: StoreScreen(storeRepository: repo),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('store_featured_brands_grid')), findsOneWidget);
+      expect(find.text('FarmToBucket Fresh'), findsWidgets);
+    },
+  );
 }
