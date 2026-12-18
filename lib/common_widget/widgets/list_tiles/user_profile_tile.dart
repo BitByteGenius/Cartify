@@ -17,8 +17,10 @@ class TUserProfileTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = UserController.instance;
-    final authRepo = AuthenticationRepo.instance;
+    final controller = UserController.orRegister;
+    final authRepo = Get.isRegistered<AuthenticationRepo>()
+        ? AuthenticationRepo.instance
+        : Get.put(AuthenticationRepo());
     final theme = Theme.of(context);
 
     return Obx(() {
@@ -55,12 +57,16 @@ class TUserProfileTile extends StatelessWidget {
               ),
         title: Text(
           name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: theme.textTheme.headlineSmall?.copyWith(
             color: AppColors.onPrimary,
           ),
         ),
         subtitle: Text(
           subtitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: AppColors.onPrimary.withValues(alpha: 0.88),
           ),

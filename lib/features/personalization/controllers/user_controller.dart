@@ -14,16 +14,27 @@ import 'package:image_picker/image_picker.dart';
 class UserController extends GetxController {
   static UserController get instance => Get.find();
 
+  static UserController get orRegister =>
+      Get.isRegistered<UserController>()
+          ? Get.find<UserController>()
+          : Get.put(UserController());
+
   final profileLoading = false.obs;
   final imageUploading = false.obs;
   final hidePassword = false.obs;
+
+  final geolocationEnabled = true.obs;
+  final safeModeEnabled = false.obs;
+  final hdImagesEnabled = false.obs;
 
   Rx<UserModel> user = UserModel.empty().obs;
 
   final verifyEmail = TextEditingController();
   final verifyPassword = TextEditingController();
 
-  final userRepository = Get.put(UserRepo());
+  final userRepository = Get.isRegistered<UserRepo>()
+      ? UserRepo.instance
+      : Get.put(UserRepo());
 
   final GlobalKey<FormState> reAuthFormKey = GlobalKey<FormState>();
 
@@ -35,7 +46,9 @@ class UserController extends GetxController {
 
   /// Fetch Logged-in User (skipped in guest mode; uses cached user in mock session)
   Future<void> fetchUserRecord() async {
-    final authRepo = AuthenticationRepo.instance;
+    final authRepo = Get.isRegistered<AuthenticationRepo>()
+        ? AuthenticationRepo.instance
+        : Get.put(AuthenticationRepo());
     if (!authRepo.isLoggedIn) {
       user(UserModel.empty());
       profileLoading.value = false;

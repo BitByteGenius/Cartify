@@ -1,4 +1,5 @@
 import 'package:cartify/data/repositories/authentication.repo.dart';
+import 'package:cartify/features/personalization/controllers/theme_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -24,8 +25,9 @@ Future<void> main() async {
     ),
   );
 
-  // Getx Local Storage
+  // Getx Local Storage + Instant Theme Bootstrap (prevents startup flash)
   await GetStorage.init();
+  ThemeController.bootstrapSync();
 
   // Initialize Hive for offline caching
   await Hive.initFlutter();

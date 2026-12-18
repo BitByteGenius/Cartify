@@ -1,3 +1,4 @@
+import 'package:cartify/core/theme/ojikart_theme_extension.dart';
 import 'package:cartify/features/shop/models/product_detail_model.dart';
 import 'package:flutter/material.dart';
 
@@ -50,24 +51,25 @@ class PdpThemeTokens {
 
   factory PdpThemeTokens.of(BuildContext context) {
     final theme = Theme.of(context);
+    final ext = OjiKartThemeExtension.of(context);
     final isDark = theme.brightness == Brightness.dark;
     if (isDark) {
       return PdpThemeTokens(
         isDark: true,
         background: theme.scaffoldBackgroundColor,
-        surface: theme.colorScheme.surface,
-        softSurface: const Color(0xFF1E293B),
+        surface: ext.cardBg,
+        softSurface: ext.surfaceSubtle,
         sectionDivider: const Color(0xFF0F172A),
-        hairline: const Color(0xFF334155),
-        heading: const Color(0xFFF8FAFC),
-        body: const Color(0xFFCBD5E1),
-        muted: const Color(0xFFAAB8C8),
-        emerald: const Color(0xFF34D399),
-        buttonBg: const Color(0xFF15803D),
-        onButtonBg: Colors.white,
-        emeraldSoft: const Color(0xFF143322),
-        discountBg: const Color(0xFF15803D),
-        discountText: Colors.white,
+        hairline: ext.hairline,
+        heading: ext.heading,
+        body: ext.body,
+        muted: ext.muted,
+        emerald: ext.accent,
+        buttonBg: ext.accent,
+        onButtonBg: ext.onAccent,
+        emeraldSoft: ext.successTint,
+        discountBg: ext.discountBadgeBg,
+        discountText: ext.discountBadgeFg,
         verifiedBlue: const Color(0xFF60A5FA),
         badgeCoralBg: const Color(0xFF3B1A1A),
         badgeCoralText: const Color(0xFFFCA5A5),
@@ -75,26 +77,26 @@ class PdpThemeTokens {
       );
     }
 
-    return const PdpThemeTokens(
+    return PdpThemeTokens(
       isDark: false,
-      background: Color(0xFFFFFFFF),
-      surface: Color(0xFFFFFFFF),
-      softSurface: Color(0xFFF6F7F9),
-      sectionDivider: Color(0xFFF3F4F6),
-      hairline: Color(0xFFE5E7EB),
-      heading: Color(0xFF111827),
-      body: Color(0xFF374151),
-      muted: Color(0xFF6B7280),
-      emerald: Color(0xFF0C831F),
-      buttonBg: Color(0xFF0C831F),
-      onButtonBg: Colors.white,
-      emeraldSoft: Color(0xFFEDF8F0),
-      discountBg: Color(0xFF0C831F),
-      discountText: Colors.white,
-      verifiedBlue: Color(0xFF2563EB),
-      badgeCoralBg: Color(0xFFFEF2F2),
-      badgeCoralText: Color(0xFFDC2626),
-      starAmber: Color(0xFFF59E0B),
+      background: const Color(0xFFFFFFFF),
+      surface: ext.cardBg,
+      softSurface: ext.surfaceSubtle,
+      sectionDivider: const Color(0xFFF3F4F6),
+      hairline: ext.hairline,
+      heading: ext.heading,
+      body: ext.body,
+      muted: ext.muted,
+      emerald: ext.accent,
+      buttonBg: ext.accent,
+      onButtonBg: ext.onAccent,
+      emeraldSoft: ext.successTint,
+      discountBg: ext.discountBadgeBg,
+      discountText: ext.discountBadgeFg,
+      verifiedBlue: const Color(0xFF2563EB),
+      badgeCoralBg: const Color(0xFFFEF2F2),
+      badgeCoralText: const Color(0xFFDC2626),
+      starAmber: const Color(0xFFF59E0B),
     );
   }
 }

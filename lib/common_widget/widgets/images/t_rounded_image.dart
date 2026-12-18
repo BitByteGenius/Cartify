@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/features/personalization/controllers/account_hub_controller.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
@@ -47,14 +48,17 @@ class TRoundedImage extends StatelessWidget {
       }
       if (useNetwork) {
         final dpr = MediaQuery.devicePixelRatioOf(context);
-        final cacheW = memCacheWidth ??
+        final quality = AccountHubController.currentImageQuality;
+        final rawW = memCacheWidth ??
             (width != null && width!.isFinite
                 ? (width! * dpr).round().clamp(64, 1200)
                 : 480);
-        final cacheH = memCacheHeight ??
+        final rawH = memCacheHeight ??
             (height != null && height!.isFinite
                 ? (height! * dpr).round().clamp(64, 1200)
                 : null);
+        final cacheW = quality.scaleCachePx(rawW);
+        final cacheH = rawH != null ? quality.scaleCachePx(rawH) : null;
         return CachedNetworkImage(
           imageUrl: imageUrl,
           fit: fit ?? BoxFit.cover,

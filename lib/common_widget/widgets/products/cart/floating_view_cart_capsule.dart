@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cartify/common_widget/widgets/animations/roll_up_counter_text.dart';
+import 'package:cartify/core/theme/ojikart_theme_extension.dart';
 import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
 import 'package:cartify/features/shop/screens/Cart/cart.dart';
@@ -24,18 +25,7 @@ class FloatingViewCartCapsule extends StatelessWidget {
   final VoidCallback? onTap;
 
   static Color _resolveAccent(BuildContext context) {
-    final theme = Theme.of(context);
-    if (theme.brightness == Brightness.dark) {
-      final hsl = HSLColor.fromColor(theme.colorScheme.primary);
-      if (hsl.lightness < 0.34) {
-        return hsl.withLightness(0.36).withSaturation(0.68).toColor();
-      }
-      if (hsl.lightness > 0.48) {
-        return hsl.withLightness(0.40).toColor();
-      }
-      return theme.colorScheme.primary;
-    }
-    return const Color(0xFF0C831F);
+    return OjiKartThemeExtension.of(context).accent;
   }
 
   @override
@@ -46,7 +36,7 @@ class FloatingViewCartCapsule extends StatelessWidget {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final thumbCache = (28 * dpr).round().clamp(48, 112);
     final accent = _resolveAccent(context);
-    const onAccent = Colors.white;
+    final onAccent = OjiKartThemeExtension.of(context).onAccent;
 
     return Obx(() {
       final cfg = AppConfigController.orRegister.config.value;
@@ -116,11 +106,11 @@ class FloatingViewCartCapsule extends StatelessWidget {
                             children: [
                               RollUpCounterText(
                                 count: totalItems,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: onAccent,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w800,
-                                  fontFeatures: [FontFeature.tabularFigures()],
+                                  fontFeatures: const [FontFeature.tabularFigures()],
                                 ),
                               ),
                               Flexible(
@@ -128,11 +118,11 @@ class FloatingViewCartCapsule extends StatelessWidget {
                                   ' $itemsSuffix • $currencySymbol${subtotal.round()}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: onAccent,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w800,
-                                    fontFeatures: [FontFeature.tabularFigures()],
+                                    fontFeatures: const [FontFeature.tabularFigures()],
                                   ),
                                 ),
                               ),
@@ -154,14 +144,14 @@ class FloatingViewCartCapsule extends StatelessWidget {
                             children: [
                               Text(
                                 viewCartLabel,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: onAccent,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              const Icon(
+                              Icon(
                                 Icons.arrow_forward_rounded,
                                 size: 14,
                                 color: onAccent,

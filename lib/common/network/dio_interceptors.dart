@@ -85,20 +85,40 @@ class DioInterceptors extends Interceptor {
 
   dynamic _redactBody(dynamic data) {
     if (data is Map) {
-      final safe = Map<String, dynamic>.from(data);
-      for (final key in const [
+      final safe = <String, dynamic>{};
+      const sensitiveKeys = <String>{
         'password',
-        'currentPassword',
-        'newPassword',
-        'refreshToken',
+        'currentpassword',
+        'newpassword',
+        'refreshtoken',
         'token',
         'otp',
-      ]) {
-        if (safe.containsKey(key)) {
-          safe[key] = '[REDACTED]';
+        'pan',
+        'pannumber',
+        'gstin',
+        'gstnumber',
+        'fssai',
+        'fssainumber',
+        'accountnumber',
+        'confirmaccountnumber',
+        'bankaccount',
+        'ifsc',
+        'ifsccode',
+      };
+      data.forEach((key, value) {
+        final k = key.toString().toLowerCase();
+        if (sensitiveKeys.contains(k)) {
+          safe[key.toString()] = '[REDACTED]';
+        } else if (value is Map || value is List) {
+          safe[key.toString()] = _redactBody(value);
+        } else {
+          safe[key.toString()] = value;
         }
-      }
+      });
       return safe;
+    }
+    if (data is List) {
+      return data.map(_redactBody).toList(growable: false);
     }
     return data;
   }

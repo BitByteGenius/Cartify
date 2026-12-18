@@ -137,6 +137,12 @@ const Map<String, dynamic> mockAppConfigJson = {
   'checkoutLabel': 'Checkout',
   'viewCartLabel': 'View Cart',
   'itemsSuffix': 'items',
+  'accountTabLabel': 'Account',
+  'webDeletionUrl': 'https://ojikart.app/account/delete',
+  'appVersionLabel': '1.4.0 (24)',
+  'enableVendorOnboarding': true,
+  'enableReferAndEarn': true,
+  'enableMultiLanguage': false,
   'emptyCartTitle': 'Your cart is empty',
   'emptyCartSubtitle':
       'Browse daily essentials and add items to get started.',

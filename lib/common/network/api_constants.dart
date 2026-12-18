@@ -23,9 +23,29 @@ class ApiConstants {
   static const String login = "auth/login";
   static const String forgotPassword = "auth/forgot-password";
 
-  // User paths
+  // User & Account Hub v1 paths
   static const String userProfile = "users/profile";
   static const String userProfileImage = "users/profile/image";
+  static const String accountProfile = "v1/account/profile";
+  static const String accountMenuConfig = "v1/account/menu-config";
+  static const String accountPreferences = "v1/account/preferences";
+  static const String accountDeleteRequest = "v1/account/delete-request";
+  static const String supportTickets = "v1/support/tickets";
+
+  // Vendor Onboarding & Super Admin Approval v1 paths
+  static const String vendorOnboardingConfig = "v1/vendor/onboarding/config";
+  static const String vendorApplicationsMe = "v1/vendor/applications/me";
+  static const String vendorApplications = "v1/vendor/applications";
+  static const String vendorApplicationsDraft = "v1/vendor/applications/draft";
+  static String vendorApplicationDraftById(String id) =>
+      "v1/vendor/applications/$id/draft";
+  static String vendorApplicationDocuments(String id) =>
+      "v1/vendor/applications/$id/documents";
+  static String vendorApplicationQueries(String id) =>
+      "v1/vendor/applications/$id/queries";
+  static String vendorApplicationResubmit(String id) =>
+      "v1/vendor/applications/$id/resubmit";
+  static const String vendorInquiries = "v1/vendor/inquiries";
 
   // Address paths
   static const String address = "users/address";

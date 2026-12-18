@@ -1,9 +1,9 @@
-import 'package:cartify/core/theme/app_colors.dart';
+import 'package:cartify/core/theme/ojikart_theme_extension.dart';
 import 'package:cartify/features/personalization/screens/settings/settings.dart';
+import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/screens/home/widgets/home.dart';
 import 'package:cartify/features/shop/screens/store/store.dart';
 import 'package:cartify/features/shop/screens/wishlist/wishlist.dart';
-import 'package:cartify/utils/helpers/helper_function.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
@@ -13,16 +13,17 @@ class NavigationMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final darkMode = THelperFunction.isDarkMode(context);
+    final ext = OjiKartThemeExtension.of(context);
     final controller = Get.put(NavigationController());
+    final accountLabel =
+        AppConfigController.orRegister.config.value.accountTabLabel;
+
     return Scaffold(
       bottomNavigationBar: Obx(
         () => Container(
           decoration: BoxDecoration(
             border: Border(
-              top: BorderSide(
-                color: darkMode ? AppColors.darkBorder : AppColors.border,
-              ),
+              top: BorderSide(color: ext.hairline, width: 0.8),
             ),
           ),
           child: NavigationBar(
@@ -31,14 +32,25 @@ class NavigationMenu extends StatelessWidget {
             selectedIndex: controller.selectedIndex.value,
             onDestinationSelected: (index) =>
                 controller.selectedIndex.value = index,
-            backgroundColor: darkMode ? AppColors.darkSurface : AppColors.surface,
-            indicatorColor:
-                darkMode ? AppColors.primary : AppColors.primaryLight,
-            destinations: const [
-              NavigationDestination(icon: Icon(Iconsax.home), label: 'Home'),
-              NavigationDestination(icon: Icon(Iconsax.shop), label: 'Store'),
-              NavigationDestination(icon: Icon(Iconsax.heart), label: 'Wishlist'),
-              NavigationDestination(icon: Icon(Iconsax.user), label: 'Profile'),
+            backgroundColor: ext.cardBg,
+            indicatorColor: ext.successTint,
+            destinations: [
+              const NavigationDestination(
+                icon: Icon(Iconsax.home),
+                label: 'Home',
+              ),
+              const NavigationDestination(
+                icon: Icon(Iconsax.shop),
+                label: 'Store',
+              ),
+              const NavigationDestination(
+                icon: Icon(Iconsax.heart),
+                label: 'Wishlist',
+              ),
+              NavigationDestination(
+                icon: const Icon(Iconsax.user),
+                label: accountLabel.isNotEmpty ? accountLabel : 'Account',
+              ),
             ],
           ),
         ),

@@ -2,7 +2,6 @@ import 'package:cartify/common_widget/widgets/login_singup/loaders/loader.dart';
 import 'package:cartify/common_widget/widgets/login_singup/loaders/network_manager.dart';
 import 'package:cartify/data/repositories/user_repo.dart';
 import 'package:cartify/features/personalization/controllers/user_controller.dart';
-import 'package:cartify/features/personalization/screens/profile/widgets/profile.dart';
 import 'package:cartify/utils/popups/full_screen_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -13,8 +12,9 @@ class UpdateNameController extends GetxController {
   final firstName = TextEditingController();
   final lastName = TextEditingController();
 
-  final userController = Get.put(UserController());
-  final userRepository = Get.put(UserRepo());
+  final userController = UserController.orRegister;
+  final userRepository =
+      Get.isRegistered<UserRepo>() ? UserRepo.instance : Get.put(UserRepo());
 
   final GlobalKey<FormState> updateUserNameFormKey = GlobalKey<FormState>();
 
@@ -53,8 +53,11 @@ class UpdateNameController extends GetxController {
 
       await userRepository.updateSingleField(name);
 
-      userController.user.value.firstName = firstName.text.trim();
-      userController.user.value.lastName = lastName.text.trim();
+      userController.user.update((u) {
+        if (u == null) return;
+        u.firstName = firstName.text.trim();
+        u.lastName = lastName.text.trim();
+      });
 
       TFullScreenLoader.stopLoading();
 
@@ -63,7 +66,7 @@ class UpdateNameController extends GetxController {
         message: 'Your name has been updated successfully.',
       );
 
-      Get.off(() => const ProfileScreen());
+      Get.back();
     } catch (e) {
       TFullScreenLoader.stopLoading();
       TLoaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());

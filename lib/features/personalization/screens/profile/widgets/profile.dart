@@ -9,6 +9,7 @@ import 'package:cartify/features/personalization/screens/profile/widgets/profile
 import 'package:cartify/utils/constants/image_string.dart';
 import 'package:cartify/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
@@ -17,113 +18,134 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = UserController.instance;
+    final controller = UserController.orRegister;
     return Scaffold(
-      appBar: TAppBar(showBackArrow: true, title: Text('Profile')),
+      appBar: TAppBar(showBackArrow: true, title: const Text('Profile')),
       //-----Body-----
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(TSizes.defaultSpace),
-          child: Column(
-            children: [
-              //Proofile Picture-----
-              SizedBox(
-                width: double.infinity,
-                child: Column(
-                  children: [
-                    Obx((){
-                      final networkImage = controller.user.value.profilePicture;
-                      final image = networkImage.isNotEmpty? networkImage : TImage.user;
-                      return controller.imageUploading.value
-                        ?const TShimmerEffect(width: 80, height: 80)
-                        : TCircularImage(
-                        image: image,
-                        width: 80,
-                        height: 80,
-                        isNetworkImage: networkImage.isNotEmpty,
-                      );
-                      }
-                    ),
-                    TextButton(
-                      onPressed: () => controller.uploadUserProfilePicture(),
-                      child: const Text('Change Profile Picture'),
-                    ),
-                  ],
-                ),
-              ),
-              //Details Section-----
-              const SizedBox(height: TSizes.spaceBtwItems / 2),
-              const Divider(),
-              const SizedBox(height: TSizes.spaceBtwItems),
-              const TSectionHeading(
-                title: 'Profile Information',
-                showActionButton: false,
-              ),
-              const SizedBox(height: TSizes.spaceBtwItems),
-
-              TProfileMenu(
-                title: 'Name',
-                value: controller.user.value.fullName,
-                onPressed:() => Get.to(() => const ChangeName()),
-              ),
-              const SizedBox(height: TSizes.spaceBtwItems),
-              TProfileMenu(
-                title: 'Username',
-                value: controller.user.value.displayUsername,
-                onPressed: () {},
-              ),
-
-              const SizedBox(height: TSizes.spaceBtwItems),
-              const Divider(),
-              const SizedBox(height: TSizes.spaceBtwItems),
-
-              // ----Heading Personal Info-----
-              const TSectionHeading(
-                title: 'Personal Information',
-                showActionButton: false,
-              ),
-              const SizedBox(height: TSizes.spaceBtwItems),
-
-              TProfileMenu(
-                title: 'User Id',
-                value: controller.user.value.id,
-                icon: Iconsax.copy,
-                onPressed: () {},
-              ),
-              const SizedBox(height: TSizes.spaceBtwItems),
-              TProfileMenu(
-                title: 'E- Email',
-                value: controller.user.value.email,
-                onPressed: () {},
-              ),
-              const SizedBox(height: TSizes.spaceBtwItems),
-              TProfileMenu(
-                title: 'Phone Number',
-                value: controller.user.value.phoneNumber,
-                onPressed: () {},
-              ),
-              const SizedBox(height: TSizes.spaceBtwItems),
-              TProfileMenu(title: 'Gender', value: 'Male', onPressed: () {}),
-              const SizedBox(height: TSizes.spaceBtwItems),
-              TProfileMenu(
-                title: 'Date of Birth',
-                value: '19 Dec, 2002',
-                onPressed: () {},
-              ),
-              const SizedBox(height: TSizes.spaceBtwItems),
-              const Divider(),
-              const SizedBox(height: TSizes.spaceBtwItems),
-
-              Center(
-                child: TextButton(
-                  onPressed: () => controller.deleteAccountWarningPopup(),
-                  child: const Text(
-                    'Delete Account',
-                    style: TextStyle(color: AppColors.error),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(TSizes.defaultSpace),
+            child: Column(
+              children: [
+                // Profile Picture
+                SizedBox(
+                  width: double.infinity,
+                  child: Column(
+                    children: [
+                      Obx(() {
+                        final networkImage = controller.user.value.profilePicture;
+                        final image =
+                            networkImage.isNotEmpty ? networkImage : TImage.user;
+                        return controller.imageUploading.value
+                            ? const TShimmerEffect(width: 80, height: 80)
+                            : TCircularImage(
+                                image: image,
+                                width: 80,
+                                height: 80,
+                                isNetworkImage: networkImage.isNotEmpty,
+                              );
+                      }),
+                      TextButton(
+                        onPressed: controller.uploadUserProfilePicture,
+                        child: const Text('Change Profile Picture'),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ],
+
+                // Profile Information Section
+                const SizedBox(height: TSizes.spaceBtwItems / 2),
+                const Divider(),
+                const SizedBox(height: TSizes.spaceBtwItems),
+                const TSectionHeading(
+                  title: 'Profile Information',
+                  showActionButton: false,
+                ),
+                const SizedBox(height: TSizes.spaceBtwItems),
+
+                Obx(() {
+                  final u = controller.user.value;
+                  final displayName =
+                      u.fullName.trim().isNotEmpty ? u.fullName.trim() : '-';
+                  final username = u.username.trim().isNotEmpty
+                      ? u.displayUsername
+                      : '-';
+                  final userId = u.id.trim().isNotEmpty ? u.id : '-';
+                  final email = u.email.trim().isNotEmpty ? u.email : '-';
+                  final phone =
+                      u.phoneNumber.trim().isNotEmpty ? u.phoneNumber : '-';
+
+                  return Column(
+                    children: [
+                      TProfileMenu(
+                        key: const Key('profile_name_row'),
+                        title: 'Name',
+                        value: displayName,
+                        onPressed: () => Get.to(() => const ChangeName()),
+                      ),
+                      const SizedBox(height: TSizes.spaceBtwItems),
+                      TProfileMenu(
+                        title: 'Username',
+                        value: username,
+                        onPressed: () {},
+                      ),
+                      const SizedBox(height: TSizes.spaceBtwItems),
+                      const Divider(),
+                      const SizedBox(height: TSizes.spaceBtwItems),
+                      const TSectionHeading(
+                        title: 'Personal Information',
+                        showActionButton: false,
+                      ),
+                      const SizedBox(height: TSizes.spaceBtwItems),
+                      TProfileMenu(
+                        title: 'User Id',
+                        value: userId,
+                        icon: Iconsax.copy,
+                        onPressed: () {
+                          if (u.id.isEmpty) return;
+                          Clipboard.setData(ClipboardData(text: u.id));
+                          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                            const SnackBar(
+                              content: Text('User ID copied'),
+                              behavior: SnackBarBehavior.floating,
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: TSizes.spaceBtwItems),
+                      TProfileMenu(
+                        title: 'E-Mail',
+                        value: email,
+                        onPressed: () {},
+                      ),
+                      const SizedBox(height: TSizes.spaceBtwItems),
+                      TProfileMenu(
+                        title: 'Phone Number',
+                        value: phone,
+                        onPressed: () {},
+                      ),
+                    ],
+                  );
+                }),
+
+                const SizedBox(height: TSizes.spaceBtwItems),
+                const Divider(),
+                const SizedBox(height: TSizes.spaceBtwItems),
+
+                Center(
+                  child: TextButton(
+                    onPressed: controller.deleteAccountWarningPopup,
+                    child: const Text(
+                      'Delete Account',
+                      style: TextStyle(color: AppColors.error),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

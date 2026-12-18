@@ -318,6 +318,12 @@ class AppConfigModel {
     required this.marqueeRows,
     this.viewCartLabel = 'View Cart',
     this.itemsSuffix = 'items',
+    this.accountTabLabel = 'Account',
+    this.webDeletionUrl = 'https://ojikart.app/account/delete',
+    this.appVersionLabel = '1.4.0 (24)',
+    this.enableVendorOnboarding = true,
+    this.enableReferAndEarn = true,
+    this.enableMultiLanguage = false,
   });
 
   final String appName;
@@ -419,6 +425,12 @@ class AppConfigModel {
   final String checkoutLabel;
   final String viewCartLabel;
   final String itemsSuffix;
+  final String accountTabLabel;
+  final String webDeletionUrl;
+  final String appVersionLabel;
+  final bool enableVendorOnboarding;
+  final bool enableReferAndEarn;
+  final bool enableMultiLanguage;
   final String emptyCartTitle;
   final String emptyCartSubtitle;
   final String emptyOrdersTitle;
@@ -720,6 +732,13 @@ class AppConfigModel {
       checkoutLabel: str('checkoutLabel'),
       viewCartLabel: str('viewCartLabel', 'View Cart'),
       itemsSuffix: str('itemsSuffix', 'items'),
+      accountTabLabel: str('accountTabLabel', 'Account'),
+      webDeletionUrl:
+          str('webDeletionUrl', 'https://ojikart.app/account/delete'),
+      appVersionLabel: str('appVersionLabel', '1.4.0 (24)'),
+      enableVendorOnboarding: json['enableVendorOnboarding'] as bool? ?? true,
+      enableReferAndEarn: json['enableReferAndEarn'] as bool? ?? true,
+      enableMultiLanguage: json['enableMultiLanguage'] as bool? ?? false,
       emptyCartTitle: str('emptyCartTitle'),
       emptyCartSubtitle: str('emptyCartSubtitle'),
       emptyOrdersTitle: str('emptyOrdersTitle'),
@@ -872,6 +891,12 @@ class AppConfigModel {
         'checkoutLabel': checkoutLabel,
         'viewCartLabel': viewCartLabel,
         'itemsSuffix': itemsSuffix,
+        'accountTabLabel': accountTabLabel,
+        'webDeletionUrl': webDeletionUrl,
+        'appVersionLabel': appVersionLabel,
+        'enableVendorOnboarding': enableVendorOnboarding,
+        'enableReferAndEarn': enableReferAndEarn,
+        'enableMultiLanguage': enableMultiLanguage,
         'emptyCartTitle': emptyCartTitle,
         'emptyCartSubtitle': emptyCartSubtitle,
         'emptyOrdersTitle': emptyOrdersTitle,

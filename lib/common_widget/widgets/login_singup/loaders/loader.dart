@@ -5,13 +5,17 @@ import 'package:iconsax/iconsax.dart';
 
 class TLoaders {
   static void hideSnackBar() {
-    ScaffoldMessenger.of(Get.context!).hideCurrentSnackBar();
+    final ctx = Get.context;
+    if (ctx == null) return;
+    ScaffoldMessenger.of(ctx).hideCurrentSnackBar();
   }
 
   static void customToast({required String message}) {
-    final size = MediaQuery.of(Get.context!).size;
+    final ctx = Get.context;
+    if (ctx == null) return;
+    final size = MediaQuery.sizeOf(ctx);
 
-    ScaffoldMessenger.of(Get.context!).showSnackBar(
+    ScaffoldMessenger.of(ctx).showSnackBar(
       SnackBar(
         elevation: 0,
         duration: const Duration(seconds: 3),
@@ -32,7 +36,7 @@ class TLoaders {
           ),
           child: Text(
             message,
-            style: Theme.of(Get.context!).textTheme.bodyMedium?.copyWith(
+            style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
                   color: AppColors.onPrimary,
                 ),
           ),
