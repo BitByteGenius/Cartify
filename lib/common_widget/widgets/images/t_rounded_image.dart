@@ -18,6 +18,8 @@ class TRoundedImage extends StatelessWidget {
     this.backgroundColor,
     this.isNetworkImage = false,
     this.borderRadius = TSizes.md,
+    this.memCacheWidth,
+    this.memCacheHeight,
   });
 
   final double? width, height;
@@ -30,6 +32,8 @@ class TRoundedImage extends StatelessWidget {
   final bool isNetworkImage;
   final VoidCallback? onPressed;
   final double borderRadius;
+  final int? memCacheWidth;
+  final int? memCacheHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -38,17 +42,19 @@ class TRoundedImage extends StatelessWidget {
     Widget buildImage() {
       if (imageUrl.isEmpty) {
         return const Center(
-          child: Icon(Iconsax.shopping_bag, color: AppColors.primary, size: 32),
+          child: Icon(Iconsax.shop, color: AppColors.primary, size: 30),
         );
       }
       if (useNetwork) {
         final dpr = MediaQuery.devicePixelRatioOf(context);
-        final cacheW = width != null && width!.isFinite
-            ? (width! * dpr).round().clamp(64, 1200)
-            : 960;
-        final cacheH = height != null && height!.isFinite
-            ? (height! * dpr).round().clamp(64, 1200)
-            : null;
+        final cacheW = memCacheWidth ??
+            (width != null && width!.isFinite
+                ? (width! * dpr).round().clamp(64, 1200)
+                : 480);
+        final cacheH = memCacheHeight ??
+            (height != null && height!.isFinite
+                ? (height! * dpr).round().clamp(64, 1200)
+                : null);
         return CachedNetworkImage(
           imageUrl: imageUrl,
           fit: fit ?? BoxFit.cover,
@@ -56,19 +62,18 @@ class TRoundedImage extends StatelessWidget {
           height: height,
           memCacheWidth: cacheW,
           memCacheHeight: cacheH,
-          fadeInDuration: const Duration(milliseconds: 140),
+          fadeInDuration: Duration.zero,
           filterQuality: FilterQuality.medium,
           placeholder: (_, _) => ColoredBox(
-            color: AppColors.surfaceVariant,
-            child: SizedBox(width: width ?? 120, height: height ?? 120),
+            color: backgroundColor ?? AppColors.surfaceVariant,
           ),
           errorWidget: (_, _, _) => Container(
-            color: AppColors.primaryLight.withValues(alpha: 0.4),
+            color: backgroundColor ?? AppColors.primaryLight.withValues(alpha: 0.35),
             child: const Center(
               child: Icon(
-                Iconsax.shopping_bag,
+                Iconsax.shop,
                 color: AppColors.primary,
-                size: 32,
+                size: 28,
               ),
             ),
           ),
@@ -76,9 +81,10 @@ class TRoundedImage extends StatelessWidget {
       }
       return Image(
         fit: fit ?? BoxFit.contain,
+        gaplessPlayback: true,
         image: AssetImage(imageUrl),
         errorBuilder: (_, _, _) => const Center(
-          child: Icon(Iconsax.image, color: AppColors.hint, size: 32),
+          child: Icon(Iconsax.shop, color: AppColors.hint, size: 28),
         ),
       );
     }

@@ -49,7 +49,7 @@ class TCircularImage extends StatelessWidget {
           height: height,
           memCacheWidth: cacheW,
           memCacheHeight: cacheH,
-          fadeInDuration: const Duration(milliseconds: 140),
+          fadeInDuration: Duration.zero,
           placeholder: (_, _) => ColoredBox(
             color: dark
                 ? AppColors.darkSurfaceVariant
@@ -64,6 +64,7 @@ class TCircularImage extends StatelessWidget {
       }
       return Image(
         fit: fit,
+        gaplessPlayback: true,
         image: AssetImage(image),
         color: overlayColor,
         errorBuilder: (_, _, _) => Icon(

@@ -86,12 +86,13 @@ class AllBrandsScreen extends StatelessWidget {
               ),
               sliver: TSliverGridLayout(
                 itemCount: controller.brands.length,
-                mainAxisExtent: 80,
+                mainAxisExtent: 84,
                 itemBuilder: (context, index) {
                   final brand = controller.brands[index];
                   return RepaintBoundary(
                     child: TBrandCard(
                       showBorder: true,
+                      compact: true,
                       brand: brand,
                       onTap: () => Get.to(() => BrandProducts(brand: brand)),
                     ),

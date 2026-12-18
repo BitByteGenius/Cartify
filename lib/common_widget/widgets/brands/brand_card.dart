@@ -14,11 +14,13 @@ class TBrandCard extends StatelessWidget {
     required this.showBorder,
     this.brand,
     this.onTap,
+    this.compact = false,
   });
 
   final bool showBorder;
   final BrandModel? brand;
   final void Function()? onTap;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -27,46 +29,63 @@ class TBrandCard extends StatelessWidget {
         (brand?.name.isNotEmpty ?? false) ? brand!.name : 'OjiKart Fresh';
     final count = brand?.productsCount ?? 0;
     final image = brand?.image ?? '';
+    final subtitleText = count > 0 ? '$count Products' : 'Fresh Selection';
+    final avatarSize = compact ? 42.0 : 52.0;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: TRoundedContainer(
-        padding: const EdgeInsets.all(TSizes.sm),
-        showBorder: showBorder,
-        borderColor: dark ? AppColors.darkBorder : AppColors.border,
-        backgroundColor: showBorder
-            ? (dark ? AppColors.darkSurface : AppColors.surface)
-            : Colors.transparent,
-        child: Row(
-          children: [
-            Flexible(
-              child: TCircularImage(
-                isNetworkImage: image.startsWith('http'),
-                image: image,
-                backgroundColor: dark
-                    ? AppColors.darkSurfaceVariant
-                    : AppColors.surfaceVariant,
-              ),
-            ),
-            const SizedBox(width: TSizes.spaceBtwItems / 2),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TBrandTitleWithVerifiedIcon(
-                    title: displayName,
-                    brandTextSize: TextSizes.large,
+    return Semantics(
+      button: onTap != null,
+      label: '$displayName, $subtitleText',
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: compact ? 74.0 : 56.0),
+          child: TRoundedContainer(
+            padding: compact
+                ? const EdgeInsets.symmetric(horizontal: 8, vertical: 8)
+                : const EdgeInsets.all(TSizes.sm),
+            showBorder: showBorder,
+            borderColor: dark ? AppColors.darkBorder : AppColors.border,
+            backgroundColor: showBorder
+                ? (dark ? AppColors.darkSurface : AppColors.surface)
+                : Colors.transparent,
+            child: Row(
+              children: [
+                TCircularImage(
+                  width: avatarSize,
+                  height: avatarSize,
+                  padding: compact ? 6.0 : TSizes.sm,
+                  isNetworkImage: image.startsWith('http'),
+                  image: image,
+                  backgroundColor: dark
+                      ? AppColors.darkSurfaceVariant
+                      : AppColors.surfaceVariant,
+                ),
+                SizedBox(width: compact ? 8 : 10),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TBrandTitleWithVerifiedIcon(
+                        title: displayName,
+                        textAlign: TextAlign.start,
+                        brandTextSize:
+                            compact ? TextSizes.medium : TextSizes.large,
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        subtitleText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
+                    ],
                   ),
-                  Text(
-                    count > 0 ? '$count Products' : 'Fresh Selection',
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelMedium,
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
