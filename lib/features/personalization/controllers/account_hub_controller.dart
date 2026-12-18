@@ -1,6 +1,7 @@
 import 'package:cartify/common_widget/widgets/login_singup/loaders/loader.dart';
 import 'package:cartify/data/repositories/authentication.repo.dart';
 import 'package:cartify/data/repositories/profile_repository.dart';
+import 'package:cartify/features/authentication/models/usermodel.dart';
 import 'package:cartify/features/authentication/screens/login/oji_kart_login_screen.dart';
 import 'package:cartify/features/personalization/controllers/theme_controller.dart';
 import 'package:cartify/features/personalization/controllers/user_controller.dart';
@@ -203,11 +204,17 @@ class AccountHubController extends GetxController {
       final parts = name.trim().split(RegExp(r'\s+'));
       final first = parts.isNotEmpty ? parts.first : '';
       final last = parts.length > 1 ? parts.sublist(1).join(' ') : '';
-      UserController.orRegister.user.update((u) {
-        if (u == null) return;
-        u.firstName = first;
-        u.lastName = last;
-      });
+      final prevUser = UserController.orRegister.user.value;
+      UserController.orRegister.user.value = UserModel(
+        id: prevUser.id,
+        firstName: first,
+        lastName: last,
+        email: email.trim().isNotEmpty ? email.trim() : prevUser.email,
+        username: prevUser.username,
+        phoneNumber: prevUser.phoneNumber,
+        profilePicture: prevUser.profilePicture,
+        addresses: prevUser.addresses,
+      );
 
       TLoaders.customToast(message: 'Profile updated');
     } finally {

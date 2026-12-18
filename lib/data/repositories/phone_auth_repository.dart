@@ -117,8 +117,8 @@ class MockAuthRepository implements AuthRepository {
     final suffix = normalizedPhone.substring(6);
     final user = UserModel(
       id: 'ojikart_usr_$normalizedPhone',
-      firstName: isNew ? 'OjiKart' : 'Valued',
-      lastName: isNew ? 'Shopper' : 'Member',
+      firstName: '',
+      lastName: '',
       email: '',
       username: 'ojikart_$suffix',
       phoneNumber: '+91$normalizedPhone',
@@ -147,8 +147,8 @@ class MockAuthRepository implements AuthRepository {
       refreshToken: refreshToken,
       user: UserModel(
         id: 'ojikart_usr_$phone',
-        firstName: 'OjiKart',
-        lastName: 'Shopper',
+        firstName: '',
+        lastName: '',
         email: '',
         username: 'ojikart_${phone.substring(6)}',
         phoneNumber: '+91$phone',

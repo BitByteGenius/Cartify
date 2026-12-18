@@ -22,9 +22,10 @@ class _TestAppConfigController extends AppConfigController {
 }
 
 class _TestAuthRepo extends AuthenticationRepo {
-  _TestAuthRepo({this.loggedIn = true});
+  _TestAuthRepo({this.loggedIn = true, this.userMap});
 
   bool loggedIn;
+  final Map<String, dynamic>? userMap;
 
   @override
   // ignore: must_call_super
@@ -40,15 +41,16 @@ class _TestAuthRepo extends AuthenticationRepo {
 
   @override
   Map<String, dynamic>? get currentUser => loggedIn
-      ? {
-          '_id': 'demo_user',
-          'firstName': 'OjiKart',
-          'lastName': 'Shopper',
-          'username': 'ojikart_shopper',
-          'email': 'shopper@ojikart.app',
-          'phoneNumber': '+91 9876543210',
-          'profilePicture': '',
-        }
+      ? (userMap ??
+          {
+            '_id': 'demo_user',
+            'firstName': 'OjiKart',
+            'lastName': 'Shopper',
+            'username': 'ojikart_shopper',
+            'email': 'shopper@ojikart.app',
+            'phoneNumber': '+91 9876543210',
+            'profilePicture': '',
+          })
       : null;
 }
 
@@ -238,6 +240,45 @@ void main() {
       expect(find.text('Welcome to OjiKart'), findsOneWidget);
       expect(find.byKey(const Key('account_guest_login_btn')), findsOneWidget);
       expect(find.byKey(const Key('account_logout_btn')), findsNothing);
+    });
+
+    testWidgets('Newly authenticated phone user shows zero dummy names, badges, wallet or promo data',
+        (tester) async {
+      Get.put<AppConfigController>(_TestAppConfigController());
+      Get.put<AuthenticationRepo>(
+        _TestAuthRepo(
+          loggedIn: true,
+          userMap: {
+            '_id': 'usr_new',
+            'firstName': '',
+            'lastName': '',
+            'username': 'usr_new',
+            'email': '',
+            'phoneNumber': '+916002515672',
+            'profilePicture': '',
+          },
+        ),
+      );
+      ThemeController.bootstrapSync();
+
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: AppTheme.lightTheme,
+          home: const SettingsScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('+91 60025 15672'), findsOneWidget);
+      expect(find.text('Tap edit to add your name & email'), findsOneWidget);
+      expect(find.text('OjiKart Shopper'), findsNothing);
+      expect(find.text('OjiKart Club'), findsNothing);
+      expect(find.text('₹450'), findsNothing);
+      expect(find.text('1 live'), findsNothing);
+      expect(find.text('24x7'), findsNothing);
+      expect(find.text('OJIFRESH50'), findsNothing);
+      expect(find.byKey(const Key('account_debug_tools_btn')), findsNothing);
     });
 
     test('AccountHubController edits profile, toggles Data Saver memCacheWidth, and submits OTP deletion',

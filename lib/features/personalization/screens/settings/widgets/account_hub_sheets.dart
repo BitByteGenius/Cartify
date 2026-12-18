@@ -6,7 +6,6 @@ import 'package:cartify/features/personalization/models/account_hub_models.dart'
 import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -62,7 +61,6 @@ Future<void> showEditProfileSheet(
                   controller: dobCtrl,
                   decoration: const InputDecoration(
                     labelText: 'Date of Birth (Optional)',
-                    hintText: 'DD/MM/YYYY',
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -208,7 +206,38 @@ Future<void> showPaymentsAndRefundsSheet(
                     ),
               ),
               const SizedBox(height: 8),
-              ...methods.map((m) {
+              if (methods.isEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: ext.elevatedCardBg,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: ext.hairlineBorder),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'No saved payment methods yet',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Your saved UPI IDs and cards will appear here after your next checkout.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: ext.mutedText,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                ...methods.map((m) {
                 final primary = m['isDefault'] == true;
                 final isUpi = '${m['type'] ?? ''}'.toLowerCase() == 'upi';
                 return Container(
@@ -285,13 +314,14 @@ Future<void> showCouponsRewardsSheet(
   BuildContext context,
   AccountHubController controller,
 ) async {
-  const sampleCode = 'OJIFRESH50';
   await showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
     builder: (ctx) {
       final ext = OjiKartThemeExtension.of(ctx);
+      final scheme = Theme.of(ctx).colorScheme;
       final p = controller.profile.value;
+      final count = p?.activeCouponsCount ?? 0;
       return SafeArea(
         top: false,
         child: Padding(
@@ -301,54 +331,55 @@ Future<void> showCouponsRewardsSheet(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Coupons & OjiKart Rewards',
+                'Coupons & Rewards',
                 style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
               ),
               const SizedBox(height: 6),
               Text(
-                '${p?.activeCouponsCount ?? 0} active coupons available • Wallet ${p?.formattedWallet ?? '₹0'}',
+                count > 0
+                    ? '$count active coupons available • Wallet ${p?.formattedWallet ?? '₹0'}'
+                    : 'Wallet balance: ${p?.formattedWallet ?? '₹0'}',
                 style: TextStyle(fontSize: 12.5, color: ext.mutedText),
               ),
               const SizedBox(height: 14),
               Container(
+                width: double.infinity,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: ext.accentSoftBg,
+                  color: ext.elevatedCardBg,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: Theme.of(ctx).colorScheme.primary.withValues(alpha: 0.35),
-                  ),
+                  border: Border.all(color: ext.hairlineBorder),
                 ),
                 child: Row(
                   children: [
+                    Icon(
+                      Icons.local_offer_outlined,
+                      color: scheme.primary,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            sampleCode,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 15,
-                              color: ext.accessiblePrimary,
+                            count > 0
+                                ? '$count vouchers ready at checkout'
+                                : 'No active coupons right now',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Flat ₹50 OFF on fresh groceries above ₹399',
+                            'Eligible seasonal offers and referral rewards appear here automatically.',
                             style: TextStyle(fontSize: 12, color: ext.mutedText),
                           ),
                         ],
                       ),
-                    ),
-                    OutlinedButton(
-                      onPressed: () {
-                        Clipboard.setData(const ClipboardData(text: sampleCode));
-                        TLoaders.customToast(message: 'Copied $sampleCode');
-                      },
-                      child: const Text('Copy'),
                     ),
                   ],
                 ),
@@ -367,28 +398,12 @@ Future<void> showNotificationsInboxSheet(
   BuildContext context,
   AccountHubController controller,
 ) async {
-  final cfg = AppConfigController.orRegister.config.value;
   await showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
     builder: (ctx) {
       final ext = OjiKartThemeExtension.of(ctx);
       final scheme = Theme.of(ctx).colorScheme;
-      final alerts = [
-        (
-          title: 'Flat ₹50 OFF on Fresh Produce',
-          body: 'Use code OJIFRESH50 at checkout on baskets above ₹399.',
-          time: 'Today',
-          icon: Icons.local_offer_outlined,
-        ),
-        (
-          title: '${cfg.appName} Wallet Active',
-          body:
-              'Instant refunds and cashback settle directly into OjiKart Cash.',
-          time: 'Yesterday',
-          icon: Icons.account_balance_wallet_outlined,
-        ),
-      ];
       return SafeArea(
         top: false,
         child: Padding(
@@ -418,61 +433,49 @@ Future<void> showNotificationsInboxSheet(
                 ],
               ),
               const SizedBox(height: 8),
-              ...alerts.map(
-                (a) => Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: ext.elevatedCardBg,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: ext.hairlineBorder),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CircleAvatar(
-                        radius: 18,
-                        backgroundColor: ext.accentSoftBg,
-                        child: Icon(a.icon, size: 18, color: scheme.primary),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: ext.elevatedCardBg,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: ext.hairlineBorder),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 18,
+                      backgroundColor: ext.accentSoftBg,
+                      child: Icon(
+                        Icons.notifications_none_rounded,
+                        size: 18,
+                        color: scheme.primary,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    a.title,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 13.5,
-                                    ),
-                                  ),
-                                ),
-                                Text(
-                                  a.time,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: ext.mutedText,
-                                  ),
-                                ),
-                              ],
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'No new notifications',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5,
                             ),
-                            const SizedBox(height: 3),
-                            Text(
-                              a.body,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: ext.mutedText,
-                              ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Order status alerts and account updates will appear here.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: ext.mutedText,
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -703,7 +706,6 @@ Future<void> showHelpAndSupportSheet(
                   controller: subjectCtrl,
                   decoration: const InputDecoration(
                     labelText: 'Subject *',
-                    hintText: 'e.g., Missing item or refund status',
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -838,7 +840,6 @@ Future<void> showAccountPrivacyAndDeleteSheet(
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
                     labelText: 'Enter 6-digit OTP *',
-                    hintText: 'Use 123456 in mock mode',
                   ),
                 ),
                 const SizedBox(height: 10),

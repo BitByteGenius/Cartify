@@ -22,7 +22,7 @@ class ChangeName extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           //Heading
-          Text('Use real name for easy varification. This name will appear on several pages',
+          Text('Use your real name for easy verification. This name will appear across your account.',
           style: Theme.of(context).textTheme.labelMedium,
           ),
            const SizedBox(height: TSizes.spaceBtwSections),

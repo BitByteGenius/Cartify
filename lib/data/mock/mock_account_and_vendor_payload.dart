@@ -23,17 +23,17 @@ const Map<String, dynamic> mockAccountUiLabelsJson = {
 };
 
 const Map<String, dynamic> mockAccountProfileJson = {
-  'id': 'usr_ojk_1042',
-  'name': 'OjiKart Shopper',
-  'phone': '+91 98765 43210',
-  'email': 'shopper@ojikart.app',
+  'id': '',
+  'name': '',
+  'phone': '',
+  'email': '',
   'avatarUrl': '',
-  'profileCompletionPct': 92,
-  'walletBalance': 450.0,
-  'activeOrdersCount': 1,
-  'activeCouponsCount': 4,
-  'savedAddressesCount': 2,
-  'memberBadge': 'OjiKart Club',
+  'profileCompletionPct': 0,
+  'walletBalance': 0.0,
+  'activeOrdersCount': 0,
+  'activeCouponsCount': 0,
+  'savedAddressesCount': 0,
+  'memberBadge': '',
   'vendorStatus': 'none',
   'canListProducts': false,
   'role': 'shopper',
@@ -49,7 +49,7 @@ const List<Map<String, dynamic>> mockAccountMenuSectionsJson = [
         'itemKey': 'saved_addresses',
         'sectionKey': 'your_account',
         'title': 'Saved Addresses',
-        'subtitle': 'Home • 2 saved delivery locations',
+        'subtitle': 'Manage your saved delivery locations',
         'iconKey': 'location',
         'route': 'addresses',
         'badgeText': '',
@@ -59,30 +59,30 @@ const List<Map<String, dynamic>> mockAccountMenuSectionsJson = [
         'itemKey': 'payments_refunds',
         'sectionKey': 'your_account',
         'title': 'Payments & Refunds',
-        'subtitle': 'Saved UPI IDs, cards & instant refunds',
+        'subtitle': 'Saved UPI IDs, cards & refund status',
         'iconKey': 'payments',
         'route': 'payments',
-        'badgeText': 'UPI',
+        'badgeText': '',
         'order': 2,
       },
       {
         'itemKey': 'coupons_rewards',
         'sectionKey': 'your_account',
         'title': 'Coupons & Rewards',
-        'subtitle': 'Apply promo codes & cashback vouchers',
+        'subtitle': 'View active offers & voucher codes',
         'iconKey': 'local_offer',
         'route': 'coupons',
-        'badgeText': '4',
+        'badgeText': '',
         'order': 3,
       },
       {
         'itemKey': 'refer_earn',
         'sectionKey': 'your_account',
         'title': 'Refer & Earn',
-        'subtitle': 'Invite friends & earn ₹100 OjiKart Cash',
+        'subtitle': 'Invite friends to join OjiKart',
         'iconKey': 'card_giftcard',
         'route': 'refer',
-        'badgeText': '₹100',
+        'badgeText': '',
         'featureFlag': 'enableReferAndEarn',
         'order': 4,
       },
@@ -186,22 +186,7 @@ const List<Map<String, dynamic>> mockAccountMenuSectionsJson = [
   },
 ];
 
-const List<Map<String, dynamic>> mockSavedPaymentsJson = [
-  {
-    'id': 'pay_upi_1',
-    'type': 'UPI',
-    'title': 'shopper@okicici',
-    'subtitle': 'Verified • Instant Refunds Enabled',
-    'isDefault': true,
-  },
-  {
-    'id': 'pay_card_1',
-    'type': 'Card',
-    'title': 'HDFC Millennia •••• 4821',
-    'subtitle': 'Expires 08/29 • Tokenized',
-    'isDefault': false,
-  },
-];
+const List<Map<String, dynamic>> mockSavedPaymentsJson = [];
 
 const List<Map<String, dynamic>> mockSupportFaqsJson = [
   {
@@ -227,15 +212,7 @@ const List<Map<String, dynamic>> mockSupportFaqsJson = [
   },
 ];
 
-const List<Map<String, dynamic>> mockSupportTicketsJson = [
-  {
-    'id': '#SUP-418',
-    'subject': 'Delivery slot preference for morning milk',
-    'message': 'Please deliver before 7:30 AM at the main gate.',
-    'status': 'Resolved',
-    'createdAtLabel': '2 days ago',
-  },
-];
+const List<Map<String, dynamic>> mockSupportTicketsJson = [];
 
 const Map<String, dynamic> mockVendorOnboardingConfigJson = {
   'heroTitle': 'Sell on OjiKart',

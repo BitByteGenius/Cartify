@@ -445,7 +445,6 @@ class _StepBusinessIdentity extends StatelessWidget {
           textCapitalization: TextCapitalization.words,
           decoration: const InputDecoration(
             labelText: 'Legal Business / Entity Name *',
-            hintText: 'e.g., GreenHarvest Agro Pvt Ltd',
           ),
         ),
         const SizedBox(height: 12),
@@ -455,7 +454,6 @@ class _StepBusinessIdentity extends StatelessWidget {
           textCapitalization: TextCapitalization.words,
           decoration: const InputDecoration(
             labelText: 'Store Display Name (shown to shoppers) *',
-            hintText: 'e.g., FarmToBucket Fresh',
           ),
         ),
         const SizedBox(height: 16),
@@ -498,7 +496,6 @@ class _StepBusinessIdentity extends StatelessWidget {
           keyboardType: TextInputType.phone,
           decoration: const InputDecoration(
             labelText: 'Phone Number *',
-            hintText: '+91 9876543210',
           ),
         ),
         const SizedBox(height: 12),
@@ -508,7 +505,6 @@ class _StepBusinessIdentity extends StatelessWidget {
           keyboardType: TextInputType.emailAddress,
           decoration: const InputDecoration(
             labelText: 'Business Email *',
-            hintText: 'ops@yourstore.in',
           ),
         ),
         const SizedBox(height: 12),
@@ -518,7 +514,6 @@ class _StepBusinessIdentity extends StatelessWidget {
           maxLines: 3,
           decoration: const InputDecoration(
             labelText: 'Short Store Story (Optional)',
-            hintText: 'What makes your products fresh and unique?',
           ),
         ),
       ],
@@ -719,7 +714,6 @@ class _StepCategoriesAndAddress extends StatelessWidget {
           ],
           decoration: const InputDecoration(
             labelText: '6-Digit Pincode *',
-            hintText: '560001',
           ),
         ),
       ],
@@ -763,7 +757,6 @@ class _StepComplianceAndBank extends StatelessWidget {
           inputFormatters: [LengthLimitingTextInputFormatter(15)],
           decoration: const InputDecoration(
             labelText: '15-Character GSTIN *',
-            hintText: '27AABCU9603R1ZM',
           ),
         ),
         const SizedBox(height: 12),
@@ -774,7 +767,6 @@ class _StepComplianceAndBank extends StatelessWidget {
           inputFormatters: [LengthLimitingTextInputFormatter(10)],
           decoration: const InputDecoration(
             labelText: '10-Character PAN *',
-            hintText: 'AABCU9603R',
           ),
         ),
         const SizedBox(height: 12),
@@ -792,7 +784,6 @@ class _StepComplianceAndBank extends StatelessWidget {
               labelText: required
                   ? '14-Digit FSSAI Licence Number *'
                   : '14-Digit FSSAI Licence Number (Optional)',
-              hintText: '11223344556677',
               helperText: required
                   ? 'Mandatory because a food/beverage category is selected'
                   : 'Only mandatory for food/beverage sellers',
@@ -828,9 +819,10 @@ class _StepComplianceAndBank extends StatelessWidget {
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           decoration: InputDecoration(
             labelText: 'Bank Account Number *',
-            hintText: controller.application.value.maskedAccountNumber.isNotEmpty
-                ? 'Saved: ${controller.application.value.maskedAccountNumber}'
-                : 'Enter account number',
+            helperText:
+                controller.application.value.maskedAccountNumber.isNotEmpty
+                    ? 'Saved: ${controller.application.value.maskedAccountNumber}'
+                    : null,
           ),
         ),
         const SizedBox(height: 12),
@@ -854,7 +846,6 @@ class _StepComplianceAndBank extends StatelessWidget {
                 inputFormatters: [LengthLimitingTextInputFormatter(11)],
                 decoration: const InputDecoration(
                   labelText: 'IFSC Code *',
-                  hintText: 'HDFC0001234',
                 ),
               ),
             ),
@@ -865,7 +856,6 @@ class _StepComplianceAndBank extends StatelessWidget {
                 controller: controller.bankNameCtrl,
                 decoration: const InputDecoration(
                   labelText: 'Bank Name *',
-                  hintText: 'HDFC Bank',
                 ),
               ),
             ),

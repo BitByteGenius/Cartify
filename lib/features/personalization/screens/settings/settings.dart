@@ -17,7 +17,6 @@ import 'package:cartify/features/personalization/screens/vendor/vendor_onboardin
 import 'package:cartify/features/personalization/screens/vendor/vendor_status_and_hub_screens.dart';
 import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/screens/order/order.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -96,14 +95,6 @@ class SettingsScreen extends StatelessWidget {
                   onPressed: () =>
                       showNotificationsInboxSheet(context, hubCtrl),
                 ),
-                if (kDebugMode)
-                  IconButton(
-                    key: const Key('account_debug_tools_btn'),
-                    tooltip: 'Debug Tools',
-                    constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                    icon: const Icon(Icons.build_circle_outlined, size: 22),
-                    onPressed: () => showDebugToolsDialog(context, hubCtrl),
-                  ),
                 const SizedBox(width: 6),
               ],
             ),
@@ -130,9 +121,7 @@ class SettingsScreen extends StatelessWidget {
 
                   final displayName = user.fullName.trim().isNotEmpty
                       ? user.fullName.trim()
-                      : (profile?.name.isNotEmpty == true
-                          ? profile!.name
-                          : 'OjiKart Shopper');
+                      : (profile?.name.trim() ?? '');
                   final rawPhone = user.phoneNumber.isNotEmpty
                       ? user.phoneNumber
                       : (profile?.phone ?? '');
@@ -146,7 +135,9 @@ class SettingsScreen extends StatelessWidget {
                     name: displayName,
                     phone: displayPhone,
                     avatarUrl: avatarUrl,
-                    initials: profile?.initials ?? 'OJ',
+                    initials: displayName.isNotEmpty
+                        ? (profile?.initials ?? '')
+                        : '',
                     memberBadge: profile?.memberBadge ?? '',
                     ext: ext,
                     scheme: scheme,
@@ -465,24 +456,36 @@ class _UserIdentityCard extends StatelessWidget {
                           memCacheWidth: px,
                           memCacheHeight: px,
                           fit: BoxFit.cover,
-                          errorWidget: (_, _, _) => Text(
+                          errorWidget: (_, _, _) => initials.isNotEmpty
+                              ? Text(
+                                  initials,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 18,
+                                    color: ext.accessiblePrimary,
+                                  ),
+                                )
+                              : Icon(
+                                  Icons.person_outline_rounded,
+                                  color: ext.accessiblePrimary,
+                                  size: 26,
+                                ),
+                        ),
+                      )
+                    : initials.isNotEmpty
+                        ? Text(
                             initials,
                             style: TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 18,
                               color: ext.accessiblePrimary,
                             ),
+                          )
+                        : Icon(
+                            Icons.person_outline_rounded,
+                            color: ext.accessiblePrimary,
+                            size: 26,
                           ),
-                        ),
-                      )
-                    : Text(
-                        initials,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 18,
-                          color: ext.accessiblePrimary,
-                        ),
-                      ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -490,7 +493,9 @@ class _UserIdentityCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      name,
+                      name.isNotEmpty
+                          ? name
+                          : (phone.isNotEmpty ? phone : 'Complete your profile'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context)
@@ -498,14 +503,16 @@ class _UserIdentityCard extends StatelessWidget {
                           .titleMedium
                           ?.copyWith(fontWeight: FontWeight.w800),
                     ),
-                    if (phone.isNotEmpty || memberBadge.isNotEmpty) ...[
+                    if ((name.isNotEmpty && phone.isNotEmpty) ||
+                        name.isEmpty ||
+                        memberBadge.isNotEmpty) ...[
                       const SizedBox(height: 5),
                       Wrap(
                         spacing: 8,
                         runSpacing: 4,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          if (phone.isNotEmpty)
+                          if (name.isNotEmpty && phone.isNotEmpty)
                             Text(
                               phone,
                               style: TextStyle(
@@ -514,6 +521,14 @@ class _UserIdentityCard extends StatelessWidget {
                                 fontFeatures: const [
                                   FontFeature.tabularFigures(),
                                 ],
+                              ),
+                            )
+                          else if (name.isEmpty)
+                            Text(
+                              'Tap edit to add your name & email',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: ext.mutedText,
                               ),
                             ),
                           if (memberBadge.isNotEmpty)
@@ -673,7 +688,9 @@ class _QuickActionRow extends StatelessWidget {
               key: const Key('quick_action_orders'),
               icon: Icons.shopping_bag_outlined,
               title: ordersLabel,
-              badgeText: activeOrdersCount > 0 ? '$activeOrdersCount live' : '',
+              badgeText: activeOrdersCount > 0
+                  ? '$activeOrdersCount active'
+                  : 'Track orders',
               ext: ext,
               onTap: onTapOrders,
             ),
@@ -695,7 +712,7 @@ class _QuickActionRow extends StatelessWidget {
               key: const Key('quick_action_help'),
               icon: Icons.support_agent_rounded,
               title: helpLabel,
-              badgeText: '24x7',
+              badgeText: 'Support & FAQs',
               ext: ext,
               onTap: onTapHelp,
             ),
