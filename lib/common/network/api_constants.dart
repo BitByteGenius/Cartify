@@ -10,6 +10,16 @@ class ApiConstants {
   static const String searchCatalog = "v1/search";
   static const String searchSuggestions = "v1/search/suggestions";
   static const String locationServiceability = "v1/locations/serviceability";
+  static const String locationConfig = "v1/locations/config";
+  static const String locationCities = "v1/locations/cities";
+  static const String locationResolveCoordinates =
+      "v1/locations/resolve-coordinates";
+  static const String locationCheckCity = "v1/locations/check-city";
+  static const String locationGeocodeSearch = "v1/locations/geocode-search";
+  static const String locationReverseGeocode = "v1/locations/reverse-geocode";
+  static const String locationWaitlist = "v1/locations/waitlist";
+  static const String addressesV1 = "v1/addresses";
+  static String addressV1ById(String id) => "v1/addresses/$id";
 
   // Authentication paths (v1 Phone OTP + Refresh/Logout)
   static const String sendOtp = "v1/auth/send-otp";
@@ -81,6 +91,10 @@ class ApiConstants {
   static String brandProducts(String id) => "v1/brands/$id/products";
   static String brandFollowToggle(String id) => "v1/brands/$id/follow";
   static const String cartSync = "v1/cart/sync";
+  static const String cartItems = "v1/cart/items";
+  static String cartItemById(String id) => "v1/cart/items/$id";
+  static const String cartSwitchLocation = "v1/cart/switch-location";
+  static const String cartValidate = "v1/cart/validate";
   static const String coupons = "coupons";
   static const String orders = "orders";
   static String orderById(String id) => "orders/$id";

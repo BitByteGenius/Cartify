@@ -212,12 +212,12 @@ class _TCategoryTabState extends State<TCategoryTab> {
                   ),
                 ),
 
-              // 4. Pagination Footer + Bottom Nav Bar Clearance
+              // 4. Pagination Footer + Floating Bottom Nav Bar Clearance
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.only(
                     top: TSizes.md,
-                    bottom: bottomInset + 92,
+                    bottom: bottomInset + 24,
                   ),
                   child: state.isLoadingMore
                       ? const Center(

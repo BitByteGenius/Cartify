@@ -1,6 +1,7 @@
 import 'package:cartify/common_widget/widgets/login_singup/loaders/loader.dart';
 import 'package:cartify/data/repositories/cart_repository.dart';
 import 'package:cartify/features/shop/controllers/app_config_controller.dart';
+import 'package:cartify/features/shop/controllers/location_controller.dart';
 import 'package:cartify/features/shop/models/cart_item_model.dart';
 import 'package:cartify/features/shop/models/product_model.dart';
 import 'package:cartify/utils/constants/enums.dart';
@@ -113,6 +114,21 @@ class CartController extends GetxController {
     double? overridePrice,
     bool showToast = true,
   }) {
+    // Authoritative serviceability gate when LocationController has a backend verdict
+    if (Get.isRegistered<LocationController>()) {
+      final loc = LocationController.instance;
+      final verdict = loc.serviceability.value;
+      if (verdict != null && !verdict.canAddToCart) {
+        if (showToast && verdict.message.isNotEmpty) {
+          TLoaders.warningSnackBar(
+            title: 'Delivery Unavailable',
+            message: verdict.message,
+          );
+        }
+        return;
+      }
+    }
+
     final qty = quantity ?? productQuantityInCart.value;
     if (qty < 1) return;
 

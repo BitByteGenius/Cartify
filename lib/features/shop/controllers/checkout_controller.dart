@@ -1,6 +1,8 @@
+import 'package:cartify/common/network/api_exception.dart';
 import 'package:cartify/common_widget/widgets/login_singup/loaders/loader.dart';
 import 'package:cartify/common_widget/widgets/succes_screen/success_screen.dart';
 import 'package:cartify/data/repositories/authentication.repo.dart';
+import 'package:cartify/data/repositories/cart_repository.dart';
 import 'package:cartify/data/repositories/coupon_repository.dart';
 import 'package:cartify/data/repositories/order_repository.dart';
 import 'package:cartify/features/personalization/controllers/address_controller.dart';
@@ -8,6 +10,7 @@ import 'package:cartify/features/personalization/controllers/user_controller.dar
 import 'package:cartify/features/personalization/models/address_model.dart';
 import 'package:cartify/features/shop/controllers/app_config_controller.dart';
 import 'package:cartify/features/shop/controllers/cart_controller.dart';
+import 'package:cartify/features/shop/controllers/location_controller.dart';
 import 'package:cartify/features/shop/controllers/order_controller.dart';
 import 'package:cartify/features/shop/models/app_config_model.dart';
 import 'package:cartify/features/shop/models/cart_item_model.dart';
@@ -194,11 +197,39 @@ class CheckoutController extends GetxController {
           ),
         );
 
+        // Authoritative backend cart validation before placing order
+        final addr = activeAddress;
+        final cartRepo = CartRepositoryProvider.create();
+        final validation = await cartRepo.validateCart(
+          addressId: addr?.id,
+          lat: addr?.locationLat ??
+              (Get.isRegistered<LocationController>()
+                  ? LocationController.instance.latitude.value
+                  : null),
+          lng: addr?.locationLng ??
+              (Get.isRegistered<LocationController>()
+                  ? LocationController.instance.longitude.value
+                  : null),
+        );
+        if (validation['valid'] == false) {
+          final srvMsg = (validation['message'] ?? '').toString();
+          TLoaders.warningSnackBar(
+            title: 'Order Cannot Be Placed',
+            message: srvMsg.isNotEmpty
+                ? srvMsg
+                : 'Some items are not serviceable at your selected location.',
+          );
+          return;
+        }
+
+        final idempotencyKey =
+            'ord_${userId}_${DateTime.now().microsecondsSinceEpoch}';
+
         final orderRepo = Get.isRegistered<OrderRepository>()
             ? OrderRepository.instance
             : Get.put(OrderRepository());
 
-        await orderRepo.saveOrder(order);
+        await orderRepo.saveOrder(order, idempotencyKey: idempotencyKey);
         await cartController.clearCart();
         appliedCoupon.value = null;
 
@@ -213,6 +244,11 @@ class CheckoutController extends GetxController {
             subTitle: cfg.orderPlacedSubtitle,
             onPressed: () => Get.offAll(() => const NavigationMenu()),
           ),
+        );
+      } on UnprocessableEntityException catch (e) {
+        TLoaders.errorSnackBar(
+          title: e.code ?? 'Checkout Blocked',
+          message: e.message,
         );
       } catch (e) {
         TLoaders.errorSnackBar(

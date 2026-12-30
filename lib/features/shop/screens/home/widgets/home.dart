@@ -114,6 +114,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final promoController = HomePromoController.instance;
     final feedController = HomeFeedController.instance;
     final topSafeInset = MediaQuery.of(context).padding.top;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -320,11 +321,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   }),
 
-                  // Bottom breathing space above navigation bar
-                  const SliverToBoxAdapter(
+                  // Bottom breathing space above floating navigation bar
+                  SliverToBoxAdapter(
                     child: ColoredBox(
                       color: Colors.white,
-                      child: SizedBox(height: 24),
+                      child: SizedBox(height: 24 + bottomInset),
                     ),
                   ),
                 ],
@@ -332,29 +333,29 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
 
             // 6. Floating "Back to top" pill button when scrolled down
-            Positioned(
-              bottom: 18,
-              left: 0,
-              right: 0,
-              child: ValueListenableBuilder<bool>(
-                valueListenable: _showBackToTop,
-                builder: (_, visible, _) => IgnorePointer(
-                  ignoring: !visible,
-                  child: AnimatedSlide(
-                    offset: visible ? Offset.zero : const Offset(0, 0.35),
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    child: AnimatedOpacity(
-                      opacity: visible ? 1.0 : 0.0,
-                      duration: const Duration(milliseconds: 180),
-                      child: Center(
-                        child: _BackToTopPill(onTap: _scrollToTop),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            // Positioned(
+            //   bottom: 14 + bottomInset,
+            //   left: 0,
+            //   right: 0,
+            //   child: ValueListenableBuilder<bool>(
+            //     valueListenable: _showBackToTop,
+            //     builder: (_, visible, _) => IgnorePointer(
+            //       ignoring: !visible,
+            //       child: AnimatedSlide(
+            //         offset: visible ? Offset.zero : const Offset(0, 0.35),
+            //         duration: const Duration(milliseconds: 220),
+            //         curve: Curves.easeOutCubic,
+            //         child: AnimatedOpacity(
+            //           opacity: visible ? 1.0 : 0.0,
+            //           duration: const Duration(milliseconds: 180),
+            //           child: Center(
+            //             child: _BackToTopPill(onTap: _scrollToTop),
+            //           ),
+            //         ),
+            //       ),
+            //     ),
+            //   ),
+            // ),
           ],
         ),
       ),

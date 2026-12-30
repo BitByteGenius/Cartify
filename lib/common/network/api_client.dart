@@ -63,10 +63,16 @@ class ApiClient {
   Future<Response<dynamic>> post(
     String path, {
     dynamic data,
+    Map<String, dynamic>? headers,
     CancelToken? cancelToken,
   }) async {
     try {
-      return await _dio.post(path, data: data, cancelToken: cancelToken);
+      return await _dio.post(
+        path,
+        data: data,
+        options: headers != null ? Options(headers: headers) : null,
+        cancelToken: cancelToken,
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     } catch (e) {

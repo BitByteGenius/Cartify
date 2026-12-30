@@ -319,9 +319,9 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                 );
               }),
 
-              // 10. Safe Clearance above Floating Bar & Bottom Nav
+              // 10. Safe Clearance above Floating View Cart Bar & Bottom Nav
               SliverToBoxAdapter(
-                child: SizedBox(height: 104 + bottomInset),
+                child: SizedBox(height: 92 + bottomInset),
               ),
             ],
           ),

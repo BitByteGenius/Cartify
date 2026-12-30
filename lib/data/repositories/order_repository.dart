@@ -15,7 +15,11 @@ abstract class OrderDataSource {
     CancelToken? cancelToken,
   });
 
-  Future<OrderModel> saveOrder(OrderModel order, {CancelToken? cancelToken});
+  Future<OrderModel> saveOrder(
+    OrderModel order, {
+    String? idempotencyKey,
+    CancelToken? cancelToken,
+  });
 }
 
 class OrderRepositoryProvider {
@@ -56,6 +60,7 @@ class MockOrderRepository implements OrderDataSource {
   @override
   Future<OrderModel> saveOrder(
     OrderModel order, {
+    String? idempotencyKey,
     CancelToken? cancelToken,
   }) async {
     if (simulatedLatency > Duration.zero) {
@@ -115,11 +120,15 @@ class RemoteOrderRepository implements OrderDataSource {
   @override
   Future<OrderModel> saveOrder(
     OrderModel order, {
+    String? idempotencyKey,
     CancelToken? cancelToken,
   }) async {
+    final key = idempotencyKey ??
+        'ord_${order.userId}_${DateTime.now().microsecondsSinceEpoch}';
     final response = await _client.post(
       ApiConstants.orders,
       data: order.toJson(),
+      headers: {'Idempotency-Key': key},
       cancelToken: cancelToken,
     );
     final dynamic data = response.data;
@@ -145,7 +154,7 @@ class OrderRepository extends GetxController {
     return _dataSource.fetchUserOrders(userId);
   }
 
-  Future<OrderModel> saveOrder(OrderModel order) {
-    return _dataSource.saveOrder(order);
+  Future<OrderModel> saveOrder(OrderModel order, {String? idempotencyKey}) {
+    return _dataSource.saveOrder(order, idempotencyKey: idempotencyKey);
   }
 }

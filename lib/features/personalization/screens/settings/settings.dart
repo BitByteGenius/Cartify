@@ -260,7 +260,7 @@ class SettingsScreen extends StatelessWidget {
                 16,
                 8,
                 16,
-                kBottomNavigationBarHeight + 40 + bottomSafe,
+                24 + bottomSafe,
               ),
               sliver: SliverToBoxAdapter(
                 child: Column(
