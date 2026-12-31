@@ -524,7 +524,7 @@ class _PinnedStoreTabBarDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return RepaintBoundary(child: tabBar);
+    return SizedBox.expand(child: RepaintBoundary(child: tabBar));
   }
 
   @override

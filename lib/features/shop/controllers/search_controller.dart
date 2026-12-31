@@ -33,6 +33,7 @@ class TSearchController extends GetxController {
   static const String _recentSearchesKey = 'RECENT_GROCERY_SEARCHES';
   Timer? _debounce;
   CancelToken? _activeCancelToken;
+  int _searchSeq = 0;
 
   @override
   void onInit() {
@@ -109,6 +110,7 @@ class TSearchController extends GetxController {
     _activeCancelToken?.cancel('Superseded by newer search');
     final token = CancelToken();
     _activeCancelToken = token;
+    final requestSeq = ++_searchSeq;
     currentPage.value = 1;
     hasError.value = false;
     errorMessage.value = '';
@@ -125,17 +127,17 @@ class TSearchController extends GetxController {
         limit: _pageSize,
         cancelToken: token,
       );
-      if (!token.isCancelled) {
+      if (!token.isCancelled && requestSeq == _searchSeq) {
         searchResults.assignAll(results);
         hasMore.value = results.length >= _pageSize;
       }
     } catch (e) {
-      if (!token.isCancelled) {
+      if (!token.isCancelled && requestSeq == _searchSeq) {
         hasError.value = true;
         errorMessage.value = e.toString();
       }
     } finally {
-      if (!token.isCancelled) {
+      if (!token.isCancelled && requestSeq == _searchSeq) {
         isLoading.value = false;
       }
     }

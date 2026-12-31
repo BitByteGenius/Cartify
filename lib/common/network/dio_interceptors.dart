@@ -1,19 +1,13 @@
 import 'dart:async';
 import 'package:cartify/common/network/api_constants.dart';
 import 'package:cartify/core/config/app_env.dart';
+import 'package:cartify/core/services/secure_token_storage.dart';
 import 'package:cartify/utils/logging/logger.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get_storage/get_storage.dart';
 
 class DioInterceptors extends Interceptor {
-  GetStorage? get _storageOrNull {
-    try {
-      return GetStorage();
-    } catch (_) {
-      return null;
-    }
-  }
+  final SecureTokenStorage _tokenStore = SecureTokenStorage.instance;
 
   Future<String?>? _refreshInFlight;
 
@@ -27,7 +21,7 @@ class DioInterceptors extends Interceptor {
 
     () async {
       try {
-        final refreshToken = _storageOrNull?.read('REFRESH_TOKEN')?.toString();
+        final refreshToken = await _tokenStore.getRefreshToken();
         if (refreshToken == null || refreshToken.isEmpty) {
           completer.complete(null);
           return;
@@ -56,9 +50,9 @@ class DioInterceptors extends Interceptor {
           final newToken = (data['token'] ?? '').toString();
           final newRefresh = (data['refreshToken'] ?? '').toString();
           if (newToken.isNotEmpty) {
-            await _storageOrNull?.write('TOKEN', newToken);
+            await _tokenStore.saveAccessToken(newToken);
             if (newRefresh.isNotEmpty) {
-              await _storageOrNull?.write('REFRESH_TOKEN', newRefresh);
+              await _tokenStore.saveRefreshToken(newRefresh);
             }
             completer.complete(newToken);
             return;
@@ -141,9 +135,9 @@ class DioInterceptors extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) {
-    final token = _storageOrNull?.read('TOKEN');
+    final token = _tokenStore.accessTokenSync;
 
-    if (token != null && token.toString().isNotEmpty) {
+    if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
     }
 
@@ -219,8 +213,7 @@ class DioInterceptors extends Interceptor {
             // Fall through
           }
         } else {
-          await _storageOrNull?.remove('TOKEN');
-          await _storageOrNull?.remove('REFRESH_TOKEN');
+          await _tokenStore.clearTokens();
         }
       }
     }

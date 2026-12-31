@@ -208,22 +208,22 @@ void main() {
           findsOneWidget,
         );
 
-        // Tab labels exist and switching tabs updates selectedIndex
+        // Tab labels exist inside the floating pill and switching tabs updates selectedIndex
         final navCtrl = Get.find<NavigationController>();
-        expect(find.text('Home'), findsOneWidget);
-        expect(find.text('Store'), findsOneWidget);
-        expect(find.text('Wishlist'), findsOneWidget);
-        expect(find.text('Account'), findsOneWidget);
+        expect(find.descendant(of: pillFinder, matching: find.text('Home')), findsOneWidget);
+        expect(find.descendant(of: pillFinder, matching: find.text('Store')), findsOneWidget);
+        expect(find.descendant(of: pillFinder, matching: find.text('Wishlist')), findsOneWidget);
+        expect(find.descendant(of: pillFinder, matching: find.text('Account')), findsOneWidget);
 
-        await tester.tap(find.text('Store'));
+        await tester.tap(find.descendant(of: pillFinder, matching: find.text('Store')));
         await _pumpFrames(tester);
         expect(navCtrl.selectedIndex.value, 1);
 
-        await tester.tap(find.text('Wishlist'));
+        await tester.tap(find.descendant(of: pillFinder, matching: find.text('Wishlist')));
         await _pumpFrames(tester);
         expect(navCtrl.selectedIndex.value, 2);
 
-        await tester.tap(find.text('Account'));
+        await tester.tap(find.descendant(of: pillFinder, matching: find.text('Account')));
         await _pumpFrames(tester);
         expect(navCtrl.selectedIndex.value, 3);
 

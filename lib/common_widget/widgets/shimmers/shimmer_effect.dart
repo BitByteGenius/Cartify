@@ -18,19 +18,25 @@ class TShimmerEffect extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = THelperFunction.isDarkMode(context);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final box = Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: color ?? (dark ? AppColors.darkSurface : AppColors.surface),
+        borderRadius: BorderRadius.circular(radius),
+      ),
+    );
+
+    if (reduceMotion) {
+      return RepaintBoundary(child: box);
+    }
 
     return RepaintBoundary(
       child: Shimmer.fromColors(
         baseColor: dark ? AppColors.darkSurfaceVariant : AppColors.surfaceVariant,
         highlightColor: dark ? AppColors.darkBorder : AppColors.surface,
-        child: Container(
-          width: width,
-          height: height,
-          decoration: BoxDecoration(
-            color: color ?? (dark ? AppColors.darkSurface : AppColors.surface),
-            borderRadius: BorderRadius.circular(radius),
-          ),
-        ),
+        child: box,
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:cartify/core/services/secure_token_storage.dart';
 import 'package:cartify/data/repositories/authentication.repo.dart';
 import 'package:cartify/features/personalization/controllers/theme_controller.dart';
 import 'package:flutter/material.dart';
@@ -25,8 +26,9 @@ Future<void> main() async {
     ),
   );
 
-  // Getx Local Storage + Instant Theme Bootstrap (prevents startup flash)
+  // Getx Local Storage + Encrypted Token Hydration + Instant Theme Bootstrap
   await GetStorage.init();
+  await SecureTokenStorage.instance.hydrate();
   ThemeController.bootstrapSync();
 
   // Initialize Hive for offline caching
